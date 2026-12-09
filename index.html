@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stationery Store</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffd23f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stationery">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  html,body{margin:0;height:100%;background:#ffd23f;font-family:system-ui,Arial,sans-serif}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;padding-top:env(safe-area-inset-top)}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#ffd23f;color:#1d1d1f;transition:opacity .3s}
+  #splash img{width:96px;height:96px;border-radius:22px}
+  #splash.hide{opacity:0;pointer-events:none}
+  #splash p{margin:0;font-weight:600}
+  #splash a{color:#1d1d1f;font-size:14px}
+  #off{display:none;margin:0;font-size:14px;max-width:260px;text-align:center}
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="icon-192.png" alt="">
+  <p>Opening Stationery Store…</p>
+  <p id="off">No internet. Connect to the internet and open the app again.</p>
+  <a id="direct" href="#" target="_blank" rel="noopener" hidden>Not opening? Tap here</a>
+</div>
+<iframe id="app" title="Stationery Store" allow="clipboard-write"></iframe>
+<script>
+  // ======= ONLY CHANGE THIS LINE: paste your Web app URL (ends with /exec) =======
+  const APP_URL = "https://script.google.com/macros/s/AKfycbwIMIoY_4Jijsno6ofQBa5zv7n3-5wVNEHLZJSOWb6LXfdWMdzi09TX-3SjIs7-P5-3mQ/exec";
+  // ================================================================================
+
+  const f = document.getElementById('app'), sp = document.getElementById('splash'), dl = document.getElementById('direct');
+  dl.href = APP_URL;
+  if (!navigator.onLine) document.getElementById('off').style.display = 'block';
+  f.addEventListener('load', () => sp.classList.add('hide'));
+  f.src = APP_URL;
+  setTimeout(() => { dl.hidden = false; }, 8000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
