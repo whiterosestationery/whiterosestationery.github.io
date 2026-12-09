@@ -507,8 +507,12 @@ const approved=b=>b.status!=='Pending';
 const canChange=b=>isAdmin()||(!!S.token&&b.status==='Pending'&&b.by===S.admin);
 const newDraft=(type)=>({customerId:'',customer:'',type:type||'Retail',date:localToday(),items:[],discount:0,paid:null,prevPaid:0,editNo:0,prevOn:true});
 let draft=newDraft();
-try{const d=JSON.parse(lsGet('ss-draft')||'null');if(d&&Array.isArray(d.items))draft={...newDraft(),...d};if(!draft.editNo)draft.date=localToday()}catch(e){}
-const saveDraft=()=>lsSet('ss-draft',JSON.stringify(draft));
+/* each logged-in person keeps their own unsaved bill on this device; it is cleared on logout */
+const draftKey=()=>'ss-draft:'+(S.admin||'');
+function loadDraft(){draft=newDraft();if(!S.token)return;try{const d=JSON.parse(lsGet(draftKey())||'null');if(d&&Array.isArray(d.items))draft={...newDraft(),...d};if(!draft.editNo)draft.date=localToday()}catch(e){}}
+const saveDraft=()=>{if(S.token)lsSet(draftKey(),JSON.stringify(draft))};
+lsSet('ss-draft',null); // older shared draft
+loadDraft();
 
 /* ---------- computed ---------- */
 function stockMap(){
@@ -732,10 +736,10 @@ function updateTotals(){
   $('billTotRow').hidden=!(hasPrev&&draft.prevOn);$('sBill').textContent=rs(t.total);
   $('totLbl').textContent=hasPrev&&draft.prevOn?'Total Bill':'Total';$('sTotal').textContent=rs(t.grand);
   $('payAll').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);
-  $('prevPayRow').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);if(document.activeElement!==$('bPrevPaid'))$('bPrevPaid').value=t.prevPaid?fmt(t.prevPaid):'';$('bPrevPaid').placeholder='Not paid yet';
+  $('prevPayRow').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);if(document.activeElement!==$('bPrevPaid'))$('bPrevPaid').value=t.prevPaid?fmt(t.prevPaid):'';$('bPrevPaid').placeholder='0';
   $('paidLbl').textContent=hasPrev&&draft.prevOn?'Paid For Current Bill (Rs)':'Paid Now (Rs)';
   if(document.activeElement!==$('bPaid'))$('bPaid').value=draft.paid===null?'':fmt(t.paid);
-  $('bPaid').placeholder=draft.customerId?'Not paid yet':'Full: '+rs(t.total);
+  $('bPaid').placeholder=draft.customerId?'0':'Full: '+rs(t.total);
   $('udRow').hidden=Math.abs(t.due)<=0.5;$('udLbl').textContent=t.due<0?'Advance Left':draft.customerId?'Balance Due (Khata)':'Udhaar On Current Bill';$('sUdhaar').textContent=rs(Math.abs(t.due));
   $('bWarn').textContent=t.billDue>0&&!draft.customerId?'For udhaar, choose or add a saved customer above.':'';
 }
@@ -1029,7 +1033,7 @@ function resetConfirm(btn,label){btn.dataset.armed='';btn.textContent=label}
 function confirm2(btn,label,fn){if(btn.dataset.armed){btn.dataset.armed='';fn()}else{btn.dataset.armed='1';btn.textContent='Sure? Tap again';setTimeout(()=>{if(btn.isConnected&&btn.dataset.armed)resetConfirm(btn,label)},4000)}}
 function setRole(){const a=!!S.token;document.body.classList.toggle('ro',!a);document.body.classList.toggle('user',a&&S.role!=='Admin');$('billRO').hidden=a;
   $('role').textContent=a?((S.role==='Admin'?'Admin: ':'User: ')+(S.admin||'')):'View only';$('role').className='role'+(a?'':' view');$('loginBtn').textContent=a?'Logout':'Login'}
-function dropLogin(){S.token=null;S.admin='';S.role='Admin';lsSet('ss-token',null);lsSet('ss-admin',null);lsSet('ss-role',null);setRole();render()}
+function dropLogin(){lsSet(draftKey(),null);draft=newDraft();for(const id of['bProd','bCust','pmCust','siProd'])$(id).value='';$('bQty').value=1;S.token=null;S.admin='';S.role='Admin';lsSet('ss-token',null);lsSet('ss-admin',null);lsSet('ss-role',null);setRole();render()}
 async function write(fn,args,okMsg){
   if(!S.token){flash('Please log in as admin first.',true);return null}
   try{const r=await call(fn,S.token,...args);if(okMsg)flash(okMsg);load();return r??true}
@@ -1052,7 +1056,7 @@ $('loginBtn').addEventListener('click',async()=>{
   if(S.token){const t=S.token;dropLogin();flash('Logged out.');try{await call('logout',t)}catch(e){}return}
   $('lPin').value='';$('lErr').textContent='';$('dLogin').showModal();$('lPin').focus()});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('lErr').textContent='Checking…';
-  try{const r=await call('login',$('lPin').value);S.token=r.token;S.admin=r.name;S.role=r.role||'Admin';lsSet('ss-token',r.token);lsSet('ss-admin',r.name);lsSet('ss-role',S.role);setRole();render();$('dLogin').close();flash('Welcome, '+r.name+'.')}
+  try{const r=await call('login',$('lPin').value);S.token=r.token;S.admin=r.name;S.role=r.role||'Admin';lsSet('ss-token',r.token);lsSet('ss-admin',r.name);lsSet('ss-role',S.role);loadDraft();setRole();render();$('dLogin').close();flash('Welcome, '+r.name+'.')}
   catch(err){$('lErr').textContent=String(err&&err.message||err)}});
 document.addEventListener('click',e=>{const n=e.target.closest('[data-inv]');if(n){e.preventDefault();if($('dCView').open)$('dCView').close();openInv(n.dataset.inv);return}
   const c=e.target.closest('[data-cust]');if(c){e.preventDefault();openCustView(c.dataset.cust);return}
