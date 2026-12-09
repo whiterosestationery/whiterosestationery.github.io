@@ -62,7 +62,7 @@ nav svg,nav .sm,nav a.more{display:none}
 .banner:empty{display:none}
 </style>
 <header>
-  <div class="wrap top"><h1 id="storeName">Stationery Store</h1><span id="role" class="role view">View only</span><button class="btn sm" id="loginBtn" type="button" style="background:#1d1d1f;color:#ffd23f;border-color:#1d1d1f">Admin login</button></div>
+  <div class="wrap top"><h1 id="storeName">Stationery Store</h1><span id="role" class="role view">View only</span><button class="btn sm" id="loginBtn" type="button" style="background:#1d1d1f;color:#ffd23f;border-color:#1d1d1f">Login</button></div>
   <div class="wrap"><nav id="nav"></nav></div>
 </header>
 
@@ -110,7 +110,8 @@ label>input,label>select{margin-top:4px}
 .seg button:disabled{opacity:.4}
 .full{grid-column:1/-1}
 a.lnk{color:inherit;font-weight:600}
-body.ro .admin-only{display:none!important}
+body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!important}
+.pend{background:light-dark(#fff1c2,#3a3216);color:light-dark(#8a5a00,#ffd23f)}
 .pick{position:relative}
 .sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:40;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:min(320px,50vh);overflow-y:auto}
 .sug button{display:flex;width:100%;align-items:center;gap:10px;justify-content:space-between;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;min-height:52px;cursor:pointer;color:inherit;font:inherit}
@@ -137,6 +138,7 @@ body.ro .admin-only{display:none!important}
       <div class="kpi"><span class="note">This month's sales</span><b id="kMonth">Rs 0</b><span class="note" id="kMonthBills">0 bills</span></div>
       <div class="kpi"><span class="note">Stock value (at cost)</span><b id="kValue">Rs 0</b><span class="note" id="kProducts">0 products</span></div>
     </div>
+    <div class="card staff-only" id="pendCard" style="margin-bottom:22px" hidden><h3>Waiting for approval</h3><p class="note" style="margin-top:-6px" id="pendNote">Bills made by users. They count in khata and reports after an admin approves them.</p><div class="scroll"><table class="stack"><thead><tr><th>Bill</th><th>Made by</th><th>Customer</th><th class="n">Total</th><th></th></tr></thead><tbody id="dPend"></tbody></table></div></div>
     <div class="grid2">
       <div class="card"><h3>Latest bills</h3><div class="scroll"><table><thead><tr><th>Bill</th><th>Customer</th><th class="n">Total</th></tr></thead><tbody id="dBills"></tbody></table></div></div>
       <div class="card"><h3>Udhaar: biggest balances</h3><div class="scroll"><table><thead><tr><th>Customer</th><th class="n">Balance</th></tr></thead><tbody id="dUdhaar"></tbody></table></div></div>
@@ -171,9 +173,9 @@ body.ro .admin-only{display:none!important}
   </style>
   <section class="view" id="v-bill">
     <div class="h2row"><h2 id="billTitle">New bill</h2><span class="note">Bill no. <b id="nextNo">—</b></span></div>
-    <div id="billRO" class="banner" hidden>Only admins can make bills. Tap <b>Admin login</b> at the top and enter your PIN.</div>
-    <div class="editbar admin-only" id="editBar" hidden><span id="editLbl">Editing bill</span><button class="btn sm" id="editCancel" type="button">Cancel edit</button></div>
-    <div class="billgrid admin-only">
+    <div id="billRO" class="banner" hidden>To make bills, tap <b>Login</b> at the top and enter your PIN.</div>
+    <div class="editbar staff-only" id="editBar" hidden><span id="editLbl">Editing bill</span><button class="btn sm" id="editCancel" type="button">Cancel edit</button></div>
+    <div class="billgrid staff-only">
       <div>
         <div class="form">
           <div class="pick"><label>Customer<input id="bCust" autocomplete="off" placeholder="Walk-in, or tap to choose"></label><div class="sug" id="bCustSug" hidden></div></div>
@@ -207,13 +209,13 @@ body.ro .admin-only{display:none!important}
   <!-- BILLS -->
   <section class="view" id="v-bills">
     <div class="h2row"><h2>Bills</h2><span class="note" id="blSum"></span></div>
-    <div class="tools"><input id="blSearch" type="search" placeholder="Search bill no. or customer"><select id="blType"><option value="">Retail + Wholesale</option><option>Retail</option><option>Wholesale</option></select><select id="blStat"><option value="">Paid + Udhaar</option><option value="paid">Paid</option><option value="udhaar">Udhaar</option></select><input id="blDate" type="date" style="flex:0 1 180px" aria-label="Filter by date"></div>
+    <div class="tools"><input id="blSearch" type="search" placeholder="Search bill no. or customer"><select id="blType"><option value="">Retail + Wholesale</option><option>Retail</option><option>Wholesale</option></select><select id="blStat"><option value="">Paid + Udhaar</option><option value="paid">Paid</option><option value="udhaar">Udhaar</option><option value="pending">Waiting for approval</option></select><input id="blDate" type="date" style="flex:0 1 180px" aria-label="Filter by date"></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Bill</th><th>Date</th><th>Customer</th><th>Status</th><th class="n">Items</th><th class="n">Total</th><th></th></tr></thead><tbody id="blBody"></tbody></table></div>
   </section>
 
   <!-- CUSTOMERS / KHATA -->
   <section class="view" id="v-customers">
-    <div class="h2row"><h2>Customers &amp; khata</h2><button class="btn pri admin-only" id="cAdd" type="button">Add customer</button></div>
+    <div class="h2row"><h2>Customers &amp; khata</h2><button class="btn pri staff-only" id="cAdd" type="button">Add customer</button></div>
     <div class="kpis" style="margin-bottom:14px">
       <div class="kpi warn"><span class="note">Total udhaar to collect</span><b id="cTotal">Rs 0</b><span class="note" id="cTotalN"></span></div>
       <div class="kpi"><span class="note">Customers</span><b id="cCount">0</b><span class="note">saved</span></div>
@@ -350,9 +352,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <label style="grid-column:span 2">Product name<input id="fName" required></label>
     <div class="pick"><label>Category<input id="fCat" autocomplete="off" placeholder="Tap to choose or type new"></label><div class="sug" id="fCatSug" hidden></div></div>
     <div class="pick"><label>Unit<input id="fUnit" autocomplete="off" placeholder="Tap to choose"></label><div class="sug" id="fUnitSug" hidden></div></div>
-    <label>Retail price (Rs)<input id="fSale" type="number" min="0" step="any" required></label>
-    <label>Wholesale price (Rs)<input id="fWs" type="number" min="0" step="any"></label>
-    <label>Purchase price (Rs)<input id="fBuy" type="number" min="0" step="any"></label>
+    <label class="full">Purchase price (Rs)<input id="fBuy" type="number" min="0" step="any" inputmode="decimal"></label>
+    <label>Retail margin<select id="fRm" data-k="R"></select></label>
+    <label id="fRcL" hidden>Retail margin %<input id="fRc" type="number" min="0" step="any" inputmode="decimal" data-k="R"></label>
+    <label>Retail price (Rs)<input id="fSale" type="number" min="0" step="any" required inputmode="decimal"><span class="note" id="fRh"></span></label>
+    <label>Wholesale margin<select id="fWm" data-k="W"></select></label>
+    <label id="fWcL" hidden>Wholesale margin %<input id="fWc" type="number" min="0" step="any" inputmode="decimal" data-k="W"></label>
+    <label>Wholesale price (Rs)<input id="fWs" type="number" min="0" step="any" inputmode="decimal"><span class="note" id="fWh"></span></label>
     <label>Opening stock<input id="fOpen" type="number" min="0" value="0"></label>
     <label>Reorder level<input id="fReo" type="number" min="0" value="10"></label>
     <label class="full">Barcode (optional)<span class="inrow"><input id="fBc" autocomplete="off" placeholder="Scan or type"><button class="btn" type="button" id="fScan" style="margin-top:4px">Scan</button></span></label>
@@ -365,7 +371,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="dlgbar" style="margin:0 0 12px"><button class="btn wa" id="invShare" type="button" style="flex:1 1 auto">Share receipt (WhatsApp)</button><button class="btn" type="button" data-close aria-label="Close">✕</button></div>
   <p class="note" id="invMsg" style="margin:0 0 10px"></p>
   <div class="inv" id="invBody"></div>
-  <div class="dlgbar"><button class="btn admin-only" id="invEdit" type="button">Edit bill</button><button class="btn admin-only" id="invRet" type="button">Return items</button><button class="btn" id="invImg" type="button">Save image</button><button class="btn" id="invPrint" type="button">Print</button><button class="btn" id="invCopy" type="button">Copy text</button><button class="btn del admin-only" id="invDel" type="button">Delete bill</button></div>
+  <div class="dlgbar"><button class="btn pri admin-only" id="invApprove" type="button">Approve bill</button><button class="btn" id="invEdit" type="button">Edit bill</button><button class="btn admin-only" id="invRet" type="button">Return items</button><button class="btn" id="invImg" type="button">Save image</button><button class="btn" id="invPrint" type="button">Print</button><button class="btn" id="invCopy" type="button">Copy text</button><button class="btn del" id="invDel" type="button">Delete bill</button></div>
 </div></dialog>
 
 <dialog id="dRet"><form class="dlg" id="retForm"><h3 id="retT">Return items</h3>
@@ -410,7 +416,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>Detail</th><th class="n">Udhaar +</th><th class="n">Paid −</th><th class="n">Balance</th></tr></thead><tbody id="cvLedger"></tbody></table></div>
 </div></dialog>
 
-<dialog id="dLogin"><form class="dlg" id="loginForm"><h3>Admin login</h3>
+<dialog id="dLogin"><form class="dlg" id="loginForm"><h3>Login</h3>
   <label>PIN<input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
   <p class="note" id="lErr" style="color:var(--red)"></p>
   <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Login</button></div>
@@ -457,7 +463,10 @@ async function call(action,...args){
   return j.data;
 }
 
-const S={products:[],stockin:[],bills:[],customers:[],payments:[],returns:[],expenses:[],store:{name:'Stationery Store',phone:'',address:''},today:localToday(),loaded:false,token:lsGet('ss-token'),admin:lsGet('ss-admin')||''};
+const S={products:[],stockin:[],bills:[],customers:[],payments:[],returns:[],expenses:[],store:{name:'Stationery Store',phone:'',address:''},today:localToday(),loaded:false,token:lsGet('ss-token'),admin:lsGet('ss-admin')||'',role:lsGet('ss-role')||'Admin'};
+const isAdmin=()=>!!S.token&&S.role==='Admin';
+const approved=b=>b.status!=='Pending';
+const canChange=b=>isAdmin()||(!!S.token&&b.status==='Pending'&&b.by===S.admin);
 const newDraft=(type)=>({customerId:'',customer:'',type:type||'Retail',date:localToday(),items:[],discount:0,paid:null,editNo:0});
 let draft=newDraft();
 try{const d=JSON.parse(lsGet('ss-draft')||'null');if(d&&Array.isArray(d.items))draft={...newDraft(),...d};if(!draft.editNo)draft.date=localToday()}catch(e){}
@@ -481,7 +490,7 @@ const custById=id=>S.customers.find(c=>c.id===id);
 const billDue=b=>Math.max(0,num(b.total)-num(b.paid));
 function balances(){
   const m={};for(const c of S.customers)m[c.id]=num(c.opening);
-  for(const b of S.bills)if(b.customerId in m)m[b.customerId]+=billDue(b);
+  for(const b of S.bills)if(approved(b)&&b.customerId in m)m[b.customerId]+=billDue(b);
   for(const p of S.payments)if(p.customerId in m)m[p.customerId]-=num(p.amount);
   for(const r of S.returns)if(r.refund==='Khata'&&r.customerId in m)m[r.customerId]-=num(r.amount);
   return m;
@@ -524,7 +533,7 @@ function render(){
   const sm=stockMap(),bal=balances(),t=S.today,mo=t.slice(0,7);
   $('storeName').textContent=S.store.name||'Stationery Store';
   $('todayLbl').textContent=nice(t);
-  const tb=S.bills.filter(b=>b.date===t),mb=S.bills.filter(b=>String(b.date).startsWith(mo));
+  const tb=S.bills.filter(b=>approved(b)&&b.date===t),mb=S.bills.filter(b=>approved(b)&&String(b.date).startsWith(mo));
   const td=calc(t,t);
   $('kSales').textContent=rs(td.netSales);$('kBills').textContent=tb.length+' bill'+(tb.length===1?'':'s');
   $('kProfit').textContent=rs(td.net);$('kProfit').classList.toggle('neg',td.net<0);
@@ -537,6 +546,9 @@ function render(){
   $('kReorder').textContent=low.length;
   const L=S.loaded?'':'Loading…';
   $('dReorder').innerHTML=low.length?low.map(p=>`<tr><td>${esc(p.name)}</td><td class="n neg" style="font-weight:600">${sm[p.sku]}</td><td class="n">${num(p.reorder)}</td></tr>`).join(''):`<tr><td colspan="3" class="empty">${L||'Everything is in stock.'}</td></tr>`;
+  const pend=S.bills.filter(b=>!approved(b)).sort((a,b)=>num(a.no)-num(b.no));
+  $('pendCard').hidden=!pend.length;
+  $('dPend').innerHTML=pend.map(b=>`<tr><td><a href="#" class="lnk" data-inv="${esc(b.no)}">#${esc(b.no)}</a></td><td>${esc(b.by)}</td><td>${esc(b.customer)}</td><td class="n" style="font-weight:600">${rs(b.total)}</td><td class="n"><button class="btn sm" data-inv="${esc(b.no)}">View</button> <button class="btn sm pri admin-only" data-appr="${esc(b.no)}">Approve</button></td></tr>`).join('');
   const lb=[...S.bills].sort((a,b)=>num(b.no)-num(a.no)).slice(0,6);
   $('dBills').innerHTML=lb.length?lb.map(b=>`<tr><td><a href="#" class="lnk" data-inv="${esc(b.no)}">#${esc(b.no)}</a></td><td>${esc(b.customer)} ${billDue(b)>0?'<span class="pill low">Udhaar</span>':''}</td><td class="n">${rs(b.total)}</td></tr>`).join(''):`<tr><td colspan="3" class="empty">${L||'No bills yet.'}</td></tr>`;
   const topDue=[...due].sort((a,b)=>bal[b.id]-bal[a.id]).slice(0,6);
@@ -561,9 +573,9 @@ function renderStockIn(){
 }
 function renderBills(){
   const q=$('blSearch').value.trim().toLowerCase(),ty=$('blType').value,stt=$('blStat').value,dt=$('blDate').value;
-  const list=[...S.bills].sort((a,b)=>num(b.no)-num(a.no)).filter(b=>(!q||String(b.no).includes(q)||String(b.customer).toLowerCase().includes(q))&&(!ty||b.type===ty)&&(!dt||b.date===dt)&&(!stt||(stt==='udhaar')===(billDue(b)>0)));
+  const list=[...S.bills].sort((a,b)=>num(b.no)-num(a.no)).filter(b=>(!q||String(b.no).includes(q)||String(b.customer).toLowerCase().includes(q))&&(!ty||b.type===ty)&&(!dt||b.date===dt)&&(!stt||(stt==='pending'?!approved(b):approved(b)&&(stt==='udhaar')===(billDue(b)>0))));
   $('blSum').textContent=list.length?`${list.length} bills · ${rs(list.reduce((a,b)=>a+num(b.total),0))}`:'';
-  $('blBody').innerHTML=list.length?list.slice(0,500).map(b=>{const d=billDue(b);return`<tr><td><b>#${esc(b.no)}</b></td><td>${esc(nice(b.date))}</td><td>${esc(b.customer)} <span class="pill ${b.type==='Wholesale'?'ws':'rt'}">${esc(b.type)}</span></td><td>${d>0?`<span class="pill low">Udhaar ${rs(d)}</span>`:'<span class="pill ok">Paid</span>'}</td><td class="n">${(b.items||[]).length}</td><td class="n" style="font-weight:600">${rs(b.total)}</td><td class="n"><button class="btn sm" data-inv="${esc(b.no)}">View</button></td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No bills found.':'Loading…'}</td></tr>`;
+  $('blBody').innerHTML=list.length?list.slice(0,500).map(b=>{const d=billDue(b);return`<tr><td><b>#${esc(b.no)}</b></td><td>${esc(nice(b.date))}</td><td>${esc(b.customer)} <span class="pill ${b.type==='Wholesale'?'ws':'rt'}">${esc(b.type)}</span></td><td>${!approved(b)?`<span class="pill pend">Waiting · ${esc(b.by)}</span> `:''}${d>0?`<span class="pill low">Udhaar ${rs(d)}</span>`:'<span class="pill ok">Paid</span>'}</td><td class="n">${(b.items||[]).length}</td><td class="n" style="font-weight:600">${rs(b.total)}</td><td class="n"><button class="btn sm" data-inv="${esc(b.no)}">View</button></td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No bills found.':'Loading…'}</td></tr>`;
 }
 function renderCustomers(bal){
   const q=$('cSearch').value.trim().toLowerCase(),f=$('cFilter').value;
@@ -589,7 +601,7 @@ function renderExpenses(){
 /* ---------- reports ---------- */
 function calc(from,to){
   const inR=d=>d>=from&&d<=to;
-  const bills=S.bills.filter(b=>inR(b.date)),rets=S.returns.filter(r=>inR(r.date)),exps=S.expenses.filter(x=>inR(x.date)),pays=S.payments.filter(p=>inR(p.date));
+  const bills=S.bills.filter(b=>approved(b)&&inR(b.date)),rets=S.returns.filter(r=>inR(r.date)),exps=S.expenses.filter(x=>inR(x.date)),pays=S.payments.filter(p=>inR(p.date));
   const sales=bills.reduce((a,b)=>a+num(b.total),0),disc=bills.reduce((a,b)=>a+num(b.discount),0);
   const cost=bills.reduce((a,b)=>a+(b.items||[]).reduce((s,it)=>s+num(it.qty)*num(it.cost),0),0);
   const retAmt=rets.reduce((a,r)=>a+num(r.amount),0),retCost=rets.reduce((a,r)=>a+num(r.qty)*num(r.cost),0);
@@ -655,6 +667,7 @@ function updateTotals(){
   $('bWarn').textContent=t.due>0&&!draft.customerId?'For udhaar, choose or add a saved customer above.':'';
 }
 function setCustomer(c){if(c){draft.customerId=c.id;draft.customer=c.name;draft.type=c.type}else{draft.customerId='';draft.customer=''}
+  $('bCust').value=draft.customer;
   for(const it of draft.items){if(it.manual)continue;const p=S.products.find(x=>x.sku===it.sku);if(p)it.rate=rateFor(p,draft.type)}
   saveDraft();renderDraft()}
 function addItem(p,q){const ex=draft.items.find(it=>it.sku===p.sku);if(ex)ex.qty=num(ex.qty)+q;else draft.items.push({sku:p.sku,name:p.name,qty:q,rate:rateFor(p,draft.type)});saveDraft();renderDraft();flash('Added '+q+' × '+p.name+'.')}
@@ -683,7 +696,7 @@ $('bSave').addEventListener('click',async()=>{
   const payload={no:draft.editNo||0,customerId:draft.customerId,customer:draft.customer,type:draft.type,date:draft.date,discount:draft.discount,paid:draft.paid===null?null:t.paid,items:draft.items.map(it=>({sku:it.sku,qty:it.qty,rate:it.rate,cost:it.cost||0}))};
   const bill=await write('saveBill',[payload],null);
   btn.disabled=false;btn.textContent='Save bill';
-  if(bill&&bill.no){flash('Bill #'+bill.no+(draft.editNo?' updated.':' saved.'));draft=newDraft(draft.editNo?'Retail':draft.type);saveDraft();
+  if(bill&&bill.no){flash('Bill #'+bill.no+(draft.editNo?' updated.':' saved.')+(bill.status==='Pending'?' It will go into the khata after an admin approves it.':''));draft=newDraft(draft.editNo?'Retail':draft.type);saveDraft();
     S.bills=S.bills.filter(b=>b.no!==bill.no).concat([bill]);render();openInv(bill.no)}
 });
 
@@ -734,12 +747,13 @@ function invHTML(b){
   ${L('Subtotal',rs(b.subtotal))}${num(b.discount)?L('Discount','− '+rs(b.discount)):''}
   ${L('Total',rs(b.total),'font:700 20px Outfit,Arial,sans-serif;margin-top:6px;border-top:2px solid #1d1d1f;padding-top:6px')}
   ${L('Paid',rs(b.paid))}${due>0?L('<b>Udhaar</b>','<b>'+rs(due)+'</b>','color:#c62a2a'):''}
-  ${retAmt?L('Returned later','− '+rs(retAmt),'color:#66666b;font-size:13px'):''}</div>`;
+  ${retAmt?L('Returned later','− '+rs(retAmt),'color:#66666b;font-size:13px'):''}</div>${b.by?`<div style="margin-top:12px;font-size:12px;color:${approved(b)?'#66666b':'#8a5a00'}">Made by ${esc(b.by)}${approved(b)?(b.approvedBy&&b.approvedBy!==b.by?' · approved by '+esc(b.approvedBy):''):' · waiting for admin approval'}</div>`:''}`;
 }
 const invText=b=>[`${S.store.name||'Stationery Store'}`,`Bill #${b.no}  ${nice(b.date)}`,`Customer: ${b.customer} (${b.type})`,'',...(b.items||[]).map((it,i)=>`${i+1}. ${it.name}  ${it.qty} x ${fmt(it.rate)} = ${fmt(it.qty*it.rate)}`),'',`Subtotal: ${rs(b.subtotal)}`,num(b.discount)?`Discount: ${rs(b.discount)}`:'',`Total: ${rs(b.total)}`,`Paid: ${rs(b.paid)}`,billDue(b)>0?`Udhaar: ${rs(billDue(b))}`:''].filter(x=>x!=='').join('\n');
 let invCur=null;
 function openInv(no){const b=S.bills.find(x=>String(x.no)===String(no));if(!b){flash('Bill #'+no+' not found.',true);return}invCur=b;
   $('invBody').innerHTML=invHTML(b);$('invMsg').textContent='';resetConfirm($('invDel'),'Delete bill');
+  const ch=canChange(b);$('invEdit').hidden=!ch;$('invDel').hidden=!ch;$('invApprove').hidden=approved(b);
   if(!$('dInv').open)$('dInv').showModal()}
 async function receiptBlob(b){
   try{await document.fonts.ready}catch(e){}
@@ -795,6 +809,8 @@ $('invPrint').addEventListener('click',()=>{if(!invCur)return;$('printArea').inn
 $('invCopy').addEventListener('click',async()=>{if(!invCur)return;const txt=invText(invCur);
   try{await navigator.clipboard.writeText(txt);$('invMsg').textContent='Copied.';return}catch(e){}
   try{const t=$('copyBuf');t.value=txt;t.select();document.execCommand('copy');$('invMsg').textContent='Copied.'}catch(e){$('invMsg').textContent='Copy was blocked by the browser.'}});
+$('invApprove').addEventListener('click',async()=>{if(!invCur)return;const no=invCur.no;if(await write('approveBill',[no],'Bill #'+no+' approved. Khata updated.'))$('dInv').close()});
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-appr]');if(!a)return;e.preventDefault();e.stopPropagation();a.disabled=true;a.textContent='…';await write('approveBill',[num(a.dataset.appr)],'Bill #'+a.dataset.appr+' approved. Khata updated.')},true);
 $('invDel').addEventListener('click',e=>{if(!invCur)return;const no=invCur.no;confirm2(e.target,'Delete bill',async()=>{if(await write('deleteBill',[no],'Bill #'+no+' deleted. Its stock is back.'))$('dInv').close()})});
 $('invEdit').addEventListener('click',()=>{if(!invCur)return;const b=invCur;
   draft={...newDraft(b.type),editNo:b.no,customerId:b.customerId||'',customer:b.customer==='Walk-in customer'&&!b.customerId?'':b.customer,date:b.date,discount:num(b.discount),paid:num(b.paid)>=num(b.total)?null:num(b.paid),
@@ -845,10 +861,12 @@ function renderCustView(){
   if(w)$('cvWa').href='https://wa.me/'+w+'?text='+encodeURIComponent(`Assalam o Alaikum ${c.name},\n${S.store.name||'Our shop'} ki taraf se yaad dehani: aap ka baqaya ${rs(Math.max(0,bal))} hai.\nShukriya.`);
   const E=[];
   if(num(c.opening))E.push({d:'',at:0,t:'Old udhaar',dr:num(c.opening),cr:0});
-  S.bills.filter(b=>b.customerId===c.id).forEach(b=>{E.push({d:b.date,at:b.at,t:`<a href="#" class="lnk" data-inv="${b.no}">Bill #${b.no}</a>`,dr:num(b.total),cr:0});if(num(b.paid))E.push({d:b.date,at:b.at+1,t:'Paid at bill #'+b.no,dr:0,cr:num(b.paid)})});
+  S.bills.filter(b=>approved(b)&&b.customerId===c.id).forEach(b=>{E.push({d:b.date,at:b.at,t:`<a href="#" class="lnk" data-inv="${b.no}">Bill #${b.no}</a>${b.by?' <span class="note">· by '+esc(b.by)+'</span>':''}`,dr:num(b.total),cr:0});if(num(b.paid))E.push({d:b.date,at:b.at+1,t:'Paid at bill #'+b.no,dr:0,cr:num(b.paid)})});
   S.payments.filter(p=>p.customerId===c.id).forEach(p=>E.push({d:p.date,at:p.at,t:'Payment ('+esc(p.method)+')'+(p.note?' · '+esc(p.note):''),dr:0,cr:num(p.amount),pid:p.id}));
   returnGroups().filter(r=>r.customerId===c.id&&r.refund==='Khata').forEach(r=>E.push({d:r.date,at:r.at,t:'Return on bill #'+r.billNo,dr:0,cr:r.amount}));
   E.sort((a,b)=>String(a.d).localeCompare(b.d)||a.at-b.at);
+  const pc=S.bills.filter(b=>!approved(b)&&b.customerId===c.id);
+  $('cvMsg').textContent=pc.length?pc.length+' bill(s) for this customer are waiting for admin approval and are not in the khata yet: '+pc.map(b=>'#'+b.no).join(', '):$('cvMsg').textContent;
   let run=0;const rows=E.map(x=>{run+=x.dr-x.cr;return`<tr><td>${esc(nice(x.d))||'—'}</td><td>${x.t}${x.pid?` <button class="btn sm del admin-only" data-delpay="${esc(x.pid)}">Delete</button>`:''}</td><td class="n">${x.dr?rs(x.dr):''}</td><td class="n">${x.cr?rs(x.cr):''}</td><td class="n" style="font-weight:600">${rs(run)}</td></tr>`});
   $('cvLedger').innerHTML=rows.length?rows.reverse().join(''):'<tr><td colspan="5" class="empty">No entries yet.</td></tr>';
 }
@@ -881,14 +899,14 @@ $('fScan').addEventListener('click',()=>{const d=$('dProd');startScan(code=>{$('
 function flash(msg,bad){$('banner').textContent=msg;$('banner').style.color=bad?'var(--red)':'';clearTimeout(flash.t);if(msg&&!bad)flash.t=setTimeout(()=>$('banner').textContent='',5000);if(msg&&innerWidth<700)$('banner').scrollIntoView({block:'nearest'})}
 function resetConfirm(btn,label){btn.dataset.armed='';btn.textContent=label}
 function confirm2(btn,label,fn){if(btn.dataset.armed){btn.dataset.armed='';fn()}else{btn.dataset.armed='1';btn.textContent='Sure? Tap again';setTimeout(()=>{if(btn.isConnected&&btn.dataset.armed)resetConfirm(btn,label)},4000)}}
-function setRole(){const a=!!S.token;document.body.classList.toggle('ro',!a);$('billRO').hidden=a;
-  $('role').textContent=a?('Admin: '+(S.admin||'')):'View only';$('role').className='role'+(a?'':' view');$('loginBtn').textContent=a?'Logout':'Admin login'}
-function dropLogin(){S.token=null;S.admin='';lsSet('ss-token',null);lsSet('ss-admin',null);setRole()}
+function setRole(){const a=!!S.token;document.body.classList.toggle('ro',!a);document.body.classList.toggle('user',a&&S.role!=='Admin');$('billRO').hidden=a;
+  $('role').textContent=a?((S.role==='Admin'?'Admin: ':'User: ')+(S.admin||'')):'View only';$('role').className='role'+(a?'':' view');$('loginBtn').textContent=a?'Logout':'Login'}
+function dropLogin(){S.token=null;S.admin='';S.role='Admin';lsSet('ss-token',null);lsSet('ss-admin',null);lsSet('ss-role',null);setRole();render()}
 async function write(fn,args,okMsg){
   if(!S.token){flash('Please log in as admin first.',true);return null}
   try{const r=await call(fn,S.token,...args);if(okMsg)flash(okMsg);load();return r??true}
   catch(e){const m=String(e&&e.message||e);
-    if(m.includes('LOGIN_EXPIRED')){dropLogin();flash('Your login expired. Tap Admin login again.',true)}
+    if(m.includes('LOGIN_EXPIRED')){dropLogin();flash('Your login expired. Tap Login again.',true)}
     else flash('Could not save: '+m,true);return null}}
 let loading=false;
 async function load(){
@@ -906,7 +924,7 @@ $('loginBtn').addEventListener('click',async()=>{
   if(S.token){const t=S.token;dropLogin();flash('Logged out.');try{await call('logout',t)}catch(e){}return}
   $('lPin').value='';$('lErr').textContent='';$('dLogin').showModal();$('lPin').focus()});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('lErr').textContent='Checking…';
-  try{const r=await call('login',$('lPin').value);S.token=r.token;S.admin=r.name;lsSet('ss-token',r.token);lsSet('ss-admin',r.name);setRole();$('dLogin').close();flash('Welcome, '+r.name+'.')}
+  try{const r=await call('login',$('lPin').value);S.token=r.token;S.admin=r.name;S.role=r.role||'Admin';lsSet('ss-token',r.token);lsSet('ss-admin',r.name);lsSet('ss-role',S.role);setRole();render();$('dLogin').close();flash('Welcome, '+r.name+'.')}
   catch(err){$('lErr').textContent=String(err&&err.message||err)}});
 document.addEventListener('click',e=>{const n=e.target.closest('[data-inv]');if(n){e.preventDefault();if($('dCView').open)$('dCView').close();openInv(n.dataset.inv);return}
   const c=e.target.closest('[data-cust]');if(c){e.preventDefault();openCustView(c.dataset.cust);return}
@@ -915,7 +933,26 @@ let editing=null;
 function openProd(p){editing=p?p.sku:null;$('dProdT').textContent=p?'Edit product':'Add product';$('fErr').textContent='';
   const sugg='STN-'+String(S.products.reduce((m,x)=>{const n=parseInt(String(x.sku).replace(/\D/g,''),10);return isFinite(n)?Math.max(m,n):m},0)+1).padStart(3,'0');
   $('fSku').value=p?p.sku:sugg;$('fSku').readOnly=!!p;$('fName').value=p?.name||'';$('fCat').value=p?.category||'';$('fUnit').value=p?.unit||'';$('fBc').value=p?.barcode||'';
-  $('fSale').value=p?.sale??'';$('fWs').value=p?.wholesale??'';$('fBuy').value=p?.purchase??'';$('fOpen').value=p?.opening??0;$('fReo').value=p?.reorder??10;$('dProd').showModal();$('fName').focus()}
+  $('fSale').value=p?.sale??'';$('fWs').value=p?.wholesale??'';$('fBuy').value=p?.purchase??'';$('fOpen').value=p?.opening??0;$('fReo').value=p?.reorder??10;presetMargin('R',num(p?.purchase),num(p?.sale));presetMargin('W',num(p?.purchase),num(p?.wholesale));$('dProd').showModal();$('fName').focus()}
+/* ---------- margin % on purchase price ---------- */
+const MARGINS=[5,10,15,20,25,30];
+const MF={R:{sel:'fRm',cus:'fRc',cusL:'fRcL',price:'fSale',hint:'fRh'},W:{sel:'fWm',cus:'fWc',cusL:'fWcL',price:'fWs',hint:'fWh'}};
+for(const k of['R','W'])$(MF[k].sel).innerHTML='<option value="">Type price myself</option>'+MARGINS.map(m=>`<option value="${m}">${m}% over purchase</option>`).join('')+'<option value="c">Other %…</option>';
+function marginPct(k){const f=MF[k],v=$(f.sel).value;return v==='c'?num($(f.cus).value):v===''?null:num(v)}
+function marginHint(k){const f=MF[k],buy=num($('fBuy').value),pr=num($(f.price).value);$(f.hint).textContent=buy>0&&pr>0?'Margin: '+fmt((pr/buy-1)*100)+'% · profit '+rs(pr-buy)+' each':''}
+function applyMargin(k){const f=MF[k],p=marginPct(k),buy=num($('fBuy').value);$(f.cusL).hidden=$(f.sel).value!=='c';
+  if(p!==null&&buy>0)$(f.price).value=Math.round(buy*(1+p/100));marginHint(k)}
+function presetMargin(k,buy,price){const f=MF[k];let v='';
+  if(buy>0&&price>0){const m=MARGINS.find(m=>Math.round(buy*(1+m/100))===Math.round(price));v=m?String(m):''}
+  else{const last=lsGet('ss-m'+k);v=last??(k==='R'?'20':'10')}
+  if(v==='c'){$(f.sel).value='c';$(f.cus).value=lsGet('ss-m'+k+'c')||''}else $(f.sel).value=v;
+  $(f.cusL).hidden=$(f.sel).value!=='c';marginHint(k)}
+$('fBuy').addEventListener('input',()=>{applyMargin('R');applyMargin('W')});
+for(const k of['R','W']){const f=MF[k];
+  $(f.sel).addEventListener('change',()=>{lsSet('ss-m'+k,$(f.sel).value);applyMargin(k);if($(f.sel).value==='c')$(f.cus).focus()});
+  $(f.cus).addEventListener('input',()=>{lsSet('ss-m'+k+'c',$(f.cus).value);applyMargin(k)});
+  $(f.price).addEventListener('input',()=>{$(f.sel).value='';$(f.cusL).hidden=true;marginHint(k)});}
+
 $('pAdd').addEventListener('click',()=>openProd(null));
 $('prodForm').addEventListener('submit',async e=>{e.preventDefault();
   const sku=$('fSku').value.trim().toUpperCase();
@@ -948,6 +985,11 @@ $('storeForm').addEventListener('submit',async e=>{e.preventDefault();
 $('bkNow').addEventListener('click',async e=>{e.target.disabled=true;e.target.textContent='Backing up…';const r=await write('backupNow',[],null);e.target.disabled=false;e.target.textContent='Back up now';if(r)flash('Backup saved to Google Drive ('+r+').')});
 $('refreshBtn').addEventListener('click',()=>{load();flash('Refreshing…')});
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+/* number boxes: tapping a 0 empties it; other numbers get selected so typing replaces them */
+document.addEventListener('focusin',e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=='number'||t.readOnly||t.disabled)return;
+  if(t.value==='0'||t.value==='0.00'){t.dataset.z='1';t.value=''}else setTimeout(()=>{try{t.select()}catch(_){}},0)});
+document.addEventListener('focusout',e=>{const t=e.target;if(t instanceof HTMLInputElement&&t.dataset.z){delete t.dataset.z;if(t.value==='')t.value='0'}});
 
 /* ---------- start ---------- */
 setRole();route(location.hash.slice(1));render();load();
