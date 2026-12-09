@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stationery Store</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffd23f">
@@ -11,38 +11,462 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stationery">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;height:100%;background:#ffd23f;font-family:system-ui,Arial,sans-serif}
-  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;padding-top:env(safe-area-inset-top)}
-  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#ffd23f;color:#1d1d1f;transition:opacity .3s}
-  #splash img{width:96px;height:96px;border-radius:22px}
-  #splash.hide{opacity:0;pointer-events:none}
-  #splash p{margin:0;font-weight:600}
-  #splash a{color:#1d1d1f;font-size:14px}
-  #off{display:none;margin:0;font-size:14px;max-width:260px;text-align:center}
+/* VOICE: a busy shop counter tool, calm and quick, no decoration that slows a sale.
+   IDEA: a cashier's bill pad and a stock register, pencil-yellow like an HB pencil.
+   PICTURE: the working bill pad and the stock table are the picture.
+   COLOUR and TYPE: pencil yellow band, graphite ink, eraser pink accent; Outfit titles, Inter body.
+   LAYOUT: yellow top bar with tabs, one view at a time, wide tables that stack on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--panel:light-dark(#f6f6f3,#1c1d21);--line:light-dark(#e3e2dc,#2d2f35);--ink:light-dark(#1d1d1f,#ececec);--mute:light-dark(#66666b,#a3a3aa);--yel:#ffd23f;--yelink:#1d1d1f;--pink:light-dark(#d6304f,#ff6b86);--green:light-dark(#18794e,#4cc38a);--red:light-dark(#c62a2a,#ff7a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;color:#000;background:#fff;font:14px Arial,sans-serif}#printArea th,#printArea td{padding:6px;border-bottom:1px solid #ccc}#printArea .n{text-align:right}}
 </style>
 </head>
 <body>
-<div id="splash">
-  <img src="icon-192.png" alt="">
-  <p>Opening Stationery Store…</p>
-  <p id="off">No internet. Connect to the internet and open the app again.</p>
-  <a id="direct" href="#" target="_blank" rel="noopener" hidden>Not opening? Tap here</a>
-</div>
-<iframe id="app" title="Stationery Store" allow="clipboard-write"></iframe>
-<script>
-  // ======= ONLY CHANGE THIS LINE: paste your Web app URL (ends with /exec) =======
-  const APP_URL = "https://script.google.com/macros/s/AKfycbwIMIoY_4Jijsno6ofQBa5zv7n3-5wVNEHLZJSOWb6LXfdWMdzi09TX-3SjIs7-P5-3mQ/exec";
-  // ================================================================================
+<style>
+header{background:var(--yel);color:var(--yelink)}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:18px;padding-bottom:8px}
+.top h1{font-size:clamp(24px,3.4vw,34px);flex:1 1 auto}
+.role{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:#1d1d1f;color:#ffd23f;white-space:nowrap}
+.role.view{background:rgba(0,0,0,.12);color:#1d1d1f}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
+nav a{flex:none;text-decoration:none;color:#1d1d1f;font-weight:600;padding:10px 14px;border-radius:10px 10px 0 0;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.note{font-size:13px;color:var(--mute)}
+.banner{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--panel);font-size:14px}
+.banner:empty{display:none}
+</style>
+<header>
+  <div class="wrap top"><h1 id="storeName">Stationery Store</h1><span id="role" class="role view">View only</span><button class="btn sm" id="loginBtn" type="button" style="background:#1d1d1f;color:#ffd23f;border-color:#1d1d1f">Admin login</button></div>
+  <div class="wrap"><nav id="nav">
+    <a href="#dashboard">Dashboard</a><a href="#bill">New Bill</a><a href="#products">Products</a><a href="#stock-in">Stock In</a><a href="#bills">Bills</a>
+  </nav></div>
+</header>
 
-  const f = document.getElementById('app'), sp = document.getElementById('splash'), dl = document.getElementById('direct');
-  dl.href = APP_URL;
-  if (!navigator.onLine) document.getElementById('off').style.display = 'block';
-  f.addEventListener('load', () => sp.classList.add('hide'));
-  f.src = APP_URL;
-  setTimeout(() => { dl.hidden = false; }, 8000);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+<style>
+main{padding:22px 0 60px}
+section.view{display:none}section.view.on{display:block}
+.h2row{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+.h2row h2{font-size:clamp(24px,3vw,32px)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--panel);border-radius:14px;padding:16px}
+.kpi b{display:block;font:600 clamp(24px,3vw,32px)/1.1 Outfit,sans-serif;margin-top:4px;white-space:nowrap}
+.kpi.warn b{color:var(--pink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{font-size:20px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.ok{background:light-dark(#e3f5ea,#163626);color:var(--green)}
+.low{background:light-dark(#fde4e8,#3d1820);color:var(--pink)}
+.ws{background:light-dark(#efe7ff,#2c2342);color:light-dark(#5b3cc4,#b9a3ff)}
+.rt{background:light-dark(#e5efff,#1a2a45);color:light-dark(#1f55c4,#8fb4ff)}
+.empty{padding:22px;text-align:center;color:var(--mute)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;white-space:nowrap}
+.btn.pri{background:#1d1d1f;color:#ffd23f;border-color:#1d1d1f}
+:root[data-theme=dark] .btn.pri{background:var(--yel);color:#1d1d1f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{background:var(--yel);color:#1d1d1f}}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.btn.del{color:var(--red)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input,select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+label>input,label>select{margin-top:4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tools input,.tools select{width:auto;flex:1 1 200px}
+.admin-only{}
+body.ro .admin-only{display:none!important}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<main class="wrap">
+  <div id="banner" class="banner"></div>
+
+  <!-- DASHBOARD -->
+  <section class="view" id="v-dashboard">
+    <div class="h2row"><h2>Today at the shop</h2><span class="note" id="todayLbl"></span></div>
+    <div class="kpis">
+      <div class="kpi"><span class="note">Today's sales</span><b id="kSales">Rs 0</b><span class="note" id="kBills">0 bills</span></div>
+      <div class="kpi"><span class="note">Stock value (at cost)</span><b id="kValue">Rs 0</b><span class="note" id="kProducts">0 products</span></div>
+      <div class="kpi warn"><span class="note">Items to reorder</span><b id="kReorder">0</b><span class="note">at or below reorder level</span></div>
+      <div class="kpi"><span class="note">This month's sales</span><b id="kMonth">Rs 0</b><span class="note" id="kMonthBills">0 bills</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Reorder these</h3><div class="scroll"><table><thead><tr><th>Product</th><th class="n">Stock</th><th class="n">Reorder at</th></tr></thead><tbody id="dReorder"></tbody></table></div></div>
+      <div class="card"><h3>Latest bills</h3><div class="scroll"><table><thead><tr><th>Bill</th><th>Customer</th><th class="n">Total</th></tr></thead><tbody id="dBills"></tbody></table></div></div>
+    </div>
+    <div class="card admin-only" style="margin-top:22px"><h3>Shop details on bills</h3>
+      <form id="storeForm" class="form">
+        <label>Shop name<input id="sfName" required></label>
+        <label>Phone<input id="sfPhone"></label>
+        <label>Address<input id="sfAddr"></label>
+        <div style="align-self:end"><button class="btn pri" type="submit">Save details</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- NEW BILL -->
+  <style>
+  .billgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+  @media(max-width:860px){.billgrid{grid-template-columns:1fr}}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;min-height:44px;border:0;background:var(--bg);cursor:pointer;font-weight:600}
+  .seg button[aria-pressed=true]{background:#1d1d1f;color:#ffd23f}
+  .addrow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:10px;align-items:end;margin:14px 0}
+  .qty{width:80px;min-height:38px;padding:4px 8px;text-align:right}
+  .sum{background:var(--yel);color:#1d1d1f;border-radius:16px;padding:18px;position:sticky;top:12px}
+  .sum .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-variant-numeric:tabular-nums}
+  .sum .big{font:700 clamp(32px,4vw,44px)/1.05 Outfit,sans-serif;margin:8px 0 14px;white-space:nowrap}
+  .sum input{background:#fff;color:#1d1d1f;border-color:rgba(0,0,0,.15);width:120px;text-align:right}
+  .sum .btn.pri{width:100%;margin-top:12px}
+  .over{color:var(--red);font-size:12px;display:block}
+  </style>
+  <section class="view" id="v-bill">
+    <div class="h2row"><h2>New bill</h2><span class="note">Bill no. <b id="nextNo">—</b></span></div>
+    <div id="billRO" class="banner" hidden>Only admins can make bills. Click <b>Admin login</b> at the top and enter your PIN.</div>
+    <div class="billgrid admin-only">
+      <div>
+        <div class="form">
+          <label>Customer<input id="bCust" placeholder="Walk-in customer" autocomplete="off"></label>
+          <label>Date<input id="bDate" type="date"></label>
+          <div><label>Customer type</label><div class="seg" style="margin-top:4px" id="bType"><button type="button" data-t="Retail" aria-pressed="true">Retail</button><button type="button" data-t="Wholesale" aria-pressed="false">Wholesale</button></div></div>
+        </div>
+        <form id="addForm" class="addrow">
+          <label>Product (type name or SKU)<input id="bProd" list="plist" autocomplete="off" placeholder="e.g. Ball Pen"></label>
+          <label>Qty<input id="bQty" type="number" min="1" value="1" inputmode="numeric"></label>
+          <button class="btn pri" type="submit">Add</button>
+        </form>
+        <datalist id="plist"></datalist>
+        <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Product</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th><th></th></tr></thead><tbody id="bItems"></tbody></table></div>
+      </div>
+      <aside class="sum">
+        <div class="row"><span>Items</span><b id="sItems">0</b></div>
+        <div class="row"><span>Subtotal</span><b id="sSub">Rs 0</b></div>
+        <div class="row" style="align-items:center"><span>Discount (Rs)</span><input id="bDisc" type="number" min="0" value="0" inputmode="numeric"></div>
+        <div style="margin-top:8px;font-weight:600">Total</div>
+        <div class="big" id="sTotal">Rs 0</div>
+        <div id="bWarn" class="note" style="color:#7a1020"></div>
+        <button class="btn pri" id="bSave" type="button">Save bill</button>
+        <button class="btn" id="bClear" type="button" style="width:100%;margin-top:8px;background:transparent;border-color:rgba(0,0,0,.2);color:#1d1d1f">Clear</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="view" id="v-products">
+    <div class="h2row"><h2>Products</h2><div class="tools" style="margin:0"><button class="btn admin-only pri" id="pAdd">Add product</button><button class="btn" id="pCsv">Download CSV</button></div></div>
+    <div class="tools"><input id="pSearch" placeholder="Search name or SKU" type="search"><select id="pCat"><option value="">All categories</option></select><select id="pStat"><option value="">All</option><option value="low">Reorder only</option></select></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>SKU</th><th>Product</th><th>Category</th><th class="n">Stock</th><th>Status</th><th class="n">Retail</th><th class="n">Wholesale</th><th class="n">Purchase</th><th class="n">Value</th><th class="admin-only"></th></tr></thead><tbody id="pBody"></tbody></table></div>
+  </section>
+
+  <!-- STOCK IN -->
+  <section class="view" id="v-stock-in">
+    <div class="h2row"><h2>Stock in</h2><span class="note">Stock you receive from suppliers</span></div>
+    <form id="siForm" class="form card admin-only" style="margin-bottom:22px">
+      <label>Product<input id="siProd" list="plist" required autocomplete="off"></label>
+      <label>Quantity<input id="siQty" type="number" min="1" required inputmode="numeric"></label>
+      <label>Purchase price (Rs)<input id="siPrice" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label>Date<input id="siDate" type="date" required></label>
+      <label>Supplier / note<input id="siNote"></label>
+      <div style="align-self:end"><button class="btn pri" type="submit">Add stock</button></div>
+    </form>
+    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Product</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th><th>Note</th><th class="admin-only"></th></tr></thead><tbody id="siBody"></tbody></table></div>
+  </section>
+
+  <!-- BILLS -->
+  <section class="view" id="v-bills">
+    <div class="h2row"><h2>Bills</h2><span class="note" id="blSum"></span></div>
+    <div class="tools"><input id="blSearch" type="search" placeholder="Search bill no. or customer"><select id="blType"><option value="">All customers</option><option>Retail</option><option>Wholesale</option></select><input id="blDate" type="date" style="flex:0 1 180px" aria-label="Filter by date"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Bill</th><th>Date</th><th>Customer</th><th>Type</th><th class="n">Items</th><th class="n">Total</th><th></th></tr></thead><tbody id="blBody"></tbody></table></div>
+  </section>
+</main>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(640px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:20px}
+.dlg h3{font-size:22px;margin-bottom:14px}
+.dlgbar{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.inv{background:#fff;color:#1d1d1f;border-radius:12px;padding:18px;border:1px solid #e3e2dc}
+.inv table{font-size:14px}.inv th{color:#66666b;border-color:#e3e2dc}.inv td{border-color:#eee}
+</style>
+<dialog id="dProd"><form class="dlg" id="prodForm"><h3 id="dProdT">Add product</h3>
+  <div class="form">
+    <label>SKU<input id="fSku" required></label>
+    <label style="grid-column:span 2">Product name<input id="fName" required></label>
+    <label>Category<input id="fCat" list="clist"></label>
+    <label>Unit<input id="fUnit" placeholder="pcs, pack, ream"></label>
+    <label>Retail price (Rs)<input id="fSale" type="number" min="0" step="any" required></label>
+    <label>Wholesale price (Rs)<input id="fWs" type="number" min="0" step="any"></label>
+    <label>Purchase price (Rs)<input id="fBuy" type="number" min="0" step="any"></label>
+    <label>Opening stock<input id="fOpen" type="number" min="0" value="0"></label>
+    <label>Reorder level<input id="fReo" type="number" min="0" value="10"></label>
+  </div>
+  <datalist id="clist"></datalist>
+  <p class="note" id="fErr" style="color:var(--red)"></p>
+  <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save product</button></div>
+</form></dialog>
+<dialog id="dInv"><div class="dlg"><div class="inv" id="invBody"></div>
+  <div class="dlgbar"><button class="btn del admin-only" id="invDel" type="button">Delete bill</button><button class="btn" id="invCopy" type="button">Copy text</button><a class="btn" id="invWa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">WhatsApp</a><button class="btn" id="invPrint" type="button">Print</button><button class="btn pri" type="button" data-close>Close</button></div>
+  <p class="note" id="invMsg"></p>
+</div></dialog>
+
+<dialog id="dLogin"><form class="dlg" id="loginForm"><h3>Admin login</h3>
+  <label>PIN<input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+  <p class="note" id="lErr" style="color:var(--red)"></p>
+  <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Login</button></div>
+</form></dialog>
+<div id="printArea"></div>
+<textarea id="copyBuf" style="position:fixed;left:-9999px;top:0" aria-hidden="true"></textarea>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+</script>
+<script>
+{
+// ======= ONLY CHANGE THIS LINE: paste your Web app URL (ends with /exec) =======
+const APP_URL = "https://script.google.com/macros/s/AKfycbwIMIoY_4Jijsno6ofQBa5zv7n3-5wVNEHLZJSOWb6LXfdWMdzi09TX-3SjIs7-P5-3mQ/exec";
+// ================================================================================
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+const rs=v=>'Rs '+Math.round(num(v)).toLocaleString('en-PK');
+const fmt=v=>Math.round(num(v)*100)/100;
+const localToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nice=s=>{if(!s)return'';const[y,m,d]=String(s).split('-').map(Number);if(!y||!m||!d)return String(s);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+async function call(action,...args){
+  if(!/^https:\/\/script\.google\.com\//.test(APP_URL))throw new Error('App link is not set. Put your /exec link in index.html');
+  let r;
+  try{r=await fetch(APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,args}),redirect:'follow',credentials:'omit'})}
+  catch(e){throw new Error(navigator.onLine?'Could not reach Google. Try again.':'No internet connection.')}
+  let j;try{j=await r.json()}catch(e){throw new Error('Unexpected reply from Google. Check that the deployment access is "Anyone".')}
+  if(!j.ok)throw new Error(j.error||'Request failed');
+  return j.data;
+}
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+
+const S={products:[],stockin:[],bills:[],store:{name:'Stationery Store',phone:'',address:''},today:localToday(),loaded:false,token:lsGet('ss-token'),admin:lsGet('ss-admin')||''};
+let draft={customer:'',type:'Retail',date:localToday(),items:[],discount:0};
+try{const d=JSON.parse(lsGet('ss-draft')||'null');if(d&&Array.isArray(d.items))draft={...draft,...d,date:localToday()}}catch(e){}
+const saveDraft=()=>lsSet('ss-draft',JSON.stringify(draft));
+
+/* ---------- computed ---------- */
+function stockMap(){
+  const m={};
+  for(const p of S.products)m[p.sku]=num(p.opening);
+  for(const s of S.stockin)if(s.sku in m)m[s.sku]+=num(s.qty);
+  for(const b of S.bills)for(const it of (b.items||[]))if(it.sku in m)m[it.sku]-=num(it.qty);
+  return m;
+}
+const findP=str=>{str=String(str||'').trim();if(!str)return null;const mm=str.match(/\(([^()]+)\)\s*$/);const k=(mm?mm[1]:str).toLowerCase();
+  return S.products.find(p=>p.sku.toLowerCase()===k)||S.products.find(p=>String(p.name).toLowerCase()===str.toLowerCase())||null};
+const rateFor=(p,type)=>type==='Wholesale'&&num(p.wholesale)>0?num(p.wholesale):num(p.sale);
+const nextBillNo=()=>S.bills.reduce((m,b)=>Math.max(m,num(b.no)),1000)+1;
+
+/* ---------- routing ---------- */
+const views=['dashboard','bill','products','stock-in','bills'];
+let cur='dashboard';
+function route(v){cur=views.includes(v)?v:'dashboard';
+  for(const x of views)$('v-'+x).classList.toggle('on',x===cur);
+  for(const a of $('nav').children){if(a.getAttribute('href')==='#'+cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  if(location.hash!=='#'+cur)history.replaceState(null,'','#'+cur)}
+$('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();route(a.getAttribute('href').slice(1))});
+route(location.hash.slice(1));addEventListener('hashchange',()=>route(location.hash.slice(1)));
+
+/* ---------- render ---------- */
+function render(){
+  const sm=stockMap(),t=S.today,mo=t.slice(0,7);
+  $('storeName').textContent=S.store.name||'Stationery Store';
+  $('todayLbl').textContent=nice(t);
+  const tb=S.bills.filter(b=>b.date===t),mb=S.bills.filter(b=>String(b.date).startsWith(mo));
+  $('kSales').textContent=rs(tb.reduce((a,b)=>a+num(b.total),0));$('kBills').textContent=tb.length+' bill'+(tb.length===1?'':'s');
+  $('kMonth').textContent=rs(mb.reduce((a,b)=>a+num(b.total),0));$('kMonthBills').textContent=mb.length+' bill'+(mb.length===1?'':'s');
+  $('kValue').textContent=rs(S.products.reduce((a,p)=>a+Math.max(0,sm[p.sku])*num(p.purchase),0));
+  $('kProducts').textContent=S.products.length+' products';
+  const low=S.products.filter(p=>sm[p.sku]<=num(p.reorder));
+  $('kReorder').textContent=low.length;
+  $('dReorder').innerHTML=low.length?low.map(p=>`<tr><td>${esc(p.name)}</td><td class="n" style="color:var(--pink);font-weight:600">${sm[p.sku]}</td><td class="n">${num(p.reorder)}</td></tr>`).join(''):`<tr><td colspan="3" class="empty">${S.loaded?'Everything is in stock.':'Loading…'}</td></tr>`;
+  const lb=[...S.bills].sort((a,b)=>num(b.no)-num(a.no)).slice(0,6);
+  $('dBills').innerHTML=lb.length?lb.map(b=>`<tr><td><a href="#" data-inv="${esc(b.no)}">#${esc(b.no)}</a></td><td>${esc(b.customer)} <span class="pill ${b.type==='Wholesale'?'ws':'rt'}">${esc(b.type)}</span></td><td class="n">${rs(b.total)}</td></tr>`).join(''):`<tr><td colspan="3" class="empty">${S.loaded?'No bills yet.':'Loading…'}</td></tr>`;
+  $('plist').innerHTML=S.products.map(p=>`<option value="${esc(p.name+' ('+p.sku+')')}"></option>`).join('');
+  const cats=[...new Set(S.products.map(p=>p.category).filter(Boolean))].sort();
+  $('clist').innerHTML=cats.map(c=>`<option value="${esc(c)}"></option>`).join('');
+  const cs=$('pCat'),cv=cs.value;cs.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');cs.value=cats.includes(cv)?cv:'';
+  const f=$('sfName');if(document.activeElement!==f&&document.activeElement!==$('sfPhone')&&document.activeElement!==$('sfAddr')){f.value=S.store.name||'';$('sfPhone').value=S.store.phone||'';$('sfAddr').value=S.store.address||''}
+  renderProducts(sm);renderStockIn();renderBills();renderDraft(sm);
+}
+function renderProducts(sm){
+  const q=$('pSearch').value.trim().toLowerCase(),c=$('pCat').value,st=$('pStat').value;
+  const list=[...S.products].sort((a,b)=>a.sku.localeCompare(b.sku)).filter(p=>(!q||p.sku.toLowerCase().includes(q)||String(p.name).toLowerCase().includes(q))&&(!c||p.category===c)&&(!st||sm[p.sku]<=num(p.reorder)));
+  $('pBody').innerHTML=list.length?list.map(p=>{const s=sm[p.sku],l=s<=num(p.reorder);return`<tr><td>${esc(p.sku)}</td><td><b style="font-weight:600">${esc(p.name)}</b>${p.unit?` <span class="note">/ ${esc(p.unit)}</span>`:''}</td><td>${esc(p.category)}</td><td class="n" style="font-weight:600">${s}</td><td><span class="pill ${l?'low':'ok'}">${l?'Reorder':'OK'}</span></td><td class="n">${rs(p.sale)}</td><td class="n">${num(p.wholesale)?rs(p.wholesale):'—'}</td><td class="n">${rs(p.purchase)}</td><td class="n">${rs(Math.max(0,s)*num(p.purchase))}</td><td class="admin-only n"><button class="btn sm" data-edit="${esc(p.sku)}">Edit</button> <button class="btn sm del" data-delp="${esc(p.sku)}">Delete</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${S.loaded?(S.products.length?'No product matches.':'No products yet. Add your first product.'):'Loading…'}</td></tr>`;
+}
+function renderStockIn(){
+  const pm=Object.fromEntries(S.products.map(p=>[p.sku,p]));
+  const list=[...S.stockin].sort((a,b)=>String(b.date).localeCompare(a.date)||num(b.at)-num(a.at)).slice(0,300);
+  $('siBody').innerHTML=list.length?list.map(s=>`<tr><td>${esc(nice(s.date))}</td><td>${esc(pm[s.sku]?.name||s.sku)}</td><td class="n">${num(s.qty)}</td><td class="n">${rs(s.price)}</td><td class="n">${rs(num(s.qty)*num(s.price))}</td><td>${esc(s.note)}</td><td class="admin-only n"><button class="btn sm del" data-delsi="${esc(s.id)}">Delete</button></td></tr>`).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No stock received yet.':'Loading…'}</td></tr>`;
+}
+function renderBills(){
+  const q=$('blSearch').value.trim().toLowerCase(),ty=$('blType').value,dt=$('blDate').value;
+  const list=[...S.bills].sort((a,b)=>num(b.no)-num(a.no)).filter(b=>(!q||String(b.no).includes(q)||String(b.customer).toLowerCase().includes(q))&&(!ty||b.type===ty)&&(!dt||b.date===dt));
+  $('blSum').textContent=list.length?`${list.length} bills · ${rs(list.reduce((a,b)=>a+num(b.total),0))}`:'';
+  $('blBody').innerHTML=list.length?list.map(b=>`<tr><td><b>#${esc(b.no)}</b></td><td>${esc(nice(b.date))}</td><td>${esc(b.customer)}</td><td><span class="pill ${b.type==='Wholesale'?'ws':'rt'}">${esc(b.type)}</span></td><td class="n">${(b.items||[]).length}</td><td class="n" style="font-weight:600">${rs(b.total)}</td><td class="n"><button class="btn sm" data-inv="${esc(b.no)}">View</button></td></tr>`).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No bills found.':'Loading…'}</td></tr>`;
+}
+function renderDraft(sm){
+  sm=sm||stockMap();
+  $('nextNo').textContent=S.loaded?nextBillNo():'—';
+  if(document.activeElement!==$('bCust'))$('bCust').value=draft.customer;
+  $('bDate').value=draft.date;if(document.activeElement!==$('bDisc'))$('bDisc').value=draft.discount||0;
+  for(const b of $('bType').children)b.setAttribute('aria-pressed',b.dataset.t===draft.type);
+  const used={};for(const it of draft.items)used[it.sku]=(used[it.sku]||0)+num(it.qty);
+  if(document.activeElement&&document.activeElement.classList.contains('qty'))return; // don't redraw while typing a qty
+  $('bItems').innerHTML=draft.items.length?draft.items.map((it,i)=>{const over=sm[it.sku]!==undefined&&used[it.sku]>sm[it.sku];return`<tr><td>${i+1}</td><td>${esc(it.name)}${over?`<span class="over">Only ${sm[it.sku]} in stock</span>`:''}</td><td class="n"><input class="qty" type="number" min="1" value="${num(it.qty)}" data-qi="${i}" aria-label="Quantity"></td><td class="n">${rs(it.rate)}</td><td class="n" style="font-weight:600">${rs(num(it.qty)*num(it.rate))}</td><td class="n"><button class="btn sm del" data-rm="${i}" aria-label="Remove">✕</button></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">Add items above. Rates fill in by themselves: retail or wholesale.</td></tr>';
+  const sub=draft.items.reduce((a,it)=>a+num(it.qty)*num(it.rate),0);
+  $('sItems').textContent=draft.items.length;$('sSub').textContent=rs(sub);$('sTotal').textContent=rs(Math.max(0,sub-num(draft.discount)));
+}
+
+/* ---------- data loading ---------- */
+let loading=false;
+async function load(){
+  if(loading)return;loading=true;
+  try{const d=await call('getData');S.products=d.products||[];S.stockin=d.stockin||[];S.bills=d.bills||[];S.store=d.store||S.store;S.today=d.today||localToday();S.loaded=true;
+    if($('banner').dataset.err){$('banner').dataset.err='';flash('')}render()}
+  catch(e){$('banner').dataset.err='1';flash('Could not load data: '+(e&&e.message||e)+'. Retrying…',true)}
+  finally{loading=false}
+}
+setInterval(()=>{if(document.visibilityState==='visible')load()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+
+/* ---------- invoice ---------- */
+function invHTML(b){
+  const st=S.store,items=b.items||[];
+  const rows=items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.name)}</td><td class="n">${num(it.qty)}</td><td class="n">${rs(it.rate)}</td><td class="n">${rs(num(it.qty)*num(it.rate))}</td></tr>`).join('');
+  return `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div><div style="font:700 22px Outfit,Arial,sans-serif">${esc(st.name||'Stationery Store')}</div><div style="font-size:13px;color:#66666b">${esc(st.address)}${st.address&&st.phone?' · ':''}${esc(st.phone)}</div></div><div style="text-align:right;font-size:14px"><b>Bill #${esc(b.no)}</b><br>${esc(nice(b.date))}</div></div>
+  <div style="font-size:14px;margin-bottom:10px">Customer: <b>${esc(b.customer)}</b> (${esc(b.type)})</div>
+  <table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">#</th><th style="text-align:left">Product</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+  <div style="margin-top:12px;margin-left:auto;max-width:260px;font-size:15px">
+  <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>${rs(b.subtotal)}</span></div>
+  ${num(b.discount)?`<div style="display:flex;justify-content:space-between"><span>Discount</span><span>− ${rs(b.discount)}</span></div>`:''}
+  <div style="display:flex;justify-content:space-between;font:700 20px Outfit,Arial,sans-serif;margin-top:6px;border-top:2px solid #1d1d1f;padding-top:6px"><span>Total</span><span>${rs(b.total)}</span></div></div>`;
+}
+const invText=b=>[`${S.store.name||'Stationery Store'}`,`Bill #${b.no}  ${nice(b.date)}`,`Customer: ${b.customer} (${b.type})`,'',...(b.items||[]).map((it,i)=>`${i+1}. ${it.name}  ${it.qty} x ${fmt(it.rate)} = ${fmt(it.qty*it.rate)}`),'',`Subtotal: ${rs(b.subtotal)}`,num(b.discount)?`Discount: ${rs(b.discount)}`:'',`Total: ${rs(b.total)}`].filter(x=>x!=='').join('\n');
+let invCur=null;
+function openInv(no){const b=S.bills.find(x=>String(x.no)===String(no));if(!b)return;invCur=b;
+  $('invBody').innerHTML=invHTML(b);$('invMsg').textContent='';resetConfirm($('invDel'),'Delete bill');
+  $('invWa').href='https://wa.me/?text='+encodeURIComponent(invText(b));
+  if(!$('dInv').open)$('dInv').showModal()}
+
+/* ---------- helpers ---------- */
+function flash(msg,bad){$('banner').textContent=msg;$('banner').style.color=bad?'var(--red)':'';clearTimeout(flash.t);if(msg&&!bad)flash.t=setTimeout(()=>$('banner').textContent='',5000)}
+function resetConfirm(btn,label){btn.dataset.armed='';btn.textContent=label}
+function confirm2(btn,label,fn){if(btn.dataset.armed){btn.dataset.armed='';fn()}else{btn.dataset.armed='1';btn.textContent='Sure? Click again';setTimeout(()=>{if(btn.isConnected&&btn.dataset.armed)resetConfirm(btn,label)},4000)}}
+function setRole(){const a=!!S.token;document.body.classList.toggle('ro',!a);$('billRO').hidden=a;
+  $('role').textContent=a?('Admin: '+(S.admin||'')):'View only';$('role').className='role'+(a?'':' view');
+  $('loginBtn').textContent=a?'Logout':'Admin login'}
+function dropLogin(){S.token=null;S.admin='';lsSet('ss-token',null);lsSet('ss-admin',null);setRole()}
+async function write(fn,args,okMsg){
+  if(!S.token){flash('Please log in as admin first.',true);return null}
+  try{const r=await call(fn,S.token,...args);if(okMsg)flash(okMsg);load();return r??true}
+  catch(e){const m=String(e&&e.message||e);
+    if(m.includes('LOGIN_EXPIRED')){dropLogin();flash('Your login expired. Click Admin login again.',true)}
+    else flash('Could not save: '+m,true);return null}}
+
+/* ---------- login ---------- */
+$('loginBtn').addEventListener('click',async()=>{
+  if(S.token){const t=S.token;dropLogin();flash('Logged out.');try{await call('logout',t)}catch(e){}return}
+  $('lPin').value='';$('lErr').textContent='';$('dLogin').showModal();$('lPin').focus()});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('lErr').textContent='Checking…';
+  try{const r=await call('login',$('lPin').value);S.token=r.token;S.admin=r.name;lsSet('ss-token',r.token);lsSet('ss-admin',r.name);setRole();$('dLogin').close();flash('Welcome, '+r.name+'.')}
+  catch(err){$('lErr').textContent=String(err&&err.message||err)}});
+
+/* ---------- events: bill ---------- */
+$('bCust').addEventListener('input',e=>{draft.customer=e.target.value;saveDraft()});
+$('bDate').addEventListener('change',e=>{draft.date=e.target.value||localToday();saveDraft()});
+$('bDisc').addEventListener('input',e=>{draft.discount=Math.max(0,num(e.target.value));saveDraft();renderDraft()});
+$('bType').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;draft.type=t;
+  for(const it of draft.items){const p=S.products.find(x=>x.sku===it.sku);if(p)it.rate=rateFor(p,t)}saveDraft();renderDraft()});
+$('addForm').addEventListener('submit',e=>{e.preventDefault();const p=findP($('bProd').value);const q=Math.max(1,Math.round(num($('bQty').value)));
+  if(!p){flash('Product not found. Pick it from the list.',true);return}
+  const ex=draft.items.find(it=>it.sku===p.sku);if(ex)ex.qty=num(ex.qty)+q;else draft.items.push({sku:p.sku,name:p.name,qty:q,rate:rateFor(p,draft.type)});
+  $('bProd').value='';$('bQty').value=1;$('bProd').focus();saveDraft();renderDraft()});
+$('bItems').addEventListener('input',e=>{const i=e.target.dataset.qi;if(i===undefined)return;draft.items[i].qty=Math.max(1,Math.round(num(e.target.value)));saveDraft();
+  const sub=draft.items.reduce((a,it)=>a+num(it.qty)*num(it.rate),0);$('sSub').textContent=rs(sub);$('sTotal').textContent=rs(Math.max(0,sub-num(draft.discount)));
+  e.target.closest('tr').cells[4].textContent=rs(draft.items[i].qty*draft.items[i].rate)});
+$('bItems').addEventListener('change',e=>{if(e.target.dataset.qi!==undefined){e.target.blur();renderDraft()}});
+$('bItems').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i===undefined)return;draft.items.splice(Number(i),1);saveDraft();renderDraft()});
+$('bClear').addEventListener('click',()=>{draft={customer:'',type:'Retail',date:localToday(),items:[],discount:0};saveDraft();renderDraft()});
+$('bSave').addEventListener('click',async()=>{
+  if(!draft.items.length){flash('Add at least one item first.',true);return}
+  const btn=$('bSave');btn.disabled=true;btn.textContent='Saving…';
+  const bill=await write('saveBill',[{customer:draft.customer,type:draft.type,date:draft.date,discount:draft.discount,items:draft.items.map(it=>({sku:it.sku,qty:it.qty}))}],null);
+  btn.disabled=false;btn.textContent='Save bill';
+  if(bill&&bill.no){flash('Bill #'+bill.no+' saved.');draft={customer:'',type:draft.type,date:localToday(),items:[],discount:0};saveDraft();
+    S.bills=S.bills.filter(b=>b.no!==bill.no).concat([bill]);render();openInv(bill.no)}
+});
+
+/* ---------- events: products ---------- */
+let editing=null;
+function openProd(p){editing=p?p.sku:null;$('dProdT').textContent=p?'Edit product':'Add product';$('fErr').textContent='';
+  const sugg='STN-'+String(S.products.reduce((m,x)=>{const n=parseInt(String(x.sku).replace(/\D/g,''),10);return isFinite(n)?Math.max(m,n):m},0)+1).padStart(3,'0');
+  $('fSku').value=p?p.sku:sugg;$('fSku').readOnly=!!p;$('fName').value=p?.name||'';$('fCat').value=p?.category||'';$('fUnit').value=p?.unit||'';
+  $('fSale').value=p?.sale??'';$('fWs').value=p?.wholesale??'';$('fBuy').value=p?.purchase??'';$('fOpen').value=p?.opening??0;$('fReo').value=p?.reorder??10;$('dProd').showModal();$('fName').focus()}
+$('pAdd').addEventListener('click',()=>openProd(null));
+$('prodForm').addEventListener('submit',async e=>{e.preventDefault();
+  const sku=$('fSku').value.trim().toUpperCase();
+  if(!sku){$('fErr').textContent='Enter a SKU.';return}
+  if(!editing&&S.products.some(p=>p.sku===sku)){$('fErr').textContent='This SKU already exists.';return}
+  const doc={sku,name:$('fName').value.trim(),category:$('fCat').value.trim(),unit:$('fUnit').value.trim(),sale:num($('fSale').value),wholesale:num($('fWs').value),purchase:num($('fBuy').value),opening:Math.round(num($('fOpen').value)),reorder:Math.round(num($('fReo').value))};
+  $('fErr').textContent='Saving…';
+  if(await write('saveProduct',[doc,!editing],'Product saved.'))$('dProd').close();else $('fErr').textContent=''});
+$('pBody').addEventListener('click',e=>{const ed=e.target.dataset.edit,dp=e.target.dataset.delp;
+  if(ed)openProd(S.products.find(p=>p.sku===ed));
+  if(dp)confirm2(e.target,'Delete',()=>write('deleteProduct',[dp],'Product deleted.'))});
+['pSearch','pCat','pStat'].forEach(id=>$(id).addEventListener('input',()=>renderProducts(stockMap())));
+$('pCsv').addEventListener('click',()=>{const sm=stockMap();const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv=['SKU,Product,Category,Unit,Stock,Retail,Wholesale,Purchase,Reorder level,Stock value',...S.products.map(p=>[p.sku,p.name,p.category,p.unit,sm[p.sku],num(p.sale),num(p.wholesale),num(p.purchase),num(p.reorder),Math.max(0,sm[p.sku])*num(p.purchase)].map(q).join(','))].join('\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='products-'+S.today+'.csv';document.body.appendChild(a);a.click();a.remove()}
+  catch(e){flash('Download was blocked by the browser.',true)}});
+
+/* ---------- events: stock in ---------- */
+$('siDate').value=localToday();
+$('siProd').addEventListener('change',()=>{const p=findP($('siProd').value);if(p&&!$('siPrice').value)$('siPrice').value=num(p.purchase)});
+$('siForm').addEventListener('submit',async e=>{e.preventDefault();const p=findP($('siProd').value);if(!p){flash('Product not found. Pick it from the list.',true);return}
+  const d={sku:p.sku,qty:Math.round(num($('siQty').value)),price:$('siPrice').value===''?num(p.purchase):num($('siPrice').value),date:$('siDate').value||localToday(),note:$('siNote').value.trim()};
+  if(d.qty<=0){flash('Enter a quantity.',true);return}
+  if(await write('addStockIn',[d],`Added ${d.qty} × ${p.name}.`)){$('siProd').value='';$('siQty').value='';$('siPrice').value='';$('siNote').value=''}});
+$('siBody').addEventListener('click',e=>{const id=e.target.dataset.delsi;if(id)confirm2(e.target,'Delete',()=>write('deleteStockIn',[id],'Entry deleted.'))});
+
+/* ---------- events: bills & invoice ---------- */
+['blSearch','blType','blDate'].forEach(id=>$(id).addEventListener('input',renderBills));
+document.addEventListener('click',e=>{const n=e.target.closest('[data-inv]');if(n){e.preventDefault();openInv(n.dataset.inv)}
+  const c=e.target.closest('[data-close]');if(c)c.closest('dialog').close()});
+$('invDel').addEventListener('click',e=>{if(!invCur)return;const no=invCur.no;confirm2(e.target,'Delete bill',async()=>{if(await write('deleteBill',[no],'Bill #'+no+' deleted. Its stock is back.'))$('dInv').close()})});
+$('invCopy').addEventListener('click',async()=>{if(!invCur)return;const txt=invText(invCur);
+  try{await navigator.clipboard.writeText(txt);$('invMsg').textContent='Copied.';return}catch(e){}
+  try{const t=$('copyBuf');t.value=txt;t.select();document.execCommand('copy');$('invMsg').textContent='Copied.'}catch(e){$('invMsg').textContent='Copy was blocked by the browser.'}});
+$('storeForm').addEventListener('submit',async e=>{e.preventDefault();
+  await write('saveStore',[{name:$('sfName').value.trim(),phone:$('sfPhone').value.trim(),address:$('sfAddr').value.trim()}],'Shop details saved.')});
+
+$('invPrint').addEventListener('click',()=>{if(!invCur)return;$('printArea').innerHTML=invHTML(invCur);$('dInv').close();
+  try{window.print()}catch(e){flash('Printing is not available in this browser.',true)}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- start ---------- */
+setRole();render();load();
+}
 </script>
 </body>
 </html>
