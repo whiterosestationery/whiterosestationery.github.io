@@ -702,7 +702,8 @@ function prevBalance(id,exceptNo){if(!id)return 0;let v=balances()[id]||0;
 function draftTotals(){const sub=draft.items.reduce((a,it)=>a+num(it.qty)*num(it.rate),0);const disc=Math.min(sub,num(draft.discount));const total=sub-disc;
   const prevAll=prevBalance(draft.customerId,draft.editNo),prev=draft.customerId&&draft.prevOn?prevAll:0,grand=total+prev;
   // with an advance (negative previous), the default payment is what is left after using the advance
-  const paid=draft.paid===null?(prev<0?Math.max(0,total+prev):total):Math.min(total,Math.max(0,num(draft.paid)));
+  // Paid starts at 0 for saved customers (they pay now or later); walk-in customers pay in full
+  const paid=draft.paid==='full'?total:draft.paid===null?(draft.customerId?0:total):Math.min(total,Math.max(0,num(draft.paid)));
   const prevPaid=prev>0?Math.min(prev,Math.max(0,num(draft.prevPaid))):0;
   return{sub,total,prevAll,prev,grand,paid,prevPaid,due:grand-paid-prevPaid,billDue:Math.max(0,total-paid)}}
 function renderDraft(sm){
@@ -737,7 +738,7 @@ function updateTotals(){
   $('udRow').hidden=Math.abs(t.due)<=0.5;$('udLbl').textContent=t.due<0?'Advance Left':draft.customerId?'Balance Due (Khata)':'Udhaar On Current Bill';$('sUdhaar').textContent=rs(Math.abs(t.due));
   $('bWarn').textContent=t.billDue>0&&!draft.customerId?'For udhaar, choose or add a saved customer above.':'';
 }
-function setCustomer(c){draft.prevOn=true;draft.prevPaid=0;if(draft.paid!==null)draft.paid=null;if(c){draft.customerId=c.id;draft.customer=c.name;draft.type=c.type}else{draft.customerId='';draft.customer=''}
+function setCustomer(c){draft.prevOn=true;draft.prevPaid=0;draft.paid=null;if(c){draft.customerId=c.id;draft.customer=c.name;draft.type=c.type}else{draft.customerId='';draft.customer=''}
   $('bCust').value=draft.customer;
   for(const it of draft.items){if(it.manual)continue;const p=S.products.find(x=>x.sku===it.sku);if(p)it.rate=rateFor(p,draft.type)}
   saveDraft();renderDraft()}
@@ -746,8 +747,8 @@ $('bCust').addEventListener('input',e=>{draft.customer=e.target.value;const c=cu
 $('bDate').addEventListener('change',e=>{draft.date=e.target.value||localToday();saveDraft()});
 $('bDisc').addEventListener('input',e=>{draft.discount=Math.max(0,num(e.target.value));saveDraft();updateTotals()});
 $('bPaid').addEventListener('input',e=>{draft.paid=e.target.value===''?null:Math.max(0,num(e.target.value));saveDraft();updateTotals()});
-$('payFull').addEventListener('click',()=>{draft.paid=null;saveDraft();updateTotals()});
-$('payAll').addEventListener('click',()=>{draft.paid=null;draft.prevPaid=Math.max(0,draftTotals().prev);saveDraft();updateTotals()});
+$('payFull').addEventListener('click',()=>{draft.paid='full';saveDraft();updateTotals()});
+$('payAll').addEventListener('click',()=>{draft.paid='full';draft.prevPaid=Math.max(0,draftTotals().prev);saveDraft();updateTotals()});
 $('bPrevPaid').addEventListener('input',e=>{draft.prevPaid=Math.max(0,num(e.target.value));saveDraft();updateTotals()});
 $('prevX').addEventListener('click',()=>{draft.prevOn=false;draft.prevPaid=0;saveDraft();updateTotals()});
 $('prevAdd').addEventListener('click',()=>{draft.prevOn=true;saveDraft();updateTotals()});
@@ -768,7 +769,7 @@ $('bSave').addEventListener('click',async()=>{
   if(!draft.items.length){flash('Add at least one item first.',true);return}
   const t=draftTotals();if(t.billDue>0&&!draft.customerId){flash('For udhaar, choose or add a saved customer first.',true);return}
   const btn=$('bSave');btn.disabled=true;btn.textContent='Saving…';
-  const payload={no:draft.editNo||0,customerId:draft.customerId,customer:draft.customer,type:draft.type,date:draft.date,discount:draft.discount,paid:draft.paid===null&&t.prev>=0?null:t.paid,prev:t.prev,prevPaid:t.prevPaid,items:draft.items.map(it=>({sku:it.sku,qty:it.qty,rate:it.rate,cost:it.cost||0}))};
+  const payload={no:draft.editNo||0,customerId:draft.customerId,customer:draft.customer,type:draft.type,date:draft.date,discount:draft.discount,paid:t.paid,prev:draft.customerId&&draft.prevOn?t.prevAll:null,prevPaid:t.prevPaid,items:draft.items.map(it=>({sku:it.sku,qty:it.qty,rate:it.rate,cost:it.cost||0}))};
   const bill=await write('saveBill',[payload],null);
   btn.disabled=false;btn.textContent='Save bill';
   if(bill&&bill.no){flash('Bill #'+bill.no+(draft.editNo?' updated.':' saved.')+(bill.status==='Pending'?' It will go into the khata after an admin approves it.':''));draft=newDraft(draft.editNo?'Retail':draft.type);saveDraft();
@@ -820,18 +821,25 @@ const rt=(s,l)=>(l||RL)==='ur'?(RC_UR[s]??s):s;
 const UF="'Noto Nastaliq Urdu',Inter,Arial,sans-serif";
 /* the money lines shown under every bill (screen, print, image, text) */
 function billMoney(b,l){
-  const pv=b.customerId?num(b.prev):0,extra=Math.max(0,num(b.paid)-num(b.total));
+  const has=!!b.customerId&&b.prev!==null&&b.prev!==undefined&&b.prev!=='';   // previous pending was put on this bill
+  const pv=has?num(b.prev):0,extra=Math.max(0,num(b.paid)-num(b.total));
   const billPaid=Math.min(num(b.paid),num(b.total)),prevPaid=num(b.prevPaid)+extra;
-  const due=pv?num(b.total)+pv-billPaid-prevPaid:Math.max(0,num(b.total)-billPaid);
+  const due=has?num(b.total)+pv-billPaid-prevPaid:Math.max(0,num(b.total)-billPaid);
   const L=[];
   L.push([rt('Subtotal',l),rs(b.subtotal)]);
   if(num(b.discount))L.push([rt('Discount',l),'− '+rs(b.discount)]);
-  L.push([rt(pv?'Current Bill':'Total',l),rs(b.total),'big']);
-  if(pv){L.push([rt(pv<0?'Previous Pending (Advance)':'Previous Pending',l),rs(pv)]);L.push([rt('Total Bill',l),rs(num(b.total)+pv),'bold'])}
-  L.push([rt(pv?'Paid For Current Bill':'Paid',l),rs(billPaid)]);
-  if(prevPaid)L.push([rt('Received For Previous',l),rs(prevPaid)]);
-  if(due>0.5)L.push([rt('Balance Due',l),rs(due),'due']);
-  else if(due<-0.5)L.push([rt('Advance Left',l),rs(-due)]);
+  if(has){
+    L.push([rt('Current Bill',l),rs(b.total),'big']);
+    L.push([rt(pv<0?'Previous Pending (Advance)':'Previous Pending',l),rs(pv)]);
+    L.push([rt('Total Bill',l),rs(num(b.total)+pv),'bold']);
+    L.push([rt('Paid For Current Bill',l),rs(billPaid)]);
+    if(prevPaid)L.push([rt('Received For Previous',l),rs(prevPaid)]);
+    if(due<-0.5)L.push([rt('Advance Left',l),rs(-due)]);else L.push([rt('Balance Due',l),rs(due),due>0.5?'due':'bold']);
+  }else{
+    L.push([rt('Total',l),rs(b.total),'big']);
+    L.push([rt('Paid',l),rs(billPaid)]);
+    if(due>0.5)L.push([rt('Balance Due',l),rs(due),'due']);
+  }
   return L;
 }
 function invHTML(b,l){
@@ -918,7 +926,7 @@ $('invApprove').addEventListener('click',async()=>{if(!invCur)return;const no=in
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-appr]');if(!a)return;e.preventDefault();e.stopPropagation();a.disabled=true;a.textContent='…';await write('approveBill',[num(a.dataset.appr)],'Bill #'+a.dataset.appr+' approved. Khata updated.')},true);
 $('invDel').addEventListener('click',e=>{if(!invCur)return;const no=invCur.no;confirm2(e.target,'Delete bill',async()=>{if(await write('deleteBill',[no],'Bill #'+no+' deleted. Its stock is back.'))$('dInv').close()})});
 $('invEdit').addEventListener('click',()=>{if(!invCur)return;const b=invCur;
-  draft={...newDraft(b.type),editNo:b.no,customerId:b.customerId||'',customer:b.customer==='Walk-in customer'&&!b.customerId?'':b.customer,date:b.date,discount:num(b.discount),prevOn:!!num(b.prev)||!b.customerId,prevPaid:num(b.prevPaid)+Math.max(0,num(b.paid)-num(b.total)),paid:num(b.paid)>=num(b.total)?null:num(b.paid),
+  draft={...newDraft(b.type),editNo:b.no,customerId:b.customerId||'',customer:b.customer==='Walk-in customer'&&!b.customerId?'':b.customer,date:b.date,discount:num(b.discount),prevOn:(b.prev!==null&&b.prev!==undefined&&b.prev!=='')||!b.customerId,prevPaid:num(b.prevPaid)+Math.max(0,num(b.paid)-num(b.total)),paid:num(b.paid)>=num(b.total)?'full':num(b.paid),
     items:(b.items||[]).map(it=>({sku:it.sku,name:it.name,qty:num(it.qty),rate:num(it.rate),cost:num(it.cost),manual:true}))};
   saveDraft();$('dInv').close();route('bill');renderDraft()});
 
