@@ -208,7 +208,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
         <div class="row"><span>Discount (Rs)</span><input id="bDisc" type="number" min="0" value="0" inputmode="numeric"></div>
         <div class="row" id="billTotRow" hidden><span>Current Bill</span><b id="sBill">Rs 0</b></div>
         <div class="row" id="prevRow" hidden><span id="prevLbl">Previous Pending</span><span style="display:flex;gap:8px;align-items:center"><b id="sPrev" style="white-space:nowrap">Rs 0</b><button class="btn sm" type="button" id="prevX" aria-label="Remove previous balance" title="Remove previous balance">✕</button></span></div>
-        <div class="row" id="prevPayRow" hidden><span>Received For Previous (Rs)</span><input id="bPrevPaid" type="number" min="0" inputmode="numeric" value="0"></div>
+        <div class="row" id="prevPayRow" hidden><span>Received For Previous (Rs)</span><input id="bPrevPaid" type="number" min="0" inputmode="numeric"></div>
         <button class="btn sm" type="button" id="prevAdd" hidden style="width:100%;margin:2px 0 4px">+ Add Previous Pending (<span id="prevAmt"></span>)</button>
         <div style="margin-top:6px;font-weight:600" id="totLbl">Total</div>
         <div class="big" id="sTotal">Rs 0</div>
@@ -732,9 +732,10 @@ function updateTotals(){
   $('billTotRow').hidden=!(hasPrev&&draft.prevOn);$('sBill').textContent=rs(t.total);
   $('totLbl').textContent=hasPrev&&draft.prevOn?'Total Bill':'Total';$('sTotal').textContent=rs(t.grand);
   $('payAll').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);
-  $('prevPayRow').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);if(document.activeElement!==$('bPrevPaid'))$('bPrevPaid').value=fmt(t.prevPaid);
+  $('prevPayRow').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);if(document.activeElement!==$('bPrevPaid'))$('bPrevPaid').value=t.prevPaid?fmt(t.prevPaid):'';$('bPrevPaid').placeholder='Not paid yet';
   $('paidLbl').textContent=hasPrev&&draft.prevOn?'Paid For Current Bill (Rs)':'Paid Now (Rs)';
-  if(document.activeElement!==$('bPaid'))$('bPaid').value=fmt(t.paid);
+  if(document.activeElement!==$('bPaid'))$('bPaid').value=draft.paid===null?'':fmt(t.paid);
+  $('bPaid').placeholder=draft.customerId?'Not paid yet':'Full: '+rs(t.total);
   $('udRow').hidden=Math.abs(t.due)<=0.5;$('udLbl').textContent=t.due<0?'Advance Left':draft.customerId?'Balance Due (Khata)':'Udhaar On Current Bill';$('sUdhaar').textContent=rs(Math.abs(t.due));
   $('bWarn').textContent=t.billDue>0&&!draft.customerId?'For udhaar, choose or add a saved customer above.':'';
 }
@@ -1123,7 +1124,7 @@ const UR_WORDS={
 'Bill':'بل','Customer':'کسٹمر','Total':'کل','Balance':'بقایا','Product':'پروڈکٹ','Stock':'اسٹاک','Reorder at':'ری آرڈر لیول','Made by':'بنانے والا','Made By':'بنانے والا','View':'دیکھیں','Approve':'منظور کریں',
 'Bill no.':'بل نمبر','To make bills, tap':'بل بنانے کے لیے اوپر','at the top and enter your PIN.':'دبائیں اور اپنا پن درج کریں۔','Cancel edit':'تبدیلی منسوخ کریں','Date':'تاریخ','Customer type':'کسٹمر کی قسم','Customer Type':'کسٹمر کی قسم','Retail':'ریٹیل','Wholesale':'ہول سیل',
 'Product (name, SKU or barcode)':'پروڈکٹ (نام، SKU یا بارکوڈ)','Scan':'اسکین','Qty':'تعداد','Add':'شامل کریں','Rate':'ریٹ','Amount':'رقم','Items':'اشیاء','Subtotal':'ذیلی کل','Discount (Rs)':'رعایت (روپے)','Discount':'رعایت',
-'Current Bill':'موجودہ بل','Previous Pending':'پچھلا بقایا','Previous Pending (Advance)':'پچھلا بقایا (ایڈوانس)','Received For Previous (Rs)':'پچھلے بقایا میں وصول (روپے)','Received For Previous':'پچھلے بقایا میں وصول','Total Bill':'کل بل','Paid Now (Rs)':'ابھی ادا (روپے)','Paid For Current Bill (Rs)':'موجودہ بل کی ادائیگی (روپے)','Paid For Current Bill':'موجودہ بل کی ادائیگی',
+'Current Bill':'موجودہ بل','Previous Pending':'پچھلا بقایا','Previous Pending (Advance)':'پچھلا بقایا (ایڈوانس)','Received For Previous (Rs)':'پچھلے بقایا میں وصول (روپے)','Received For Previous':'پچھلے بقایا میں وصول','Total Bill':'کل بل','Paid Now (Rs)':'ابھی ادا (روپے)','Not paid yet':'ابھی ادا نہیں ہوا','Paid For Current Bill (Rs)':'موجودہ بل کی ادائیگی (روپے)','Paid For Current Bill':'موجودہ بل کی ادائیگی',
 'Pay Current Bill':'صرف موجودہ بل','Pay All':'سب ادا','All Udhaar':'سب ادھار','Balance Due':'باقی رقم','Balance Due (Khata)':'باقی رقم (کھاتہ)','Advance Left':'باقی ایڈوانس','Udhaar On Current Bill':'موجودہ بل پر ادھار','Save Bill':'بل محفوظ کریں','Save bill':'بل محفوظ کریں','Clear':'صاف کریں','Saving…':'محفوظ ہو رہا ہے…',
 'Add items above. Rates fill in by themselves; you can change a rate if needed.':'اوپر سے اشیاء شامل کریں۔ ریٹ خود لگ جائے گا، ضرورت ہو تو بدل سکتے ہیں۔',
 'For udhaar, choose or add a saved customer above.':'ادھار کے لیے اوپر محفوظ کسٹمر منتخب کریں یا نیا شامل کریں۔','For udhaar, choose or add a saved customer first.':'ادھار کے لیے پہلے محفوظ کسٹمر منتخب کریں یا نیا شامل کریں۔',
@@ -1178,7 +1179,7 @@ const UR_PAT=[
  [/^Return saved: (.+?) (taken off udhaar|to give back in cash)\.$/,m=>'واپسی محفوظ: '+m[1]+(m[2][0]==='t'&&m[2][1]==='a'?' ادھار سے کم ہو گئے۔':' نقد واپس کرنے ہیں۔')],
  [/^Backup saved to Google Drive \((.+)\)\.$/,m=>'بیک اپ گوگل ڈرائیو میں محفوظ ہو گیا ('+m[1]+')۔'],
  [/^(\d+) bill\(s\) for this customer are waiting for admin approval and are not in the khata yet: (.+)$/,m=>'اس کسٹمر کے '+m[1]+' بل منظوری کے انتظار میں ہیں اور ابھی کھاتے میں نہیں: '+m[2]],
- [/^Discounts given: (.+)$/,m=>'دی گئی رعایت: '+m[1]],[/^· by (.+)$/,m=>'· بنانے والا '+m[1]],
+ [/^Full: (.+)$/,m=>'مکمل: '+m[1]],[/^Discounts given: (.+)$/,m=>'دی گئی رعایت: '+m[1]],[/^· by (.+)$/,m=>'· بنانے والا '+m[1]],
  [/^(.*) · (Retail|Wholesale)( · .*)?$/,m=>(tw(m[1])||m[1])+' · '+tw(m[2])+(m[3]||'')],
  [/^(\d+) entries$/,m=>m[1]+' اندراج'],[/^common unit$/,()=>'عام یونٹ'],[/^common$/,()=>'عام'],[/^New (category|unit)$/,m=>m[1]==='unit'?'نیا یونٹ':'نئی کیٹیگری']
 ];
