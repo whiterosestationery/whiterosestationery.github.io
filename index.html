@@ -257,9 +257,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <p class="note" id="fErr" style="color:var(--red)"></p>
   <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save product</button></div>
 </form></dialog>
-<dialog id="dInv"><div class="dlg"><div class="inv" id="invBody"></div>
-  <div class="dlgbar"><button class="btn del admin-only" id="invDel" type="button">Delete bill</button><button class="btn" id="invCopy" type="button">Copy text</button><a class="btn" id="invWa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">WhatsApp</a><button class="btn" id="invPrint" type="button">Print</button><button class="btn pri" type="button" data-close>Close</button></div>
-  <p class="note" id="invMsg"></p>
+<dialog id="dInv"><div class="dlg">
+  <div class="dlgbar" style="margin:0 0 12px;justify-content:stretch"><button class="btn pri" id="invShare" type="button" style="flex:1 1 auto;background:#25d366;border-color:#25d366;color:#fff">Share receipt (WhatsApp)</button><button class="btn" type="button" data-close aria-label="Close">✕</button></div>
+  <p class="note" id="invMsg" style="margin:0 0 10px"></p>
+  <div class="inv" id="invBody"></div>
+  <div class="dlgbar"><button class="btn" id="invImg" type="button">Save image</button><button class="btn" id="invPrint" type="button">Print</button><button class="btn" id="invCopy" type="button">Copy text</button><button class="btn del admin-only" id="invDel" type="button">Delete bill</button></div>
 </div></dialog>
 
 <dialog id="dLogin"><form class="dlg" id="loginForm"><h3>Admin login</h3>
@@ -275,7 +277,7 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 <script>
 {
 // ======= ONLY CHANGE THIS LINE: paste your Web app URL (ends with /exec) =======
-const APP_URL = "https://script.google.com/macros/s/AKfycbwIMIoY_4Jijsno6ofQBa5zv7n3-5wVNEHLZJSOWb6LXfdWMdzi09TX-3SjIs7-P5-3mQ/exec";
+const APP_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
 // ================================================================================
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -401,7 +403,6 @@ const invText=b=>[`${S.store.name||'Stationery Store'}`,`Bill #${b.no}  ${nice(b
 let invCur=null;
 function openInv(no){const b=S.bills.find(x=>String(x.no)===String(no));if(!b)return;invCur=b;
   $('invBody').innerHTML=invHTML(b);$('invMsg').textContent='';resetConfirm($('invDel'),'Delete bill');
-  $('invWa').href='https://wa.me/?text='+encodeURIComponent(invText(b));
   if(!$('dInv').open)$('dInv').showModal()}
 
 /* ---------- helpers ---------- */
@@ -540,6 +541,55 @@ $('invCopy').addEventListener('click',async()=>{if(!invCur)return;const txt=invT
 $('storeForm').addEventListener('submit',async e=>{e.preventDefault();
   await write('saveStore',[{name:$('sfName').value.trim(),phone:$('sfPhone').value.trim(),address:$('sfAddr').value.trim()}],'Shop details saved.')});
 
+/* ---------- receipt image (for WhatsApp) ---------- */
+async function receiptBlob(b){
+  try{await document.fonts.ready}catch(e){}
+  const st=S.store,items=b.items||[],W=600,pad=32,F='Inter, Arial, sans-serif',FT='Outfit, Arial, sans-serif';
+  const meas=document.createElement('canvas').getContext('2d');
+  const wrap=(t,font,max)=>{meas.font=font;const out=[];let line='';for(const w of String(t).split(/\s+/)){const tryL=line?line+' '+w:w;if(meas.measureText(tryL).width>max&&line){out.push(line);line=w}else line=tryL}if(line)out.push(line);return out.length?out:['']};
+  const nameF='600 30px '+FT,itemF='16px '+F,colItem=250;
+  const nameL=wrap(st.name||'Stationery Store',nameF,W-pad*2);
+  const sub=[st.address,st.phone].filter(Boolean).join('  ·  ');
+  const subL=sub?wrap(sub,'15px '+F,W-pad*2):[];
+  const rows=items.map(it=>({it,lines:wrap(it.name,itemF,colItem)}));
+  const bandH=28+nameL.length*36+subL.length*21+18;
+  let H=bandH+28+26+26+22+34+rows.reduce((a,r)=>a+r.lines.length*22+14,0)+20+30+(num(b.discount)?30:0)+56+60;
+  const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.fillStyle='#ffd23f';x.fillRect(0,0,W,bandH);
+  x.fillStyle='#1d1d1f';x.textBaseline='top';
+  let y=28;x.font=nameF;nameL.forEach(l=>{x.fillText(l,pad,y);y+=36});
+  x.font='15px '+F;x.fillStyle='#3a3a3f';subL.forEach(l=>{x.fillText(l,pad,y);y+=21});
+  y=bandH+28;x.fillStyle='#1d1d1f';
+  const R=(t,xr,yy)=>{x.textAlign='right';x.fillText(t,xr,yy);x.textAlign='left'};
+  x.font='700 20px '+F;x.fillText('Bill #'+b.no,pad,y);x.font='16px '+F;R(nice(b.date),W-pad,y+3);y+=26;
+  x.fillStyle='#55555a';x.fillText('Customer: '+b.customer+'  ('+b.type+')',pad,y);y+=26+6;
+  const dash=yy=>{x.strokeStyle='#bbb';x.setLineDash([5,4]);x.beginPath();x.moveTo(pad,yy);x.lineTo(W-pad,yy);x.stroke();x.setLineDash([])};
+  dash(y);y+=12;
+  const cQ=W-pad-230,cR=W-pad-120,cA=W-pad;
+  x.font='600 13px '+F;x.fillStyle='#77777c';x.fillText('ITEM',pad,y);R('QTY',cQ,y);R('RATE',cR,y);R('AMOUNT',cA,y);y+=24;
+  x.fillStyle='#1d1d1f';
+  rows.forEach(({it,lines})=>{x.font=itemF;lines.forEach((l,i)=>x.fillText(l,pad,y+i*22));
+    R(String(num(it.qty)),cQ,y);R(rs(it.rate),cR,y);x.font='600 16px '+F;R(rs(num(it.qty)*num(it.rate)),cA,y);
+    y+=lines.length*22+14});
+  dash(y);y+=16;
+  const line=(l,v,f)=>{x.font=f;x.fillStyle='#1d1d1f';x.fillText(l,pad,y);R(v,W-pad,y);y+=30};
+  line('Subtotal ('+items.length+' item'+(items.length===1?'':'s')+')',rs(b.subtotal),'16px '+F);
+  if(num(b.discount))line('Discount','− '+rs(b.discount),'16px '+F);
+  x.fillStyle='#1d1d1f';x.fillRect(pad,y,W-pad*2,2);y+=12;
+  x.font='700 26px '+FT;x.fillText('Total',pad,y);R(rs(b.total),W-pad,y);y+=44;
+  x.font='14px '+F;x.fillStyle='#77777c';x.textAlign='center';x.fillText('Thank you for shopping with us!',W/2,y);x.textAlign='left';
+  return await new Promise(r=>c.toBlob(r,'image/png'));
+}
+$('invShare').addEventListener('click',async()=>{if(!invCur)return;const b=invCur;$('invMsg').textContent='Making receipt…';
+  try{const blob=await receiptBlob(b);const file=new File([blob],'Bill-'+b.no+'.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'Bill #'+b.no,text:(S.store.name||'')+' - Bill #'+b.no+' - Total '+rs(b.total)});
+      $('invMsg').textContent='';return}
+    saveBlob(blob,'Bill-'+b.no+'.png');$('invMsg').textContent='This browser cannot share pictures directly. The receipt image was saved; attach it in WhatsApp.';
+  }catch(e){$('invMsg').textContent=e&&e.name==='AbortError'?'':'Could not share: '+(e&&e.message||e)}});
+$('invImg').addEventListener('click',async()=>{if(!invCur)return;try{saveBlob(await receiptBlob(invCur),'Bill-'+invCur.no+'.png');$('invMsg').textContent='Receipt image saved to your Downloads.'}catch(e){$('invMsg').textContent='Could not save the image.'}});
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('invPrint').addEventListener('click',()=>{if(!invCur)return;$('printArea').innerHTML=invHTML(invCur);$('dInv').close();
   try{window.print()}catch(e){flash('Printing is not available in this browser.',true)}});
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
