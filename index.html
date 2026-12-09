@@ -206,14 +206,14 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
         <div class="row"><span>Items</span><b id="sItems">0</b></div>
         <div class="row"><span>Subtotal</span><b id="sSub">Rs 0</b></div>
         <div class="row"><span>Discount (Rs)</span><input id="bDisc" type="number" min="0" value="0" inputmode="numeric"></div>
-        <div class="row" id="billTotRow" hidden><span>This Bill</span><b id="sBill">Rs 0</b></div>
-        <div class="row" id="prevRow" hidden><span id="prevLbl">Previous Balance</span><span style="display:flex;gap:8px;align-items:center"><b id="sPrev">Rs 0</b><button class="btn sm" type="button" id="prevX" aria-label="Remove previous balance" title="Remove previous balance">✕</button></span></div>
+        <div class="row" id="billTotRow" hidden><span>Current Bill</span><b id="sBill">Rs 0</b></div>
+        <div class="row" id="prevRow" hidden><span id="prevLbl">Previous Pending</span><span style="display:flex;gap:8px;align-items:center"><b id="sPrev" style="white-space:nowrap">Rs 0</b><button class="btn sm" type="button" id="prevX" aria-label="Remove previous balance" title="Remove previous balance">✕</button></span></div>
         <div class="row" id="prevPayRow" hidden><span>Received For Previous (Rs)</span><input id="bPrevPaid" type="number" min="0" inputmode="numeric" value="0"></div>
-        <button class="btn sm" type="button" id="prevAdd" hidden style="width:100%;margin:2px 0 4px">+ Add Previous Balance (<span id="prevAmt"></span>)</button>
+        <button class="btn sm" type="button" id="prevAdd" hidden style="width:100%;margin:2px 0 4px">+ Add Previous Pending (<span id="prevAmt"></span>)</button>
         <div style="margin-top:6px;font-weight:600" id="totLbl">Total</div>
         <div class="big" id="sTotal">Rs 0</div>
         <div class="row"><span id="paidLbl">Paid Now (Rs)</span><input id="bPaid" type="number" min="0" inputmode="numeric"></div>
-        <div class="paybtns" style="flex-wrap:wrap"><button class="btn sm" type="button" id="payFull">Pay This Bill</button><button class="btn sm" type="button" id="payAll" hidden>Pay All</button><button class="btn sm" type="button" id="payNone">All Udhaar</button></div>
+        <div class="paybtns" style="flex-wrap:wrap"><button class="btn sm" type="button" id="payFull">Pay Current Bill</button><button class="btn sm" type="button" id="payAll" hidden>Pay All</button><button class="btn sm" type="button" id="payNone">All Udhaar</button></div>
         <div class="row" id="udRow" hidden><span id="udLbl">Balance Due</span><b id="sUdhaar">Rs 0</b></div>
         <div id="bWarn" style="font-size:13px;color:#7a1020;font-weight:600"></div>
         <button class="btn pri" id="bSave" type="button">Save bill</button>
@@ -701,7 +701,8 @@ function prevBalance(id,exceptNo){if(!id)return 0;let v=balances()[id]||0;
   return Math.round(v*100)/100}
 function draftTotals(){const sub=draft.items.reduce((a,it)=>a+num(it.qty)*num(it.rate),0);const disc=Math.min(sub,num(draft.discount));const total=sub-disc;
   const prevAll=prevBalance(draft.customerId,draft.editNo),prev=draft.customerId&&draft.prevOn?prevAll:0,grand=total+prev;
-  const paid=draft.paid===null?total:Math.min(total,Math.max(0,num(draft.paid)));
+  // with an advance (negative previous), the default payment is what is left after using the advance
+  const paid=draft.paid===null?(prev<0?Math.max(0,total+prev):total):Math.min(total,Math.max(0,num(draft.paid)));
   const prevPaid=prev>0?Math.min(prev,Math.max(0,num(draft.prevPaid))):0;
   return{sub,total,prevAll,prev,grand,paid,prevPaid,due:grand-paid-prevPaid,billDue:Math.max(0,total-paid)}}
 function renderDraft(sm){
@@ -726,14 +727,14 @@ function updateTotals(){
   const hasPrev=!!draft.customerId&&Math.abs(t.prevAll)>=0.5;
   $('sItems').textContent=draft.items.length;$('sSub').textContent=rs(t.sub);
   $('prevRow').hidden=!(hasPrev&&draft.prevOn);$('prevAdd').hidden=!(hasPrev&&!draft.prevOn);
-  $('prevLbl').textContent=t.prevAll<0?'Advance (Already Paid)':'Previous Balance';$('sPrev').textContent=rs(t.prevAll);$('prevAmt').textContent=rs(t.prevAll);
+  $('prevLbl').textContent=t.prevAll<0?'Previous Pending (Advance)':'Previous Pending';$('sPrev').textContent=rs(t.prevAll);$('prevAmt').textContent=rs(t.prevAll);
   $('billTotRow').hidden=!(hasPrev&&draft.prevOn);$('sBill').textContent=rs(t.total);
-  $('totLbl').textContent=hasPrev&&draft.prevOn?'Grand Total':'Total';$('sTotal').textContent=rs(t.grand);
+  $('totLbl').textContent=hasPrev&&draft.prevOn?'Total Bill':'Total';$('sTotal').textContent=rs(t.grand);
   $('payAll').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);
   $('prevPayRow').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);if(document.activeElement!==$('bPrevPaid'))$('bPrevPaid').value=fmt(t.prevPaid);
-  $('paidLbl').textContent=hasPrev&&draft.prevOn?'Paid For This Bill (Rs)':'Paid Now (Rs)';
+  $('paidLbl').textContent=hasPrev&&draft.prevOn?'Paid For Current Bill (Rs)':'Paid Now (Rs)';
   if(document.activeElement!==$('bPaid'))$('bPaid').value=fmt(t.paid);
-  $('udRow').hidden=t.due<=0.5;$('udLbl').textContent=draft.customerId?'Balance Due (Khata)':'Udhaar On This Bill';$('sUdhaar').textContent=rs(t.due);
+  $('udRow').hidden=Math.abs(t.due)<=0.5;$('udLbl').textContent=t.due<0?'Advance Left':draft.customerId?'Balance Due (Khata)':'Udhaar On Current Bill';$('sUdhaar').textContent=rs(Math.abs(t.due));
   $('bWarn').textContent=t.billDue>0&&!draft.customerId?'For udhaar, choose or add a saved customer above.':'';
 }
 function setCustomer(c){draft.prevOn=true;draft.prevPaid=0;if(draft.paid!==null)draft.paid=null;if(c){draft.customerId=c.id;draft.customer=c.name;draft.type=c.type}else{draft.customerId='';draft.customer=''}
@@ -767,7 +768,7 @@ $('bSave').addEventListener('click',async()=>{
   if(!draft.items.length){flash('Add at least one item first.',true);return}
   const t=draftTotals();if(t.billDue>0&&!draft.customerId){flash('For udhaar, choose or add a saved customer first.',true);return}
   const btn=$('bSave');btn.disabled=true;btn.textContent='Saving…';
-  const payload={no:draft.editNo||0,customerId:draft.customerId,customer:draft.customer,type:draft.type,date:draft.date,discount:draft.discount,paid:draft.paid===null?null:t.paid,prev:t.prev,prevPaid:t.prevPaid,items:draft.items.map(it=>({sku:it.sku,qty:it.qty,rate:it.rate,cost:it.cost||0}))};
+  const payload={no:draft.editNo||0,customerId:draft.customerId,customer:draft.customer,type:draft.type,date:draft.date,discount:draft.discount,paid:draft.paid===null&&t.prev>=0?null:t.paid,prev:t.prev,prevPaid:t.prevPaid,items:draft.items.map(it=>({sku:it.sku,qty:it.qty,rate:it.rate,cost:it.cost||0}))};
   const bill=await write('saveBill',[payload],null);
   btn.disabled=false;btn.textContent='Save bill';
   if(bill&&bill.no){flash('Bill #'+bill.no+(draft.editNo?' updated.':' saved.')+(bill.status==='Pending'?' It will go into the khata after an admin approves it.':''));draft=newDraft(draft.editNo?'Retail':draft.type);saveDraft();
@@ -811,7 +812,7 @@ wordPicker($('exCat'),$('exCatSug'),()=>[...new Set([...S.expenses.map(x=>x.cate
 
 /* ---------- invoice, receipt and share ---------- */
 /* ---------- receipt in English or Urdu ---------- */
-const RC_UR={'Subtotal':'ذیلی کل','Discount':'رعایت','Total':'کل','This Bill':'یہ بل','Previous Balance':'پچھلا بقایا','Advance (Already Paid)':'ایڈوانس (پہلے سے ادا)','Grand Total':'کل رقم','Paid':'ادا شدہ','Paid For This Bill':'اس بل کی ادائیگی','Received For Previous':'پچھلے بقایا میں وصول','Balance Due':'باقی رقم',
+const RC_UR={'Subtotal':'ذیلی کل','Discount':'رعایت','Total':'کل','Current Bill':'موجودہ بل','Previous Pending':'پچھلا بقایا','Previous Pending (Advance)':'پچھلا بقایا (ایڈوانس)','Total Bill':'کل بل','Paid':'ادا شدہ','Paid For Current Bill':'موجودہ بل کی ادائیگی','Received For Previous':'پچھلے بقایا میں وصول','Balance Due':'باقی رقم','Advance Left':'باقی ایڈوانس',
   'Bill':'بل','Customer':'کسٹمر','Product':'پروڈکٹ','Item':'آئٹم','Qty':'تعداد','Rate':'ریٹ','Amount':'رقم','Returned Later':'بعد میں واپس','Retail':'ریٹیل','Wholesale':'ہول سیل','Walk-in customer':'عام کسٹمر',
   'Thank You For Shopping With Us!':'خریداری کا شکریہ! دوبارہ تشریف لائیں','Made By':'بل بنانے والا','Approved By':'منظور کنندہ','Waiting For Admin Approval':'ایڈمن کی منظوری کا انتظار','Item(s)':'آئٹم'};
 let RL=lsGet('ss-rlang')==='ur'?'ur':'en';
@@ -825,11 +826,12 @@ function billMoney(b,l){
   const L=[];
   L.push([rt('Subtotal',l),rs(b.subtotal)]);
   if(num(b.discount))L.push([rt('Discount',l),'− '+rs(b.discount)]);
-  L.push([rt(pv?'This Bill':'Total',l),rs(b.total),'big']);
-  if(pv){L.push([rt(pv<0?'Advance (Already Paid)':'Previous Balance',l),rs(pv)]);L.push([rt('Grand Total',l),rs(num(b.total)+pv),'bold'])}
-  L.push([rt(pv?'Paid For This Bill':'Paid',l),rs(billPaid)]);
+  L.push([rt(pv?'Current Bill':'Total',l),rs(b.total),'big']);
+  if(pv){L.push([rt(pv<0?'Previous Pending (Advance)':'Previous Pending',l),rs(pv)]);L.push([rt('Total Bill',l),rs(num(b.total)+pv),'bold'])}
+  L.push([rt(pv?'Paid For Current Bill':'Paid',l),rs(billPaid)]);
   if(prevPaid)L.push([rt('Received For Previous',l),rs(prevPaid)]);
   if(due>0.5)L.push([rt('Balance Due',l),rs(due),'due']);
+  else if(due<-0.5)L.push([rt('Advance Left',l),rs(-due)]);
   return L;
 }
 function invHTML(b,l){
@@ -1113,8 +1115,8 @@ const UR_WORDS={
 'Bill':'بل','Customer':'کسٹمر','Total':'کل','Balance':'بقایا','Product':'پروڈکٹ','Stock':'اسٹاک','Reorder at':'ری آرڈر لیول','Made by':'بنانے والا','Made By':'بنانے والا','View':'دیکھیں','Approve':'منظور کریں',
 'Bill no.':'بل نمبر','To make bills, tap':'بل بنانے کے لیے اوپر','at the top and enter your PIN.':'دبائیں اور اپنا پن درج کریں۔','Cancel edit':'تبدیلی منسوخ کریں','Date':'تاریخ','Customer type':'کسٹمر کی قسم','Customer Type':'کسٹمر کی قسم','Retail':'ریٹیل','Wholesale':'ہول سیل',
 'Product (name, SKU or barcode)':'پروڈکٹ (نام، SKU یا بارکوڈ)','Scan':'اسکین','Qty':'تعداد','Add':'شامل کریں','Rate':'ریٹ','Amount':'رقم','Items':'اشیاء','Subtotal':'ذیلی کل','Discount (Rs)':'رعایت (روپے)','Discount':'رعایت',
-'This Bill':'یہ بل','Previous Balance':'پچھلا بقایا','Advance (Already Paid)':'ایڈوانس (پہلے سے ادا)','Received For Previous (Rs)':'پچھلے بقایا میں وصول (روپے)','Received For Previous':'پچھلے بقایا میں وصول','Grand Total':'کل رقم','Paid Now (Rs)':'ابھی ادا (روپے)','Paid For This Bill (Rs)':'اس بل کی ادائیگی (روپے)','Paid For This Bill':'اس بل کی ادائیگی',
-'Pay This Bill':'صرف یہ بل','Pay All':'سب ادا','All Udhaar':'سب ادھار','Balance Due':'باقی رقم','Balance Due (Khata)':'باقی رقم (کھاتہ)','Udhaar On This Bill':'اس بل پر ادھار','Save Bill':'بل محفوظ کریں','Save bill':'بل محفوظ کریں','Clear':'صاف کریں','Saving…':'محفوظ ہو رہا ہے…',
+'Current Bill':'موجودہ بل','Previous Pending':'پچھلا بقایا','Previous Pending (Advance)':'پچھلا بقایا (ایڈوانس)','Received For Previous (Rs)':'پچھلے بقایا میں وصول (روپے)','Received For Previous':'پچھلے بقایا میں وصول','Total Bill':'کل بل','Paid Now (Rs)':'ابھی ادا (روپے)','Paid For Current Bill (Rs)':'موجودہ بل کی ادائیگی (روپے)','Paid For Current Bill':'موجودہ بل کی ادائیگی',
+'Pay Current Bill':'صرف موجودہ بل','Pay All':'سب ادا','All Udhaar':'سب ادھار','Balance Due':'باقی رقم','Balance Due (Khata)':'باقی رقم (کھاتہ)','Advance Left':'باقی ایڈوانس','Udhaar On Current Bill':'موجودہ بل پر ادھار','Save Bill':'بل محفوظ کریں','Save bill':'بل محفوظ کریں','Clear':'صاف کریں','Saving…':'محفوظ ہو رہا ہے…',
 'Add items above. Rates fill in by themselves; you can change a rate if needed.':'اوپر سے اشیاء شامل کریں۔ ریٹ خود لگ جائے گا، ضرورت ہو تو بدل سکتے ہیں۔',
 'For udhaar, choose or add a saved customer above.':'ادھار کے لیے اوپر محفوظ کسٹمر منتخب کریں یا نیا شامل کریں۔','For udhaar, choose or add a saved customer first.':'ادھار کے لیے پہلے محفوظ کسٹمر منتخب کریں یا نیا شامل کریں۔',
 'Walk-in (not saved). Choose or add a saved customer to give udhaar.':'عام کسٹمر (محفوظ نہیں)۔ ادھار دینے کے لیے محفوظ کسٹمر منتخب کریں۔','Walk-in customer':'عام کسٹمر','Walk-in, or tap to choose':'عام کسٹمر، یا منتخب کرنے کے لیے ٹیپ کریں','No name, cash only':'بغیر نام، صرف نقد',
@@ -1163,7 +1165,7 @@ const UR_PAT=[
  [/^Return amount: (.+)$/,m=>'واپسی کی رقم: '+m[1]],[/^Total: (.+)$/,m=>'کل: '+m[1]],[/^Current balance: (.+)$/,m=>'موجودہ بقایا: '+m[1]],[/^received back (.+)$/i,m=>'واپس وصول '+m[1]],
  [/^Margin: (.+)% · profit (.+) each$/,m=>'منافع: '+m[1]+'% · فی عدد '+m[2]],[/^(.+) · stock (-?\d+)$/,m=>m[1]+' · اسٹاک '+m[2]],[/^Only (-?\d+) in stock$/,m=>'اسٹاک میں صرف '+m[1]],
  [/^\+ Add “(.+)” as new customer$/,m=>'+ “'+m[1]+'” کو نیا کسٹمر بنائیں'],[/^Save name and phone for khata$/,()=>'کھاتے کے لیے نام اور فون محفوظ کریں'],[/^\+ Add “(.+)”$/,m=>'+ “'+m[1]+'” شامل کریں'],
- [/^(\d+)% over purchase$/,m=>'قیمت خرید پر '+m[1]+'%'],[/^\+ Add Previous Balance \($/,()=>'+ پچھلا بقایا شامل کریں ('],
+ [/^(\d+)% over purchase$/,m=>'قیمت خرید پر '+m[1]+'%'],[/^\+ Add Previous Pending \($/,()=>'+ پچھلا بقایا شامل کریں ('],
  [/^Could not save: (.+)$/,m=>'محفوظ نہیں ہو سکا: '+(tw(m[1])||m[1])],[/^Could not load data: (.+)$/,m=>'ڈیٹا لوڈ نہیں ہو سکا: '+(tw(m[1])||m[1])],
  [/^Return saved: (.+?) (taken off udhaar|to give back in cash)\.$/,m=>'واپسی محفوظ: '+m[1]+(m[2][0]==='t'&&m[2][1]==='a'?' ادھار سے کم ہو گئے۔':' نقد واپس کرنے ہیں۔')],
  [/^Backup saved to Google Drive \((.+)\)\.$/,m=>'بیک اپ گوگل ڈرائیو میں محفوظ ہو گیا ('+m[1]+')۔'],
