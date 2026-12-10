@@ -150,7 +150,8 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
       <div class="kpi"><span class="note">This month's sales</span><b id="kMonth">Rs 0</b><span class="note" id="kMonthBills">0 bills</span></div>
       <div class="kpi"><span class="note">Stock value (at cost)</span><b id="kValue">Rs 0</b><span class="note" id="kProducts">0 products</span></div>
     </div>
-    <div class="card staff-only" id="pendCard" style="margin-bottom:22px" hidden><h3>Waiting for approval</h3><p class="note" style="margin-top:-6px" id="pendNote">Bills made by users. They count in khata and reports after an admin approves them.</p><div class="scroll"><table class="stack"><thead><tr><th>Bill</th><th>Made by</th><th>Customer</th><th class="n">Total</th><th></th></tr></thead><tbody id="dPend"></tbody></table></div></div>
+    <div class="card staff-only" id="pendCard" style="margin-bottom:22px" hidden><h3>Waiting for approval</h3><p class="note" style="margin-top:-6px" id="pendNote">Made by users. They count in khata, stock and reports after an admin approves them.</p><div class="scroll"><table class="stack"><thead><tr><th>Bill</th><th>Made by</th><th>Customer</th><th class="n">Total</th><th></th></tr></thead><tbody id="dPend"></tbody></table></div>
+    <div class="scroll" id="pend2W"><table class="stack" style="margin-top:12px"><thead><tr><th>Type</th><th>Made by</th><th>Customer</th><th class="n">Amount</th><th></th></tr></thead><tbody id="dPend2"></tbody></table></div></div>
     <div class="grid2">
       <div class="card"><h3>Latest bills</h3><div class="scroll"><table><thead><tr><th>Bill</th><th>Customer</th><th class="n">Total</th></tr></thead><tbody id="dBills"></tbody></table></div></div>
       <div class="card"><h3>Udhaar: biggest balances</h3><div class="scroll"><table><thead><tr><th>Customer</th><th class="n">Balance</th></tr></thead><tbody id="dUdhaar"></tbody></table></div></div>
@@ -163,6 +164,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   .billgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
   @media(max-width:860px){.billgrid{grid-template-columns:1fr}}
   .addrow{display:grid;grid-template-columns:minmax(0,1fr) 80px 130px auto;gap:10px;align-items:end;margin:14px 0}
+  .addrow.nu{grid-template-columns:minmax(0,1fr) 80px auto}
   .qu{display:inline-flex;gap:6px;align-items:center;justify-content:flex-end}
   select.unit{width:auto;min-height:38px;padding:4px 6px;max-width:110px}
   .qty,.rate{width:80px;min-height:38px;padding:4px 8px;text-align:right}
@@ -176,7 +178,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   .over{color:var(--red);font-size:12px;display:block}
   .editbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:light-dark(#efe7ff,#2c2342);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:600}
   @media(max-width:600px){
-    .addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.addrow .pick{grid-column:1/-1}.sum{position:static}
+    .addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.addrow.nu{grid-template-columns:minmax(0,1fr) auto}.addrow .pick{grid-column:1/-1}.sum{position:static}
     #billTable thead{display:none}
     #billTable tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"nm nm am" "qt rt rm";align-items:center;gap:8px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
     #billTable td{border:0;padding:0}
@@ -199,10 +201,10 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
           <div class="full"><label>Customer type</label><div class="seg" style="margin-top:4px" id="bType"><button type="button" data-t="Retail" aria-pressed="true">Retail</button><button type="button" data-t="Wholesale" aria-pressed="false">Wholesale</button></div></div>
         </div>
         <p class="note" id="bCustInfo" style="margin:8px 0 0"></p>
-        <form id="addForm" class="addrow">
+        <form id="addForm" class="addrow nu">
           <div class="pick"><label>Product (name, SKU or barcode)<span class="inrow"><input id="bProd" autocomplete="off" placeholder="Tap to search, e.g. pen" enterkeyhint="search"><button class="btn" type="button" id="bScan" title="Scan barcode" aria-label="Scan barcode" style="margin-top:4px">Scan</button></span></label><div class="sug" id="bSug" hidden></div></div>
           <label>Qty<input id="bQty" type="number" min="1" value="1" inputmode="numeric"></label>
-          <label>Unit<select id="bUnit"><option value="">—</option></select></label>
+          <label hidden>Unit<select id="bUnit"><option value="">—</option></select></label>
           <button class="btn pri" type="submit">Add</button>
         </form>
         <div class="scroll"><table id="billTable"><thead><tr><th>#</th><th>Product</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th><th></th></tr></thead><tbody id="bItems"></tbody></table></div>
@@ -247,9 +249,9 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
 
   <!-- PAYMENTS -->
   <section class="view" id="v-payments">
-    <div class="h2row"><h2>Payments Received</h2><button class="btn pri admin-only" id="pmNew" type="button">+ Record Payment</button></div>
+    <div class="h2row"><h2>Payments Received</h2><button class="btn pri staff-only" id="pmNew" type="button">+ Record Payment</button></div>
     <p class="note" style="margin-top:-8px">Money customers paid against their khata, on its own or along with a bill.</p>
-    <form id="pmForm" class="form card admin-only" style="margin-bottom:22px" hidden>
+    <form id="pmForm" class="form card staff-only" style="margin-bottom:22px" hidden>
       <div class="pick"><label>Customer<input id="pmCust" autocomplete="off" placeholder="Tap to choose" required></label><div class="sug" id="pmCustSug" hidden></div></div>
       <label>Amount (Rs)<input id="pmAmt" type="number" min="1" step="any" inputmode="decimal" required></label>
       <label>Method<select id="pmMethod"><option>Cash</option><option>Bank</option><option>JazzCash</option><option>Easypaisa</option></select></label>
@@ -290,7 +292,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   <section class="view" id="v-returns">
     <div class="h2row"><h2>Returns</h2><span class="note" id="rtSum"></span></div>
     <p class="note" style="margin-top:-8px">To take back items, open the bill (Bills tab → View) and tap <b>Return items</b>. Returned items go back into stock.</p>
-    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Bill</th><th>Customer</th><th>Items</th><th class="n">Amount</th><th>Refund</th><th class="admin-only"></th></tr></thead><tbody id="rtBody"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Bill</th><th>Customer</th><th>Items</th><th class="n">Amount</th><th>Refund</th><th></th></tr></thead><tbody id="rtBody"></tbody></table></div>
   </section>
 
   <!-- EXPENSES -->
@@ -385,10 +387,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   .ledger td.empty{grid-column:1/-1}
 }
 .bal{font:700 32px/1.1 Outfit,sans-serif;margin:4px 0 12px}
+#fRh,#fWh{display:block;margin-top:4px;color:var(--green);font-weight:600}
 #prodForm .form{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
-#fUnits .urow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px dashed var(--line)}
-#fUnits .urow .note{grid-column:1/-1;margin-top:-2px}
-@media(max-width:600px){#fUnits .urow{grid-template-columns:1fr 1fr}#fUnits .urow button{grid-column:1/-1}}
+#prodForm .packbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px 12px;align-items:end;background:var(--panel);border-radius:12px;padding:12px}
+#prodForm .packbox>label:first-child{grid-column:1/-1}
+#prodForm .sechd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:4px;font-size:15px}
+#listRows .inrow{margin-top:8px}
 #scanVideo{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
 </style>
 <dialog id="dProd"><form class="dlg" id="prodForm"><h3 id="dProdT">Add product</h3>
@@ -396,7 +400,15 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <label>SKU<input id="fSku" required></label>
     <label style="grid-column:span 2">Product name<input id="fName" required></label>
     <div class="pick"><label>Category<input id="fCat" autocomplete="off" placeholder="Tap to choose or type new"></label><div class="sug" id="fCatSug" hidden></div></div>
-    <div class="pick"><label>Main unit<input id="fUnit" autocomplete="off" placeholder="Tap to choose or type new"></label><div class="sug" id="fUnitSug" hidden></div></div>
+    <div class="full packbox">
+      <label>Pack<span class="inrow"><select id="pkSel"></select><button class="btn" type="button" data-manage="packs" title="Add, change or delete packs" aria-label="Manage packs" style="margin-top:4px">✎</button></span></label>
+      <label class="pkX">Pcs in it<input id="pkF" type="number" min="1" step="any" inputmode="decimal"></label>
+      <label class="pkX">Purchase price (Rs)<input id="pkBuy" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label class="pkX">Retail price (Rs)<input id="pkS" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label class="pkX">Wholesale price (Rs)<input id="pkW" type="number" min="0" step="any" inputmode="decimal"></label>
+    </div>
+    <div class="full sechd"><b>Single unit price</b> <span class="note" id="pcHint"></span></div>
+    <label class="full">Unit<span class="inrow"><select id="fUnit"></select><button class="btn" type="button" data-manage="units" title="Add, change or delete units" aria-label="Manage units" style="margin-top:4px">✎</button></span></label>
     <label class="full">Purchase price (Rs)<input id="fBuy" type="number" min="0" step="any" inputmode="decimal"></label>
     <label>Retail margin<select id="fRm" data-k="R"></select></label>
     <label id="fRcL" hidden>Retail margin %<input id="fRc" type="number" min="0" step="any" inputmode="decimal" data-k="R"></label>
@@ -404,12 +416,6 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <label>Wholesale margin<select id="fWm" data-k="W"></select></label>
     <label id="fWcL" hidden>Wholesale margin %<input id="fWc" type="number" min="0" step="any" inputmode="decimal" data-k="W"></label>
     <label>Wholesale price (Rs)<input id="fWs" type="number" min="0" step="any" inputmode="decimal"><span class="note" id="fWh"></span></label>
-    <div class="full card" style="padding:12px 14px">
-      <h3 style="font-size:17px;margin:0 0 2px">Other units (dozen, box, dabbi…)</h3>
-      <p class="note" style="margin:0 0 4px">Stock is counted in the main unit. Example: 1 dozen = 12 pcs. Leave a price empty to use main price × quantity.</p>
-      <div id="fUnits"></div>
-      <button class="btn sm" type="button" id="fUnitAdd" style="margin-top:8px">+ Add unit</button>
-    </div>
     <label>Opening stock<input id="fOpen" type="number" min="0" value="0"></label>
     <label>Reorder level<input id="fReo" type="number" min="0" value="10"></label>
     <label class="full">Barcode (optional)<span class="inrow"><input id="fBc" autocomplete="off" placeholder="Scan or type"><button class="btn" type="button" id="fScan" style="margin-top:4px">Scan</button></span></label>
@@ -417,14 +423,21 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <p class="note" id="fErr" style="color:var(--red)"></p>
   <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save product</button></div>
 </form></dialog>
-<datalist id="unitList"><option value="pcs"><option value="dozen"><option value="dabbi"><option value="box"><option value="pack"><option value="packet"><option value="carton"><option value="ream"><option value="set"><option value="roll"></datalist>
+<datalist id="unitList"><option value="Pcs"><option value="Dozen"><option value="Dabbi"><option value="Box"><option value="Pack"><option value="Packet"><option value="Carton"><option value="Ream"><option value="Set"><option value="Roll"></datalist>
+
+<dialog id="dList"><form class="dlg" id="listForm"><h3 id="dListT">Packs</h3>
+  <div id="listRows"></div>
+  <div class="inrow" style="margin-top:10px"><input id="listNew" autocomplete="off" placeholder="New name"><button class="btn" type="button" id="listAdd">Add</button></div>
+  <p class="note" id="listErr" style="color:var(--red)"></p>
+  <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save</button></div>
+</form></dialog>
 
 <dialog id="dInv"><div class="dlg">
   <div class="dlgbar" style="margin:0 0 12px"><button class="btn wa" id="invShare" type="button" style="flex:1 1 auto">Share receipt (WhatsApp)</button><button class="btn" type="button" data-close aria-label="Close">✕</button></div>
   <div style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><button class="btn sm" type="button" id="invPrevView" hidden style="order:2;margin-inline-start:auto">Previous Details</button><span class="note" style="font-weight:600">Receipt</span><div class="seg langseg" id="rcLang" style="background:var(--panel);flex:none"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="ur" aria-pressed="false" lang="ur">اردو</button></div></div>
   <p class="note" id="invMsg" style="margin:0 0 10px"></p>
   <div class="inv" id="invBody"></div>
-  <div class="dlgbar"><button class="btn pri admin-only" id="invApprove" type="button">Approve bill</button><button class="btn" id="invEdit" type="button">Edit bill</button><button class="btn admin-only" id="invRet" type="button">Return items</button><button class="btn" id="invImg" type="button">Save image</button><button class="btn" id="invPrint" type="button">Print</button><button class="btn" id="invCopy" type="button">Copy text</button><button class="btn del" id="invDel" type="button">Delete bill</button></div>
+  <div class="dlgbar"><button class="btn pri admin-only" id="invApprove" type="button">Approve bill</button><button class="btn" id="invEdit" type="button">Edit bill</button><button class="btn staff-only" id="invRet" type="button">Return items</button><button class="btn" id="invImg" type="button">Save image</button><button class="btn" id="invPrint" type="button">Print</button><button class="btn" id="invCopy" type="button">Copy text</button><button class="btn del" id="invDel" type="button">Delete bill</button></div>
 </div></dialog>
 
 <dialog id="dRet"><form class="dlg" id="retForm"><h3 id="retT">Return items</h3>
@@ -456,8 +469,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="dlgbar" style="margin:0 0 6px;justify-content:space-between;align-items:center"><h3 id="cvName" style="margin:0"></h3><button class="btn" type="button" data-close aria-label="Close">✕</button></div>
   <div class="note" id="cvInfo"></div>
   <div class="note" style="margin-top:10px">Balance</div><div class="bal" id="cvBal">Rs 0</div>
-  <div class="dlgbar" style="justify-content:flex-start;margin-top:0"><a class="btn wa" id="cvWa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">WhatsApp reminder</a><button class="btn pri admin-only" id="cvPay" type="button">Receive payment</button><button class="btn admin-only" id="cvEdit" type="button">Edit</button><button class="btn del admin-only" id="cvDel" type="button">Delete</button></div>
-  <form id="payForm" class="form card admin-only" style="margin-top:14px" hidden>
+  <div class="dlgbar" style="justify-content:flex-start;margin-top:0"><a class="btn wa" id="cvWa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">WhatsApp reminder</a><button class="btn pri staff-only" id="cvPay" type="button">Receive payment</button><button class="btn admin-only" id="cvEdit" type="button">Edit</button><button class="btn pri admin-only" id="cvApprove" type="button" hidden>Approve customer</button><button class="btn del" id="cvDel" type="button">Delete</button></div>
+  <form id="payForm" class="form card staff-only" style="margin-top:14px" hidden>
     <label>Payment received (Rs)<input id="pyAmt" type="number" min="1" step="any" inputmode="decimal" required></label>
     <label>Method<select id="pyMethod"><option>Cash</option><option>Bank</option><option>JazzCash</option><option>Easypaisa</option></select></label>
     <label>Date<input id="pyDate" type="date"></label>
@@ -526,7 +539,9 @@ async function call(action,...args){
 
 const S={products:[],stockin:[],bills:[],customers:[],payments:[],returns:[],expenses:[],store:{name:'Stationery Store',phone:'',address:''},today:localToday(),loaded:false,token:lsGet('ss-token'),admin:lsGet('ss-admin')||'',role:lsGet('ss-role')||'Admin'};
 const isAdmin=()=>!!S.token&&S.role==='Admin';
-const approved=b=>b.status!=='Pending';
+const approved=b=>b.status!=='Pending';   // bills, payments, returns and customers made by users wait for an admin
+const mineWaiting=x=>!!S.token&&x.status==='Pending'&&x.by===S.admin;
+const canDel=x=>isAdmin()||mineWaiting(x);
 const canChange=b=>isAdmin()||(!!S.token&&b.status==='Pending'&&b.by===S.admin);
 const newDraft=(type)=>({customerId:'',customer:'',type:type||'Retail',date:localToday(),items:[],discount:0,paid:null,prevPaid:0,editNo:0,prevOn:true});
 let draft=newDraft();
@@ -543,32 +558,33 @@ function stockMap(){
   for(const p of S.products)m[p.sku]=num(p.opening);
   for(const s of S.stockin)if(s.sku in m)m[s.sku]+=num(s.qty);
   for(const b of S.bills)for(const it of (b.items||[]))if(it.sku in m)m[it.sku]-=num(it.qty)*fac(it);
-  for(const r of S.returns)if(r.sku in m)m[r.sku]+=num(r.qty)*fac(r);
+  for(const r of S.returns)if(approved(r)&&r.sku in m)m[r.sku]+=num(r.qty)*fac(r);
   return m;
 }
 const findP=str=>{str=String(str||'').trim();if(!str)return null;const mm=str.match(/\(([^()]+)\)\s*$/);const k=(mm?mm[1]:str).toLowerCase();
   return S.products.find(p=>p.sku.toLowerCase()===k)||S.products.find(p=>p.barcode&&p.barcode.toLowerCase()===k)||S.products.find(p=>String(p.name).toLowerCase()===str.toLowerCase())||null};
 const byBarcode=code=>{code=String(code||'').trim().toLowerCase();return code?S.products.find(p=>(p.barcode&&p.barcode.toLowerCase()===code)||p.sku.toLowerCase()===code)||null:null};
+const ucf=v=>String(v||'').replace(/(^|\s)(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase());  // pcs -> Pcs
 /* units: every product has a main unit (stock is counted in it) and can have extra units like dozen or box, each with its own prices */
-const baseUnit=p=>String(p&&p.unit||'').trim()||'pcs';
-const unitsOf=p=>[{name:baseUnit(p),factor:1,sale:num(p.sale),wholesale:num(p.wholesale)}].concat((p.units||[]).map(u=>({name:String(u.name),factor:num(u.factor)>0?num(u.factor):1,sale:num(u.sale),wholesale:num(u.wholesale)})));
+const baseUnit=p=>ucf(String(p&&p.unit||'').trim()||'pcs');
+const unitsOf=p=>[{name:baseUnit(p),factor:1,sale:num(p.sale),wholesale:num(p.wholesale)}].concat((p.units||[]).map(u=>({name:ucf(u.name),factor:num(u.factor)>0?num(u.factor):1,sale:num(u.sale),wholesale:num(u.wholesale)})));
 const unitOf=(p,name)=>{const l=unitsOf(p),k=String(name||'').trim().toLowerCase();return l.find(u=>u.name.toLowerCase()===k)||l[0]};
 const unitRetail=(p,u)=>u.sale>0?u.sale:num(p.sale)*u.factor;
 const unitWhole=(p,u)=>u.wholesale>0?u.wholesale:num(p.wholesale)>0?num(p.wholesale)*u.factor:0;
 const rateFor=(p,type,unit)=>{const u=unitOf(p,unit);return type==='Wholesale'&&unitWhole(p,u)>0?unitWhole(p,u):unitRetail(p,u)};
 const fac=it=>num(it.factor)>0?num(it.factor):1;
-const qtyU=it=>num(it.qty)+(it.unit?' '+it.unit:'');
+const qtyU=it=>num(it.qty)+(it.unit?' '+ucf(it.unit):'');
 const nextBillNo=()=>S.bills.reduce((m,b)=>Math.max(m,num(b.no)),1000)+1;
 const custById=id=>S.customers.find(c=>c.id===id);
 const billDue=b=>Math.max(0,num(b.total)-num(b.paid));
 function balances(){
-  const m={};for(const c of S.customers)m[c.id]=num(c.opening);
+  const m={};for(const c of S.customers)m[c.id]=approved(c)?num(c.opening):0;
   for(const b of S.bills)if(approved(b)&&b.customerId in m)m[b.customerId]+=num(b.total)-num(b.paid)-num(b.prevPaid);
-  for(const p of S.payments)if(p.customerId in m)m[p.customerId]-=num(p.amount);
-  for(const r of S.returns)if(r.refund==='Khata'&&r.customerId in m)m[r.customerId]-=num(r.amount);
+  for(const p of S.payments)if(approved(p)&&p.customerId in m)m[p.customerId]-=num(p.amount);
+  for(const r of S.returns)if(approved(r)&&r.refund==='Khata'&&r.customerId in m)m[r.customerId]-=num(r.amount);
   return m;
 }
-function returnGroups(){const g={};for(const r of S.returns){(g[r.id]=g[r.id]||{id:r.id,date:r.date,billNo:r.billNo,customerId:r.customerId,refund:r.refund,at:r.at,items:[],amount:0});g[r.id].items.push(r);g[r.id].amount+=num(r.amount)}return Object.values(g)}
+function returnGroups(){const g={};for(const r of S.returns){(g[r.id]=g[r.id]||{id:r.id,date:r.date,billNo:r.billNo,customerId:r.customerId,refund:r.refund,at:r.at,status:r.status,by:r.by,items:[],amount:0});g[r.id].items.push(r);g[r.id].amount+=num(r.amount)}return Object.values(g)}
 const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='92'+d.slice(1);else if(d.length===10&&d.startsWith('3'))d='92'+d;return d};
 
 /* ---------- navigation ---------- */
@@ -621,7 +637,12 @@ function render(){
   const L=S.loaded?'':'Loading…';
   $('dReorder').innerHTML=low.length?low.map(p=>`<tr><td>${esc(p.name)}</td><td class="n neg" style="font-weight:600">${sm[p.sku]}</td><td class="n">${num(p.reorder)}</td></tr>`).join(''):`<tr><td colspan="3" class="empty">${L||'Everything is in stock.'}</td></tr>`;
   const pend=S.bills.filter(b=>!approved(b)).sort((a,b)=>num(a.no)-num(b.no));
-  $('pendCard').hidden=!pend.length;
+  const P2=[...S.customers.filter(c=>!approved(c)).map(c=>({k:'customer',id:c.id,t:'New customer',by:c.by,cid:c.id,amt:num(c.opening)})),
+    ...S.payments.filter(p=>!approved(p)).map(p=>({k:'payment',id:p.id,t:'Payment ('+p.method+')',by:p.by,cid:p.customerId,amt:num(p.amount)})),
+    ...returnGroups().filter(r=>!approved(r)).map(r=>({k:'return',id:r.id,t:'Return · Bill #'+r.billNo,by:r.by,cid:r.customerId,amt:r.amount,bill:r.billNo}))];
+  $('pend2W').hidden=!P2.length;
+  $('dPend2').innerHTML=P2.map(x=>`<tr><td>${x.bill?`<a href="#" class="lnk" data-inv="${esc(x.bill)}">${esc(x.t)}</a>`:esc(x.t)}</td><td>${esc(x.by)}</td><td>${x.cid?`<a href="#" class="lnk" data-cust="${esc(x.cid)}">${esc(custById(x.cid)?.name||'—')}</a>`:'—'}</td><td class="n" style="font-weight:600">${x.amt?rs(x.amt):''}</td><td class="n"><button class="btn sm pri admin-only" data-apr="${x.k}:${esc(x.id)}">Approve</button> ${canDel({status:'Pending',by:x.by})?`<button class="btn sm del" data-rej="${x.k}:${esc(x.id)}">Delete</button>`:''}</td></tr>`).join('');
+  $('pendCard').hidden=!pend.length&&!P2.length;$('dPend').closest('.scroll').hidden=!pend.length;
   $('dPend').innerHTML=pend.map(b=>`<tr><td><a href="#" class="lnk" data-inv="${esc(b.no)}">#${esc(b.no)}</a></td><td>${esc(b.by)}</td><td>${esc(b.customer)}</td><td class="n" style="font-weight:600">${rs(b.total)}</td><td class="n"><button class="btn sm" data-inv="${esc(b.no)}">View</button> <button class="btn sm pri admin-only" data-appr="${esc(b.no)}">Approve</button></td></tr>`).join('');
   const lb=[...S.bills].sort((a,b)=>num(b.no)-num(a.no)).slice(0,6);
   $('dBills').innerHTML=lb.length?lb.map(b=>`<tr><td><a href="#" class="lnk" data-inv="${esc(b.no)}">#${esc(b.no)}</a></td><td>${esc(b.customer)} ${billDue(b)>0?'<span class="pill low">Udhaar</span>':''}</td><td class="n">${rs(b.total)}</td></tr>`).join(''):`<tr><td colspan="3" class="empty">${L||'No bills yet.'}</td></tr>`;
@@ -656,10 +677,10 @@ function renderCustomers(bal){
   const due=S.customers.filter(c=>bal[c.id]>0.5);
   $('cTotal').textContent=rs(due.reduce((a,c)=>a+bal[c.id],0));$('cTotalN').textContent=due.length+' with udhaar';$('cCount').textContent=S.customers.length;
   const list=[...S.customers].filter(c=>(!q||c.name.toLowerCase().includes(q)||String(c.phone).includes(q))&&(!f||bal[c.id]>0.5)).sort((a,b)=>bal[b.id]-bal[a.id]||a.name.localeCompare(b.name));
-  $('cBody').innerHTML=list.length?list.map(c=>{const v=bal[c.id];return`<tr><td><b style="font-weight:600">${esc(c.name)}</b></td><td>${esc(c.phone)}</td><td><span class="pill ${c.type==='Wholesale'?'ws':'rt'}">${esc(c.type)}</span></td><td class="n ${v>0.5?'neg':v<-0.5?'pos':''}" style="font-weight:600">${v<-0.5?'Advance '+rs(-v):rs(v)}</td><td class="n"><button class="btn sm" data-cust="${esc(c.id)}">Open khata</button></td></tr>`}).join(''):`<tr><td colspan="5" class="empty">${S.loaded?(S.customers.length?'No customer matches.':'No customers yet. Add one, or add while making a bill.'):'Loading…'}</td></tr>`;
+  $('cBody').innerHTML=list.length?list.map(c=>{const v=bal[c.id];return`<tr><td><b style="font-weight:600">${esc(c.name)}</b>${approved(c)?'':` <span class="pill pend">Waiting · ${esc(c.by)}</span>`}</td><td>${esc(c.phone)}</td><td><span class="pill ${c.type==='Wholesale'?'ws':'rt'}">${esc(c.type)}</span></td><td class="n ${v>0.5?'neg':v<-0.5?'pos':''}" style="font-weight:600">${v<-0.5?'Advance '+rs(-v):rs(v)}</td><td class="n"><button class="btn sm" data-cust="${esc(c.id)}">Open khata</button></td></tr>`}).join(''):`<tr><td colspan="5" class="empty">${S.loaded?(S.customers.length?'No customer matches.':'No customers yet. Add one, or add while making a bill.'):'Loading…'}</td></tr>`;
 }
 function allPayments(){
-  const L=S.payments.map(p=>({date:p.date,at:p.at,customerId:p.customerId,amount:num(p.amount),how:p.method||'Cash',by:p.by||'',note:p.note,id:p.id}));
+  const L=S.payments.map(p=>({date:p.date,at:p.at,customerId:p.customerId,amount:num(p.amount),how:p.method||'Cash',by:p.by||'',note:p.note,id:p.id,pending:!approved(p),status:p.status}));
   for(const b of S.bills){const extra=Math.max(0,num(b.paid)-num(b.total)),pp=num(b.prevPaid)+extra;
     if(pp>0)L.push({date:b.date,at:b.at,customerId:b.customerId,amount:pp,how:'With Bill #'+b.no,by:b.by||'',note:'',billNo:b.no,pending:!approved(b)})}
   return L.sort((a,b)=>String(b.date).localeCompare(a.date)||num(b.at)-num(a.at));
@@ -670,12 +691,12 @@ function renderPayments(){
   const list=allPayments().filter(p=>String(p.date).startsWith(m)&&(!q||String(custById(p.customerId)?.name||'').toLowerCase().includes(q)));
   const ok=list.filter(p=>!p.pending);
   $('pmTotal').textContent=rs(ok.reduce((a,p)=>a+p.amount,0));$('pmCount').textContent=ok.length+' payment'+(ok.length===1?'':'s')+(list.length>ok.length?' · '+(list.length-ok.length)+' waiting for approval':'');
-  $('pmBody').innerHTML=list.length?list.map(p=>`<tr><td>${esc(nice(p.date))}</td><td><a href="#" class="lnk" data-cust="${esc(p.customerId)}">${esc(custById(p.customerId)?.name||'—')}</a></td><td class="n" style="font-weight:600">${rs(p.amount)}</td><td>${p.billNo?`<a href="#" class="lnk" data-inv="${esc(p.billNo)}">${esc(p.how)}</a>${p.pending?' <span class="pill pend">Waiting</span>':''}`:esc(p.how)}</td><td>${esc(p.by)}</td><td>${esc(p.note)}</td><td class="n">${p.id?`<button class="btn sm del admin-only" data-delpay="${esc(p.id)}">Delete</button>`:''}</td></tr>`).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No payments in this month.':'Loading…'}</td></tr>`;
+  $('pmBody').innerHTML=list.length?list.map(p=>`<tr><td>${esc(nice(p.date))}</td><td><a href="#" class="lnk" data-cust="${esc(p.customerId)}">${esc(custById(p.customerId)?.name||'—')}</a></td><td class="n" style="font-weight:600">${rs(p.amount)}</td><td>${p.billNo?`<a href="#" class="lnk" data-inv="${esc(p.billNo)}">${esc(p.how)}</a>`:esc(p.how)}${p.pending?' <span class="pill pend">Waiting</span>':''}</td><td>${esc(p.by)}</td><td>${esc(p.note)}</td><td class="n">${p.id&&p.pending?`<button class="btn sm pri admin-only" data-apr="payment:${esc(p.id)}">Approve</button> `:''}${p.id&&canDel(p)?`<button class="btn sm del" data-delpay="${esc(p.id)}">Delete</button>`:''}</td></tr>`).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No payments in this month.':'Loading…'}</td></tr>`;
 }
 function renderReturns(){
   const g=returnGroups().sort((a,b)=>String(b.date).localeCompare(a.date)||b.at-a.at);
-  $('rtSum').textContent=g.length?`${g.length} returns · ${rs(g.reduce((a,r)=>a+r.amount,0))}`:'';
-  $('rtBody').innerHTML=g.length?g.map(r=>`<tr><td>${esc(nice(r.date))}</td><td><a href="#" class="lnk" data-inv="${esc(r.billNo)}">#${esc(r.billNo)}</a></td><td>${esc(custById(r.customerId)?.name||S.bills.find(b=>b.no===r.billNo)?.customer||'—')}</td><td>${r.items.map(i=>esc(qtyU(i)+' × '+i.name)).join('<br>')}</td><td class="n" style="font-weight:600">${rs(r.amount)}</td><td>${r.refund==='Khata'?'Less from udhaar':'Cash back'}</td><td class="admin-only n"><button class="btn sm del" data-delrt="${esc(r.id)}">Delete</button></td></tr>`).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No returns yet.':'Loading…'}</td></tr>`;
+  $('rtSum').textContent=g.length?`${g.length} returns · ${rs(g.filter(approved).reduce((a,r)=>a+r.amount,0))}`:'';
+  $('rtBody').innerHTML=g.length?g.map(r=>`<tr><td>${esc(nice(r.date))}</td><td><a href="#" class="lnk" data-inv="${esc(r.billNo)}">#${esc(r.billNo)}</a></td><td>${esc(custById(r.customerId)?.name||S.bills.find(b=>b.no===r.billNo)?.customer||'—')}</td><td>${r.items.map(i=>esc(qtyU(i)+' × '+i.name)).join('<br>')}</td><td class="n" style="font-weight:600">${rs(r.amount)}</td><td>${r.refund==='Khata'?'Less from udhaar':'Cash back'}${approved(r)?'':` <span class="pill pend">Waiting · ${esc(r.by)}</span>`}</td><td class="n">${approved(r)?'':`<button class="btn sm pri admin-only" data-apr="return:${esc(r.id)}">Approve</button> `}${canDel(r)?`<button class="btn sm del" data-delrt="${esc(r.id)}">Delete</button>`:''}</td></tr>`).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No returns yet.':'Loading…'}</td></tr>`;
 }
 function renderExpenses(){
   if(!$('exMonth').value)$('exMonth').value=S.today.slice(0,7);
@@ -689,7 +710,7 @@ function renderExpenses(){
 /* ---------- reports ---------- */
 function calc(from,to){
   const inR=d=>d>=from&&d<=to;
-  const bills=S.bills.filter(b=>approved(b)&&inR(b.date)),rets=S.returns.filter(r=>inR(r.date)),exps=S.expenses.filter(x=>inR(x.date)),pays=S.payments.filter(p=>inR(p.date));
+  const bills=S.bills.filter(b=>approved(b)&&inR(b.date)),rets=S.returns.filter(r=>approved(r)&&inR(r.date)),exps=S.expenses.filter(x=>inR(x.date)),pays=S.payments.filter(p=>approved(p)&&inR(p.date));
   const sales=bills.reduce((a,b)=>a+num(b.total),0),disc=bills.reduce((a,b)=>a+num(b.discount),0);
   const cost=bills.reduce((a,b)=>a+(b.items||[]).reduce((s,it)=>s+num(it.qty)*num(it.cost),0),0);
   const retAmt=rets.reduce((a,r)=>a+num(r.amount),0),retCost=rets.reduce((a,r)=>a+num(r.qty)*num(r.cost),0);
@@ -740,8 +761,9 @@ function prevEntries(id,exceptNo,before){
     E.push({d:b.date,at:b.at,t:`<a href="#" class="lnk" data-inv="${b.no}">Bill #${b.no}</a>${w}`,dr:num(b.total),cr:0});
     if(num(b.paid))E.push({d:b.date,at:b.at+1,t:'Paid At Bill #'+b.no,dr:0,cr:num(b.paid)});
     if(num(b.prevPaid))E.push({d:b.date,at:b.at+2,t:'Received For Previous (Bill #'+b.no+')',dr:0,cr:num(b.prevPaid)})}
-  for(const p of S.payments)if(p.customerId===id&&early(p))E.push({d:p.date,at:p.at,t:'Payment ('+esc(p.method)+')'+(p.note?' · '+esc(p.note):''),dr:0,cr:num(p.amount)});
-  for(const r of returnGroups())if(r.customerId===id&&r.refund==='Khata'&&early(r))E.push({d:r.date,at:r.at,t:'Return on bill #'+r.billNo,dr:0,cr:r.amount});
+  const W=x=>approved(x)?'':' <span class="pill pend">Waiting</span>';
+  for(const p of S.payments)if(p.customerId===id&&early(p))E.push({d:p.date,at:p.at,t:'Payment ('+esc(p.method)+')'+(p.note?' · '+esc(p.note):'')+W(p),dr:0,cr:num(p.amount)});
+  for(const r of returnGroups())if(r.customerId===id&&r.refund==='Khata'&&early(r))E.push({d:r.date,at:r.at,t:'Return on bill #'+r.billNo+W(r),dr:0,cr:r.amount});
   E.sort((a,b)=>String(a.d).localeCompare(b.d)||a.at-b.at);
   let run=0;for(const x of E){run+=x.dr-x.cr;x.bal=run}
   return E;
@@ -754,7 +776,9 @@ function openPrev(id,exceptNo,before){
   $('pvBody').innerHTML=E.length?E.slice().reverse().map(x=>`<tr><td>${esc(nice(x.d))||'—'}</td><td>${x.t}</td><td class="n">${x.dr?rs(x.dr):''}</td><td class="n">${x.cr?rs(x.cr):''}</td><td class="n" style="font-weight:600">${rs(x.bal)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nothing pending before this.</td></tr>';
   if(!$('dPrev').open)$('dPrev').showModal();
 }
-function prevBalance(id,exceptNo){if(!id)return 0;let v=balances()[id]||0;
+function prevBalance(id,exceptNo){if(!id)return 0;let v=balances()[id]||0;const pc=custById(id);if(pc&&!approved(pc))v+=num(pc.opening);
+  for(const p of S.payments)if(p.customerId===id&&!approved(p))v-=num(p.amount);
+  for(const r of S.returns)if(r.customerId===id&&r.refund==='Khata'&&!approved(r))v-=num(r.amount);
   for(const b of S.bills){if(b.customerId!==id||b.no===exceptNo)continue;if(!approved(b))v+=num(b.total)-num(b.paid)-num(b.prevPaid)}
   const eb=exceptNo&&S.bills.find(b=>b.no===exceptNo);if(eb&&approved(eb)&&eb.customerId===id)v-=num(eb.total)-num(eb.paid)-num(eb.prevPaid);
   return Math.round(v*100)/100}
@@ -780,7 +804,7 @@ function renderDraft(sm){
   const ae=document.activeElement;
   if(!(ae&&(ae.classList.contains('qty')||ae.classList.contains('rate'))))
   $('bItems').innerHTML=draft.items.length?draft.items.map((it,i)=>{const avail=(sm[it.sku]??0)+(editOld[it.sku]||0);const over=sm[it.sku]!==undefined&&used[it.sku]>avail;const P=S.products.find(x=>x.sku===it.sku);const ul=P?unitsOf(P).map(u=>u.name):[];if(it.unit&&!ul.some(n=>n.toLowerCase()===String(it.unit).toLowerCase()))ul.push(it.unit);
-    const usel=ul.length>1?`<select class="unit" data-ui="${i}" aria-label="Unit">${ul.map(n=>`<option${n.toLowerCase()===String(it.unit||'').toLowerCase()?' selected':''}>${esc(n)}</option>`).join('')}</select>`:`<span class="note">${esc(it.unit||ul[0]||'')}</span>`;
+    const usel=ul.length>1?`<select class="unit" data-ui="${i}" aria-label="Unit">${ul.map(n=>`<option value="${esc(n)}"${n.toLowerCase()===String(it.unit||'').toLowerCase()?' selected':''}>${esc(ucf(n))}</option>`).join('')}</select>`:`<span class="note">${esc(ucf(it.unit||ul[0]||''))}</span>`;
     return`<tr><td>${i+1}</td><td>${esc(it.name)}${over?`<span class="over">Only ${avail} ${esc(P?baseUnit(P):'')} in stock</span>`:''}</td><td class="n"><span class="qu"><input class="qty" type="number" min="1" value="${num(it.qty)}" data-qi="${i}" aria-label="Quantity">${usel}</span></td><td class="n"><input class="rate" type="number" min="0" step="any" value="${fmt(it.rate)}" data-ri="${i}" aria-label="Rate"></td><td class="n" style="font-weight:600">${rs(num(it.qty)*num(it.rate))}</td><td class="n"><button class="btn sm del" data-rm="${i}" aria-label="Remove">✕</button></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">Add items above. Rates fill in by themselves; you can change a rate if needed.</td></tr>';
   updateTotals();
 }
@@ -793,10 +817,10 @@ function updateTotals(){
   $('billTotRow').hidden=!(hasPrev&&draft.prevOn);$('sBill').textContent=rs(t.total);
   $('totLbl').textContent=hasPrev&&draft.prevOn?'Total Bill':'Total';$('sTotal').textContent=rs(t.grand);
   $('payAll').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);
-  $('prevPayRow').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);if(document.activeElement!==$('bPrevPaid'))$('bPrevPaid').value=t.prevPaid?fmt(t.prevPaid):'';$('bPrevPaid').placeholder='0';
+  $('prevPayRow').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);if(document.activeElement!==$('bPrevPaid'))$('bPrevPaid').value=t.prevPaid?fmt(t.prevPaid):'0';$('bPrevPaid').placeholder='0';
   $('paidLbl').textContent=hasPrev&&draft.prevOn?'Paid For Current Bill (Rs)':'Paid Now (Rs)';
-  if(document.activeElement!==$('bPaid'))$('bPaid').value=draft.paid===null?'':fmt(t.paid);
-  $('bPaid').placeholder=draft.customerId?'0':'Full: '+rs(t.total);
+  if(document.activeElement!==$('bPaid'))$('bPaid').value=draft.paid===null?'0':fmt(t.paid);
+  $('bPaid').placeholder='0';
   $('udRow').hidden=Math.abs(t.due)<=0.5;$('udLbl').textContent=t.due<0?'Advance Left':draft.customerId?'Balance Due (Khata)':'Udhaar On Current Bill';$('sUdhaar').textContent=rs(Math.abs(t.due));
   $('bWarn').textContent=t.billDue>0&&!draft.customerId?'For udhaar, choose or add a saved customer above.':'';
 }
@@ -806,8 +830,8 @@ function setCustomer(c){draft.prevOn=true;draft.prevPaid=0;draft.paid=null;if(c)
   saveDraft();renderDraft()}
 function addItem(p,q,unit){const u=unitOf(p,unit);const ex=draft.items.find(it=>it.sku===p.sku&&String(it.unit||baseUnit(p)).toLowerCase()===u.name.toLowerCase());if(ex)ex.qty=num(ex.qty)+q;else draft.items.push({sku:p.sku,name:p.name,qty:q,unit:u.name,factor:u.factor,rate:rateFor(p,draft.type,u.name)});saveDraft();renderDraft();flash('Added '+q+' '+u.name+' × '+p.name+'.')}
 /* the Unit box next to Qty: lists the chosen product's units with their price for this bill type */
-function fillUnitSel(p){const sel=$('bUnit'),keep=sel.value;if(!p){sel.innerHTML='<option value="">—</option>';return}
-  const l=unitsOf(p);sel.innerHTML=l.map(u=>`<option value="${esc(u.name)}">${esc(u.name)}${u.factor!==1?' ('+u.factor+')':''} · ${rs(rateFor(p,draft.type,u.name))}</option>`).join('');
+function fillUnitSel(p){const sel=$('bUnit'),keep=sel.value;sel.parentElement.hidden=!(p&&(p.units||[]).length);$('addForm').classList.toggle('nu',sel.parentElement.hidden);if(!p){sel.innerHTML='<option value="">—</option>';return}
+  const l=unitsOf(p);sel.innerHTML=l.map(u=>`<option value="${esc(u.name)}">${esc(ucf(u.name))}</option>`).join('');
   if(l.some(u=>u.name===keep))sel.value=keep}
 $('bCust').addEventListener('input',e=>{draft.customer=e.target.value;const c=custById(draft.customerId);if(c&&c.name!==draft.customer)draft.customerId='';saveDraft();updateTotals();$('bCustInfo').textContent=''});
 $('bDate').addEventListener('change',e=>{draft.date=e.target.value||localToday();saveDraft()});
@@ -870,7 +894,7 @@ picker($('bProd'),$('bSug'),prodList,prodRow(p=>rateFor(p,draft.type)),p=>{$('bP
 picker($('siProd'),$('siSug'),prodList,prodRow(p=>num(p.purchase)),p=>{$('siProd').value=p.name+' ('+p.sku+')';$('siPrice').value=num(p.purchase);$('siQty').focus()});
 picker($('bCust'),$('bCustSug'),q=>{const bal=balances();const l=S.customers.filter(c=>!q||c.name.toLowerCase().includes(q)||String(c.phone).includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,30).map(c=>({c,bal:bal[c.id]}));
     const typed=$('bCust').value.trim();if(typed&&!S.customers.some(c=>c.name.toLowerCase()===typed.toLowerCase()))l.push({add:typed});l.push({walk:1});return l},
-  x=>x.c?`<span><b>${esc(x.c.name)}</b><small>${esc(x.c.phone||'no phone')} · ${esc(x.c.type)}</small></span><span class="pr ${x.bal>0.5?'neg':''}">${x.bal>0.5?rs(x.bal):''}</span>`:x.add?`<span><b>+ Add “${esc(x.add)}” as new customer</b><small>Save name and phone for khata</small></span>`:`<span><b>Walk-in customer</b><small>No name, cash only</small></span>`,
+  x=>x.c?`<span><b>${esc(x.c.name)}</b><small>${esc(x.c.phone||'no phone')} · ${esc(x.c.type)}${approved(x.c)?'':' · Waiting'}</small></span><span class="pr ${x.bal>0.5?'neg':''}">${x.bal>0.5?rs(x.bal):''}</span>`:x.add?`<span><b>+ Add “${esc(x.add)}” as new customer</b><small>Save name and phone for khata</small></span>`:`<span><b>Walk-in customer</b><small>No name, cash only</small></span>`,
   x=>{if(x.c)setCustomer(x.c);else if(x.add)openCust(null,x.add,c=>setCustomer(c));else{setCustomer(null);$('bCust').value=''}});
 function wordPicker(inp,box,getList,label,kind){
   picker(inp,box,q=>{const all=getList();const l=all.filter(w=>!q||w.toLowerCase().includes(q)).map(w=>({w}));const t=inp.value.trim();if(t&&!all.some(w=>w.toLowerCase()===t.toLowerCase()))l.push({w:t,add:1});return l},
@@ -878,7 +902,6 @@ function wordPicker(inp,box,getList,label,kind){
 }
 const countBy=k=>{const m={};for(const p of S.products){const v=String(p[k]||'').trim();if(v)m[v]=(m[v]||0)+1}return m};
 wordPicker($('fCat'),$('fCatSug'),()=>Object.keys(countBy('category')).sort((a,b)=>a.localeCompare(b)),w=>{const n=countBy('category')[w]||0;return n+' product'+(n===1?'':'s')},'category');
-wordPicker($('fUnit'),$('fUnitSug'),()=>[...new Set([...Object.keys(countBy('unit')),'pcs','dozen','dabbi','box','pack','packet','carton','ream','set','roll'])],w=>{const n=countBy('unit')[w]||0;return n?n+' product'+(n===1?'':'s'):'common unit'},'unit');
 wordPicker($('exCat'),$('exCatSug'),()=>[...new Set([...S.expenses.map(x=>x.category).filter(Boolean),'Rent','Electricity','Salary','Tea / food','Transport','Shop supplies','Other'])],w=>{const n=S.expenses.filter(x=>x.category===w).length;return n?n+' entries':'common'},'category');
 
 /* ---------- invoice, receipt and share ---------- */
@@ -914,7 +937,7 @@ function billMoney(b,l){
 }
 function invHTML(b,l){
   l=l||RL;const ur=l==='ur',T=s=>rt(s,l),cust=b.customer==='Walk-in customer'?T('Walk-in customer'):b.customer;
-  const st=S.store,items=b.items||[],rets=S.returns.filter(r=>r.billNo===b.no),retAmt=rets.reduce((a,r)=>a+num(r.amount),0);
+  const st=S.store,items=b.items||[],rets=S.returns.filter(r=>approved(r)&&r.billNo===b.no),retAmt=rets.reduce((a,r)=>a+num(r.amount),0);
   const ff=ur?`font-family:${UF};line-height:1.9;`:'',end=ur?'left':'right',start=ur?'right':'left';
   const rows=items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.name)}</td><td class="n">${esc(qtyU(it))}</td><td class="n">${rs(it.rate)}</td><td class="n">${rs(num(it.qty)*num(it.rate))}</td></tr>`).join('');
   const L=(lb,v,s)=>`<div style="display:flex;justify-content:space-between;${s||''}"><span>${lb}</span><span style="font-family:Inter,Arial,sans-serif">${v}</span></div>`;
@@ -995,6 +1018,10 @@ $('invCopy').addEventListener('click',async()=>{if(!invCur)return;const txt=invT
   try{await navigator.clipboard.writeText(txt);$('invMsg').textContent='Copied.';return}catch(e){}
   try{const t=$('copyBuf');t.value=txt;t.select();document.execCommand('copy');$('invMsg').textContent='Copied.'}catch(e){$('invMsg').textContent='Copy was blocked by the browser.'}});
 $('invApprove').addEventListener('click',async()=>{if(!invCur)return;const no=invCur.no;if(await write('approveBill',[no],'Bill #'+no+' approved. Khata updated.'))$('dInv').close()});
+const APR_MSG={payment:'Payment approved. Khata updated.',return:'Return approved. Stock and khata updated.',customer:'Customer approved.'};
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-apr]');if(!a)return;e.preventDefault();e.stopPropagation();const[k,id]=a.dataset.apr.split(':');a.disabled=true;a.textContent='…';await write('approveItem',[k,id],APR_MSG[k])},true);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-rej]');if(!a)return;e.preventDefault();e.stopPropagation();const[k,id]=a.dataset.rej.split(':');
+  confirm2(a,'Delete',()=>write({payment:'deletePayment',return:'deleteReturn',customer:'deleteCustomer'}[k],[id],'Deleted.'))},true);
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-appr]');if(!a)return;e.preventDefault();e.stopPropagation();a.disabled=true;a.textContent='…';await write('approveBill',[num(a.dataset.appr)],'Bill #'+a.dataset.appr+' approved. Khata updated.')},true);
 $('invDel').addEventListener('click',e=>{if(!invCur)return;const no=invCur.no;confirm2(e.target,'Delete bill',async()=>{if(await write('deleteBill',[no],'Bill #'+no+' deleted. Its stock is back.'))$('dInv').close()})});
 $('invEdit').addEventListener('click',()=>{if(!invCur)return;const b=invCur;
@@ -1023,7 +1050,7 @@ $('retForm').addEventListener('submit',async e=>{e.preventDefault();
   const bad=items.find(i=>i.qty>i.max);if(bad){$('retErr').textContent='You can return at most '+bad.max+' of that item.';return}
   $('retErr').textContent='Saving…';
   const r=await write('addReturn',[{billNo:retBill.no,date:$('retDate').value,refund:retModeV,items:items.map(i=>({sku:i.sku,unit:i.unit,qty:i.qty}))}],null);
-  if(r){$('dRet').close();flash('Return saved: '+rs(r.amount)+(r.refund==='Khata'?' taken off udhaar.':' to give back in cash.'))}else $('retErr').textContent=''});
+  if(r){$('dRet').close();flash(r.status==='Pending'?'Return saved. It will count after an admin approves it.':'Return saved: '+rs(r.amount)+(r.refund==='Khata'?' taken off udhaar.':' to give back in cash.'))}else $('retErr').textContent=''});
 $('rtBody').addEventListener('click',e=>{const id=e.target.dataset.delrt;if(id)confirm2(e.target,'Delete',()=>write('deleteReturn',[id],'Return deleted.'))});
 
 /* ---------- customers ---------- */
@@ -1034,7 +1061,8 @@ function openCust(c,name,after){custEditing=c?c.id:null;custAfter=after||null;$(
 $('cuType').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;cuTypeV=t;for(const b of $('cuType').children)b.setAttribute('aria-pressed',b.dataset.t===t)});
 $('cAdd').addEventListener('click',()=>openCust(null,''));
 $('custForm').addEventListener('submit',async e=>{e.preventDefault();$('cuErr').textContent='Saving…';
-  const c=await write('saveCustomer',[{id:custEditing||'',name:$('cuName').value.trim(),phone:$('cuPhone').value.trim(),type:cuTypeV,opening:num($('cuOpen').value),note:$('cuNote').value.trim()}],'Customer saved.');
+  const c=await write('saveCustomer',[{id:custEditing||'',name:$('cuName').value.trim(),phone:$('cuPhone').value.trim(),type:cuTypeV,opening:num($('cuOpen').value),note:$('cuNote').value.trim()}],null);
+  if(c)flash(c.status==='Pending'?'Customer saved. It will be added after an admin approves it.':'Customer saved.');
   if(c){$('dCust').close();S.customers=S.customers.filter(x=>x.id!==c.id).concat([c]);if(custAfter)custAfter(c);render()}else $('cuErr').textContent=''});
 function openCustView(id){cvId=id;$('payForm').hidden=true;$('pyDate').value=S.today;$('pyAmt').value='';$('pyNote').value='';$('cvMsg').textContent='';resetConfirm($('cvDel'),'Delete');renderCustView();if(!$('dCView').open)$('dCView').showModal()}
 function renderCustView(){
@@ -1047,23 +1075,27 @@ function renderCustView(){
   const E=[];
   if(num(c.opening))E.push({d:'',at:0,t:'Old udhaar',dr:num(c.opening),cr:0});
   S.bills.filter(b=>approved(b)&&b.customerId===c.id).forEach(b=>{E.push({d:b.date,at:b.at,t:`<a href="#" class="lnk" data-inv="${b.no}">Bill #${b.no}</a>${b.by?' <span class="note">· by '+esc(b.by)+'</span>':''}`,dr:num(b.total),cr:0});if(num(b.paid))E.push({d:b.date,at:b.at+1,t:'Paid At Bill #'+b.no,dr:0,cr:num(b.paid)});if(num(b.prevPaid))E.push({d:b.date,at:b.at+2,t:'Received For Previous (Bill #'+b.no+')',dr:0,cr:num(b.prevPaid)})});
-  S.payments.filter(p=>p.customerId===c.id).forEach(p=>E.push({d:p.date,at:p.at,t:'Payment ('+esc(p.method)+')'+(p.note?' · '+esc(p.note):''),dr:0,cr:num(p.amount),pid:p.id}));
-  returnGroups().filter(r=>r.customerId===c.id&&r.refund==='Khata').forEach(r=>E.push({d:r.date,at:r.at,t:'Return on bill #'+r.billNo,dr:0,cr:r.amount}));
+  S.payments.filter(p=>approved(p)&&p.customerId===c.id).forEach(p=>E.push({d:p.date,at:p.at,t:'Payment ('+esc(p.method)+')'+(p.note?' · '+esc(p.note):''),dr:0,cr:num(p.amount),pid:p.id}));
+  returnGroups().filter(r=>approved(r)&&r.customerId===c.id&&r.refund==='Khata').forEach(r=>E.push({d:r.date,at:r.at,t:'Return on bill #'+r.billNo,dr:0,cr:r.amount}));
   E.sort((a,b)=>String(a.d).localeCompare(b.d)||a.at-b.at);
-  const pc=S.bills.filter(b=>!approved(b)&&b.customerId===c.id);
-  $('cvMsg').textContent=pc.length?pc.length+' bill(s) for this customer are waiting for admin approval and are not in the khata yet: '+pc.map(b=>'#'+b.no).join(', '):$('cvMsg').textContent;
+  const pc=S.bills.filter(b=>!approved(b)&&b.customerId===c.id),pp=S.payments.filter(p=>!approved(p)&&p.customerId===c.id),pr=returnGroups().filter(r=>!approved(r)&&r.customerId===c.id);
+  const wl=[];if(!approved(c))wl.push('Customer waiting for admin approval');if(pc.length)wl.push('Bills waiting: '+pc.map(b=>'#'+b.no).join(', '));if(pp.length)wl.push('Payments waiting: '+pp.map(p=>rs(p.amount)).join(', '));if(pr.length)wl.push('Returns waiting: '+pr.map(r=>rs(r.amount)).join(', '));
+  $('cvMsg').textContent=wl.length?wl.join(' · '):$('cvMsg').textContent;
+  $('cvDel').hidden=!canDel(c);$('cvApprove').hidden=approved(c);
   let run=0;const rows=E.map(x=>{run+=x.dr-x.cr;return`<tr><td>${esc(nice(x.d))||'—'}</td><td>${x.t}${x.pid?` <button class="btn sm del admin-only" data-delpay="${esc(x.pid)}">Delete</button>`:''}</td><td class="n">${x.dr?rs(x.dr):''}</td><td class="n">${x.cr?rs(x.cr):''}</td><td class="n" style="font-weight:600">${rs(run)}</td></tr>`});
   $('cvLedger').innerHTML=rows.length?rows.reverse().join(''):'<tr><td colspan="5" class="empty">No entries yet.</td></tr>';
 }
+$('cvApprove').addEventListener('click',async()=>{if(cvId&&await write('approveItem',['customer',cvId],'Customer approved.'))$('cvApprove').hidden=true});
 $('cvPay').addEventListener('click',()=>{$('payForm').hidden=false;$('pyAmt').focus()});
 $('cvEdit').addEventListener('click',()=>{const c=custById(cvId);if(c){$('dCView').close();openCust(c,'',()=>openCustView(c.id))}});
 $('cvDel').addEventListener('click',e=>confirm2(e.target,'Delete',async()=>{if(await write('deleteCustomer',[cvId],'Customer deleted.'))$('dCView').close()}));
 $('payForm').addEventListener('submit',async e=>{e.preventDefault();const amt=num($('pyAmt').value);if(amt<=0)return;$('cvMsg').textContent='Saving…';
-  if(await write('addPayment',[{customerId:cvId,amount:amt,method:$('pyMethod').value,date:$('pyDate').value,note:$('pyNote').value.trim()}],'Payment of '+rs(amt)+' saved.')){$('pyAmt').value='';$('pyNote').value='';$('payForm').hidden=true;$('cvMsg').textContent='Payment of '+rs(amt)+' saved.'}else $('cvMsg').textContent=''});
+  const pr=await write('addPayment',[{customerId:cvId,amount:amt,method:$('pyMethod').value,date:$('pyDate').value,note:$('pyNote').value.trim()}],null);if(pr){const msg=payMsg(pr,amt);flash(msg);$('pyAmt').value='';$('pyNote').value='';$('payForm').hidden=true;$('cvMsg').textContent=msg}else $('cvMsg').textContent=''});
 $('cvLedger').addEventListener('click',e=>{const id=e.target.dataset.delpay;if(id)confirm2(e.target,'Delete',()=>write('deletePayment',[id],'Payment deleted.'))});
 ['cSearch','cFilter'].forEach(id=>$(id).addEventListener('input',()=>renderCustomers(balances())));
 
 /* ---------- payments page ---------- */
+const payMsg=(r,amt)=>r&&r.status==='Pending'?'Payment of '+rs(amt)+' saved. It will go into the khata after an admin approves it.':'Payment of '+rs(amt)+' saved.';
 let pmCustId='';
 picker($('pmCust'),$('pmCustSug'),q=>{const bal=balances();return S.customers.filter(c=>!q||c.name.toLowerCase().includes(q)||String(c.phone).includes(q)).sort((a,b)=>(bal[b.id]||0)-(bal[a.id]||0)||a.name.localeCompare(b.name)).slice(0,30).map(c=>({c,bal:bal[c.id]}))},
   x=>`<span><b>${esc(x.c.name)}</b><small>${esc(x.c.phone||'no phone')}</small></span><span class="pr ${x.bal>0.5?'neg':''}">${rs(x.bal)}</span>`,
@@ -1073,7 +1105,7 @@ $('pmDate').value=localToday();
 $('pmNew').addEventListener('click',()=>{$('pmForm').hidden=!$('pmForm').hidden;if(!$('pmForm').hidden)$('pmCust').focus()});
 $('pmForm').addEventListener('submit',async e=>{e.preventDefault();const amt=num($('pmAmt').value);
   if(!pmCustId){flash('Choose the customer from the list.',true);return}if(amt<=0)return;
-  if(await write('addPayment',[{customerId:pmCustId,amount:amt,method:$('pmMethod').value,date:$('pmDate').value,note:$('pmNote').value.trim()}],'Payment of '+rs(amt)+' saved.')){$('pmAmt').value='';$('pmNote').value='';$('pmCust').value='';pmCustId='';$('pmInfo').textContent=''}});
+  const pr=await write('addPayment',[{customerId:pmCustId,amount:amt,method:$('pmMethod').value,date:$('pmDate').value,note:$('pmNote').value.trim()}],null);if(pr){flash(payMsg(pr,amt));$('pmAmt').value='';$('pmNote').value='';$('pmCust').value='';pmCustId='';$('pmInfo').textContent=''}});
 ['pmMonth','pmSearch'].forEach(id=>$(id).addEventListener('input',renderPayments));
 $('pmBody').addEventListener('click',e=>{const id=e.target.dataset.delpay;if(id)confirm2(e.target,'Delete',()=>write('deletePayment',[id],'Payment deleted.'))});
 
@@ -1129,54 +1161,86 @@ document.addEventListener('click',e=>{const n=e.target.closest('[data-inv]');if(
   const c=e.target.closest('[data-cust]');if(c){e.preventDefault();openCustView(c.dataset.cust);return}
   const x=e.target.closest('[data-close]');if(x)x.closest('dialog').close()});
 let editing=null;
+/* ---------- unit and pack lists (shop can add, change and delete; kept in the Google Sheet) ---------- */
+const DEF_LISTS={units:['Pcs','Ream','Set','Roll','Pair','Kg'],packs:['Dozen','Dabbi','Box','Pack','Packet','Carton']};
+const listOf=k=>{try{const a=JSON.parse(S.store[k]||'null');if(Array.isArray(a)&&a.length)return a.map(x=>ucf(String(x).trim())).filter(Boolean)}catch(e){}return DEF_LISTS[k].slice()};
+function fillSel(sel,list,cur,none){cur=ucf(String(cur||'').trim());const L=list.slice();if(cur&&!L.some(x=>x.toLowerCase()===cur.toLowerCase()))L.unshift(cur);
+  sel.innerHTML=(none?`<option value="">${none}</option>`:'')+L.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  sel.value=L.find(x=>x.toLowerCase()===cur.toLowerCase())||(none?'':L[0])}
+const r2=v=>Math.round(v*100)/100;
+let extraUnits=[];   // packs beyond the first (older products) are kept as they are
 function openProd(p){editing=p?p.sku:null;$('dProdT').textContent=p?'Edit product':'Add product';$('fErr').textContent='';
   const sugg='STN-'+String(S.products.reduce((m,x)=>{const n=parseInt(String(x.sku).replace(/\D/g,''),10);return isFinite(n)?Math.max(m,n):m},0)+1).padStart(3,'0');
-  $('fSku').value=p?p.sku:sugg;$('fSku').readOnly=!!p;$('fName').value=p?.name||'';$('fCat').value=p?.category||'';$('fUnit').value=p?.unit||'';$('fBc').value=p?.barcode||'';
-  $('fSale').value=p?.sale??'';$('fWs').value=p?.wholesale??'';$('fBuy').value=p?.purchase??'';$('fOpen').value=p?.opening??0;$('fReo').value=p?.reorder??10;presetMargin('R',num(p?.purchase),num(p?.sale));presetMargin('W',num(p?.purchase),num(p?.wholesale));
-  $('fUnits').innerHTML='';(p?.units||[]).forEach(u=>addUnitRow(u));$('dProd').showModal();$('fName').focus()}
-/* ---------- extra units in the product form ---------- */
-function addUnitRow(u){u=u||{};const d=document.createElement('div');d.className='urow';
-  d.innerHTML=`<label>Unit name<input class="uN" list="unitList" autocomplete="off" placeholder="dozen, box, dabbi…" value="${esc(u.name||'')}"></label>
-    <label class="uFL">Contains (${esc($('fUnit').value.trim()||'pcs')})<input class="uF" type="number" min="1" step="any" inputmode="decimal" value="${num(u.factor)||''}"></label>
-    <label>Retail price (Rs)<input class="uS" type="number" min="0" step="any" inputmode="decimal" placeholder="Auto" value="${num(u.sale)||''}"></label>
-    <label>Wholesale price (Rs)<input class="uW" type="number" min="0" step="any" inputmode="decimal" placeholder="Auto" value="${num(u.wholesale)||''}"></label>
-    <button class="btn sm del" type="button" data-urm>✕ Remove</button><span class="note uH"></span>`;
-  $('fUnits').appendChild(d);unitHints()}
-/* each row shows "1 dozen = 12 pcs" and the price that will be used */
-function unitHints(){const base=$('fUnit').value.trim()||'pcs',sale=num($('fSale').value),ws=num($('fWs').value);
-  for(const r of $('fUnits').children){const n=r.querySelector('.uN').value.trim(),f=num(r.querySelector('.uF').value),s=num(r.querySelector('.uS').value),w=num(r.querySelector('.uW').value);
-    const L=r.querySelector('.uFL');if(L&&L.firstChild){const t='Contains ('+base+')';L.firstChild.data=LANG==='ur'?(toUrdu(t)||t):t}
-    r.querySelector('.uH').textContent=n&&f>0?'1 '+n+' = '+f+' '+base+' · '+rs(s||sale*f)+(w||ws?' / '+rs(w||ws*f):''):''}}
-$('fUnitAdd').addEventListener('click',()=>{addUnitRow();const r=$('fUnits').lastElementChild;r&&r.querySelector('.uN').focus()});
-$('fUnits').addEventListener('click',e=>{if(e.target.closest('[data-urm]')){e.target.closest('.urow').remove()}});
-$('fUnits').addEventListener('input',unitHints);
-['fUnit','fSale','fWs'].forEach(id=>$(id).addEventListener('input',unitHints));
-$('fUnit').addEventListener('change',unitHints);$('fUnit').addEventListener('blur',()=>setTimeout(unitHints,200));
-function readUnits(){const base=($('fUnit').value.trim()||'pcs').toLowerCase(),seen={[base]:1},out=[];
-  for(const r of $('fUnits').children){const name=r.querySelector('.uN').value.trim(),factor=num(r.querySelector('.uF').value);
-    if(!name&&!factor)continue;
-    if(!name||factor<=0)throw new Error('Each extra unit needs a name and how many main units it contains.');
-    if(seen[name.toLowerCase()])throw new Error('Unit names must be different.');seen[name.toLowerCase()]=1;
-    out.push({name,factor,sale:num(r.querySelector('.uS').value),wholesale:num(r.querySelector('.uW').value)})}
-  return out}
+  $('fSku').value=p?p.sku:sugg;$('fSku').readOnly=!!p;$('fName').value=p?.name||'';$('fCat').value=p?.category||'';$('fBc').value=p?.barcode||'';
+  fillSel($('fUnit'),listOf('units'),p?baseUnit(p):'Pcs');
+  $('fSale').value=p?.sale||'';$('fWs').value=p?.wholesale||'';$('fBuy').value=p?.purchase||'';$('fOpen').value=p?.opening??0;$('fReo').value=p?.reorder??10;
+  const u=(p?.units||[])[0]||null,f=u?num(u.factor):0;extraUnits=(p?.units||[]).slice(1);
+  fillSel($('pkSel'),listOf('packs'),u?u.name:'','No pack');
+  $('pkF').value=f||'';
+  $('pkBuy').value=u?(num(u.purchase)||(num(p.purchase)?r2(num(p.purchase)*f):'')):'';
+  $('pkS').value=u?(num(u.sale)||(num(p.sale)?r2(num(p.sale)*f):'')):'';
+  $('pkW').value=u?(num(u.wholesale)||(num(p.wholesale)?r2(num(p.wholesale)*f):'')):'';
+  /* single-unit boxes that equal pack ÷ pcs keep following the pack */
+  for(const[pk,pc]of[['pkBuy','fBuy'],['pkS','fSale'],['pkW','fWs']])$(pc).dataset.auto=f>0&&num($(pk).value)>0&&r2(num($(pk).value)/f)===r2(num($(pc).value))?'1':'';
+  presetMargin('R',num(p?.purchase),num(p?.sale));presetMargin('W',num(p?.purchase),num(p?.wholesale));
+  if(!p){for(const id of['fBuy','fSale','fWs'])$(id).dataset.auto='1'}
+  packCalc();$('dProd').showModal();$('fName').focus()}
+/* pack prices → single-unit prices (pack ÷ pcs). A single-unit box you type in yourself is not overwritten. */
+function packCalc(e){const ch=e&&e.target;
+  if(ch&&['fBuy','fSale','fWs'].includes(ch.id))ch.dataset.auto='';
+  const on=!!$('pkSel').value;document.querySelectorAll('#prodForm .pkX').forEach(x=>x.hidden=!on);
+  const f=num($('pkF').value);
+  if(on&&f>0){
+    for(const[pk,pc,k]of[['pkBuy','fBuy',''],['pkS','fSale','R'],['pkW','fWs','W']]){const v=num($(pk).value),el=$(pc);
+      if(v>0&&el!==ch&&(el.dataset.auto==='1'||el.value==='')){el.value=r2(v/f);el.dataset.auto='1';if(k){$(MF[k].sel).value='';$(MF[k].cusL).hidden=true}}}
+    for(const k of['R','W'])if(!num($(k==='R'?'pkS':'pkW').value))applyMargin(k,true)}
+  $('pcHint').textContent=on&&f>0?'(1 '+$('pkSel').value+' = '+f+' '+$('fUnit').value+')':'';
+  marginHint('R');marginHint('W')}
+$('pkSel').addEventListener('change',()=>{if($('pkSel').value==='Dozen'&&!num($('pkF').value))$('pkF').value=12;packCalc();if($('pkSel').value&&!num($('pkF').value))$('pkF').focus()});
+['pkF','pkBuy','pkS','pkW','fBuy','fSale','fWs','fUnit'].forEach(id=>$(id).addEventListener('input',packCalc));
+function readUnits(){const name=$('pkSel').value,f=num($('pkF').value);if(!name)return extraUnits;
+  if(f<=0)throw new Error('Write how many units are in 1 pack.');
+  if(name.toLowerCase()===$('fUnit').value.toLowerCase())throw new Error('Pack and unit cannot be the same.');
+  const auto=(pk,pc)=>$(pc).dataset.auto==='1'||r2(num($(pk).value))===r2(num($(pc).value)*f);
+  return[{name,factor:f,purchase:num($('pkBuy').value),sale:auto('pkS','fSale')?0:num($('pkS').value),wholesale:auto('pkW','fWs')?0:num($('pkW').value)}].concat(extraUnits.filter(u=>String(u.name).toLowerCase()!==name.toLowerCase()))}
+/* ---------- add / change / delete units and packs ---------- */
+let listKind='packs';
+const listRow=v=>`<div class="inrow"><input autocomplete="off" value="${esc(v)}" data-old="${esc(v)}" aria-label="Name"><button class="btn sm del" type="button" data-lrm aria-label="Delete">✕</button></div>`;
+document.addEventListener('click',e=>{const m=e.target.closest('[data-manage]');if(!m)return;listKind=m.dataset.manage;
+  $('dListT').textContent=listKind==='packs'?'Packs':'Units';$('listErr').textContent='';$('listNew').value='';
+  $('listRows').innerHTML=listOf(listKind).map(listRow).join('');$('dList').showModal()});
+$('listRows').addEventListener('click',e=>{if(e.target.closest('[data-lrm]'))e.target.closest('.inrow').remove()});
+const listAdd=()=>{const v=ucf($('listNew').value.trim());if(!v)return;$('listRows').insertAdjacentHTML('beforeend',listRow(v).replace(/data-old="[^"]*"/,''));$('listNew').value='';$('listNew').focus()};
+$('listAdd').addEventListener('click',listAdd);
+$('listNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();listAdd()}});
+$('listForm').addEventListener('submit',async e=>{e.preventDefault();if($('listNew').value.trim())listAdd();
+  const rows=[...$('listRows').querySelectorAll('input')],out=[],seen={},ren={};
+  for(const i of rows){const v=ucf(i.value.trim());if(!v||seen[v.toLowerCase()])continue;seen[v.toLowerCase()]=1;out.push(v);if(i.dataset.old&&i.dataset.old!==v)ren[i.dataset.old.toLowerCase()]=v}
+  if(!out.length){$('listErr').textContent='Keep at least one name.';return}
+  $('listErr').textContent='Saving…';
+  const ok=await write('saveList',[listKind,out],'Saved.');if(!ok){$('listErr').textContent='';return}
+  S.store[listKind]=JSON.stringify(out);
+  const sel=listKind==='packs'?$('pkSel'):$('fUnit'),cur=sel.value,nv=ren[cur.toLowerCase()]||cur;
+  fillSel(sel,out,nv,listKind==='packs'?'No pack':'');$('dList').close();packCalc()});
 /* ---------- margin % on purchase price ---------- */
 const MARGINS=[5,10,15,20,25,30];
 const MF={R:{sel:'fRm',cus:'fRc',cusL:'fRcL',price:'fSale',hint:'fRh'},W:{sel:'fWm',cus:'fWc',cusL:'fWcL',price:'fWs',hint:'fWh'}};
-for(const k of['R','W'])$(MF[k].sel).innerHTML='<option value="">Type price myself</option>'+MARGINS.map(m=>`<option value="${m}">${m}% over purchase</option>`).join('')+'<option value="c">Other %…</option>';
+for(const k of['R','W'])$(MF[k].sel).innerHTML='<option value="">Manual</option>'+MARGINS.map(m=>`<option value="${m}">${m}%</option>`).join('')+'<option value="c">Other %</option>';
 function marginPct(k){const f=MF[k],v=$(f.sel).value;return v==='c'?num($(f.cus).value):v===''?null:num(v)}
-function marginHint(k){const f=MF[k],buy=num($('fBuy').value),pr=num($(f.price).value);$(f.hint).textContent=buy>0&&pr>0?'Margin: '+fmt((pr/buy-1)*100)+'% · profit '+rs(pr-buy)+' each':''}
-function applyMargin(k){const f=MF[k],p=marginPct(k),buy=num($('fBuy').value);$(f.cusL).hidden=$(f.sel).value!=='c';
-  if(p!==null&&buy>0)$(f.price).value=Math.round(buy*(1+p/100));marginHint(k)}
+function marginHint(k){const f=MF[k],buy=num($('fBuy').value),pr=num($(f.price).value);$(f.hint).textContent=buy>0&&pr>0?'Profit: '+rs(pr-buy)+' Each':''}
+function applyMargin(k,quiet){const f=MF[k],p=marginPct(k),buy=num($('fBuy').value);$(f.cusL).hidden=$(f.sel).value!=='c';
+  if(p!==null&&buy>0){$(f.price).value=Math.round(buy*(1+p/100));$(f.price).dataset.auto='1'}marginHint(k)}
 function presetMargin(k,buy,price){const f=MF[k];let v='';
   if(buy>0&&price>0){const m=MARGINS.find(m=>Math.round(buy*(1+m/100))===Math.round(price));v=m?String(m):''}
   else{const last=lsGet('ss-m'+k);v=last??(k==='R'?'20':'10')}
   if(v==='c'){$(f.sel).value='c';$(f.cus).value=lsGet('ss-m'+k+'c')||''}else $(f.sel).value=v;
   $(f.cusL).hidden=$(f.sel).value!=='c';marginHint(k)}
-$('fBuy').addEventListener('input',()=>{applyMargin('R');applyMargin('W')});
+$('fBuy').addEventListener('input',()=>{if(!num($('pkS').value)||!$('pkSel').value)applyMargin('R');if(!num($('pkW').value)||!$('pkSel').value)applyMargin('W')});
 for(const k of['R','W']){const f=MF[k];
-  $(f.sel).addEventListener('change',()=>{lsSet('ss-m'+k,$(f.sel).value);applyMargin(k);if($(f.sel).value==='c')$(f.cus).focus()});
-  $(f.cus).addEventListener('input',()=>{lsSet('ss-m'+k+'c',$(f.cus).value);applyMargin(k)});
-  $(f.price).addEventListener('input',()=>{$(f.sel).value='';$(f.cusL).hidden=true;marginHint(k)});}
+  const toPack=()=>{const pf=num($('pkF').value);if($('pkSel').value&&pf>0&&num($(f.price).value))$(k==='R'?'pkS':'pkW').value=r2(num($(f.price).value)*pf)};  // margin on 1 unit also sets the pack price
+  $(f.sel).addEventListener('change',()=>{lsSet('ss-m'+k,$(f.sel).value);applyMargin(k);toPack();if($(f.sel).value==='c')$(f.cus).focus()});
+  $(f.cus).addEventListener('input',()=>{lsSet('ss-m'+k+'c',$(f.cus).value);applyMargin(k);toPack()});
+  $(f.price).addEventListener('input',()=>{$(f.sel).value='';$(f.cusL).hidden=true;$(f.price).dataset.auto='';marginHint(k)});}
 
 $('pAdd').addEventListener('click',()=>openProd(null));
 $('prodForm').addEventListener('submit',async e=>{e.preventDefault();
@@ -1184,7 +1248,7 @@ $('prodForm').addEventListener('submit',async e=>{e.preventDefault();
   if(!sku){$('fErr').textContent='Enter a SKU.';return}
   if(!editing&&S.products.some(p=>p.sku===sku)){$('fErr').textContent='This SKU already exists.';return}
   let units;try{units=readUnits()}catch(err){$('fErr').textContent=err.message;return}
-  const doc={units,sku,name:$('fName').value.trim(),category:$('fCat').value.trim(),unit:$('fUnit').value.trim(),sale:num($('fSale').value),wholesale:num($('fWs').value),purchase:num($('fBuy').value),opening:Math.round(num($('fOpen').value)),reorder:Math.round(num($('fReo').value)),barcode:$('fBc').value.trim()};
+  const doc={units,sku,name:$('fName').value.trim(),category:$('fCat').value.trim(),unit:$('fUnit').value,sale:num($('fSale').value),wholesale:num($('fWs').value),purchase:num($('fBuy').value),opening:Math.round(num($('fOpen').value)),reorder:Math.round(num($('fReo').value)),barcode:$('fBc').value.trim()};
   $('fErr').textContent='Saving…';
   if(await write('saveProduct',[doc,!editing],'Product saved.'))$('dProd').close();else $('fErr').textContent=''});
 $('pBody').addEventListener('click',e=>{const ed=e.target.dataset.edit,dp=e.target.dataset.delp;
@@ -1250,8 +1314,9 @@ const UR_WORDS={
 'Product saved.':'پروڈکٹ محفوظ ہو گئی۔','Product deleted.':'پروڈکٹ حذف ہو گئی۔','Customer saved.':'کسٹمر محفوظ ہو گیا۔','Customer deleted.':'کسٹمر حذف ہو گیا۔','Payment deleted.':'ادائیگی حذف ہو گئی۔','Entry deleted.':'اندراج حذف ہو گیا۔','Return deleted.':'واپسی حذف ہو گئی۔','Expense deleted.':'خرچہ حذف ہو گیا۔','Shop details saved.':'دکان کی تفصیل محفوظ ہو گئی۔',
 'Add at least one item first.':'پہلے کم از کم ایک چیز شامل کریں۔','Product not found. Pick it from the list.':'پروڈکٹ نہیں ملی۔ فہرست سے منتخب کریں۔','Enter how many to return.':'لکھیں کتنی واپس کرنی ہیں۔','Choose the customer from the list.':'فہرست سے کسٹمر منتخب کریں۔','Please log in as admin first.':'پہلے لاگ ان کریں۔','Your login expired. Tap Login again.':'لاگ ان ختم ہو گیا۔ دوبارہ لاگ ان کریں۔',
 'Only an admin can do this.':'یہ کام صرف ایڈمن کر سکتا ہے۔','Wrong PIN.':'غلط پن۔','No internet connection.':'انٹرنیٹ کنکشن نہیں۔','Could not reach Google. Try again.':'گوگل سے رابطہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔',
-'It will go into the khata after an admin approves it.':'ایڈمن کی منظوری کے بعد یہ کھاتے میں شامل ہوگا۔','Thank You For Shopping With Us!':'خریداری کا شکریہ!','Pending':'زیر التوا','Waiting':'انتظار',
-'Main unit':'بنیادی یونٹ','Other units (dozen, box, dabbi…)':'دوسرے یونٹ (درجن، ڈبہ، ڈبی…)','+ Add unit':'+ یونٹ شامل کریں','Unit name':'یونٹ کا نام','✕ Remove':'✕ ہٹائیں','Auto':'خودکار','dozen, box, dabbi…':'درجن، ڈبہ، ڈبی…',
+'It will go into the khata after an admin approves it.':'ایڈمن کی منظوری کے بعد یہ کھاتے میں شامل ہوگا۔','Thank You For Shopping With Us!':'خریداری کا شکریہ!','Manual':'خود لکھیں','Made by users. They count in khata, stock and reports after an admin approves them.':'یوزرز کی بنائی گئی چیزیں۔ ایڈمن کی منظوری کے بعد یہ کھاتے، اسٹاک اور رپورٹس میں شامل ہوں گی۔','New customer':'نیا کسٹمر','Approve customer':'کسٹمر منظور کریں','Deleted.':'حذف ہو گیا۔','Customer approved.':'کسٹمر منظور ہو گیا۔','Payment approved. Khata updated.':'ادائیگی منظور ہو گئی۔ کھاتہ اپ ڈیٹ ہو گیا۔','Return approved. Stock and khata updated.':'واپسی منظور ہو گئی۔ اسٹاک اور کھاتہ اپ ڈیٹ ہو گئے۔','Customer saved. It will be added after an admin approves it.':'کسٹمر محفوظ ہو گیا۔ ایڈمن کی منظوری کے بعد شامل ہوگا۔','Return saved. It will count after an admin approves it.':'واپسی محفوظ ہو گئی۔ ایڈمن کی منظوری کے بعد شامل ہوگی۔','Customer waiting for admin approval':'کسٹمر ایڈمن کی منظوری کے انتظار میں','Other %':'دوسرا %','Single unit price':'ایک عدد کی قیمت','Packs':'پیک','Units':'یونٹ','New name':'نیا نام','Save':'محفوظ کریں','Saved.':'محفوظ ہو گیا۔','Name':'نام','Keep at least one name.':'کم از کم ایک نام رکھیں۔','Write how many units are in 1 pack.':'لکھیں 1 پیک میں کتنے عدد ہیں۔','Pack and unit cannot be the same.':'پیک اور یونٹ ایک جیسے نہیں ہو سکتے۔','Purchase price (Rs)':'قیمت خرید (روپے)','Retail price (Rs)':'ریٹیل قیمت (روپے)','Wholesale price (Rs)':'ہول سیل قیمت (روپے)','Pending':'زیر التوا','Waiting':'انتظار',
+'Piece unit (smallest)':'عدد کا یونٹ (سب سے چھوٹا)','Purchase price per piece (Rs)':'فی عدد قیمت خرید (روپے)','Retail price per piece (Rs)':'فی عدد ریٹیل قیمت (روپے)','Wholesale price per piece (Rs)':'فی عدد ہول سیل قیمت (روپے)','Pack units (dozen, dabbi, box…)':'پیک یونٹ (درجن، ڈبی، ڈبہ…)','+ Add Pack (Dozen / Dabbi / Box)':'+ پیک شامل کریں (درجن / ڈبی / ڈبہ)','Pack':'پیک','Pcs in it':'اس میں عدد','No pack':'کوئی پیک نہیں','Other…':'دوسرا…','Pack name':'پیک کا نام','Dozen':'درجن','Dabbi':'ڈبی','Box':'ڈبہ','Remove':'ہٹائیں','Pack name':'پیک کا نام','Pieces in 1 pack':'1 پیک میں عدد','Retail price per pack (Rs)':'فی پیک ریٹیل قیمت (روپے)','Wholesale price per pack (Rs)':'فی پیک ہول سیل قیمت (روپے)','dozen, dabbi, box…':'درجن، ڈبی، ڈبہ…',
+'Write how many pieces are in 1 pack. The pack price fills in by itself from the piece price; you can change it. If you type the pack price first, the piece price is worked out.':'لکھیں 1 پیک میں کتنے عدد ہیں۔ پیک کی قیمت فی عدد قیمت سے خود لگ جائے گی، آپ بدل سکتے ہیں۔ اگر پہلے پیک کی قیمت لکھیں تو فی عدد قیمت خود نکل آئے گی۔','✕ Remove':'✕ ہٹائیں','Auto':'خودکار','dozen, box, dabbi…':'درجن، ڈبہ، ڈبی…',
 'Stock is counted in the main unit. Example: 1 dozen = 12 pcs. Leave a price empty to use main price × quantity.':'اسٹاک بنیادی یونٹ میں گنا جاتا ہے۔ مثال: 1 درجن = 12 عدد۔ قیمت خالی چھوڑیں تو بنیادی قیمت × تعداد لگے گی۔',
 'Each extra unit needs a name and how many main units it contains.':'ہر یونٹ کا نام اور اس میں بنیادی یونٹ کی تعداد لکھیں۔','Unit names must be different.':'یونٹ کے نام الگ الگ ہونے چاہئیں۔'
 };
@@ -1265,7 +1330,7 @@ const UR_PAT=[
  [/^Bill #(\d+) (saved|updated)\.(.*)$/,m=>'بل #'+m[1]+(m[2]==='saved'?' محفوظ ہو گیا۔':' اپ ڈیٹ ہو گیا۔')+(m[3].trim()?' '+(tw(m[3])||m[3]):'')],
  [/^Bill #(\d+) approved\. Khata updated\.$/,m=>'بل #'+m[1]+' منظور ہو گیا۔ کھاتہ اپ ڈیٹ ہو گیا۔'],
  [/^Bill #(\d+) deleted\. Its stock is back\.$/,m=>'بل #'+m[1]+' حذف ہو گیا۔ اسٹاک واپس آ گیا۔'],
- [/^Payment of (.+) saved\.$/,m=>m[1]+' کی ادائیگی محفوظ ہو گئی۔'],[/^Expense of (.+) saved\.$/,m=>m[1]+' کا خرچہ محفوظ ہو گیا۔'],
+ [/^Payment of (.+) saved\. It will go into the khata after an admin approves it\.$/,m=>m[1]+' کی ادائیگی محفوظ ہو گئی۔ ایڈمن کی منظوری کے بعد کھاتے میں شامل ہوگی۔'],[/^Payment of (.+) saved\.$/,m=>m[1]+' کی ادائیگی محفوظ ہو گئی۔'],[/^Return · Bill #(\d+)$/,m=>'واپسی · بل #'+m[1]],[/^(Bills|Payments|Returns) waiting: (.+)$/,m=>({Bills:'بل',Payments:'ادائیگیاں',Returns:'واپسیاں'})[m[1]]+' انتظار میں: '+m[2]],[/^Expense of (.+) saved\.$/,m=>m[1]+' کا خرچہ محفوظ ہو گیا۔'],
  [/^Welcome, (.+)\.$/,m=>'خوش آمدید، '+m[1]+'۔'],[/^Editing bill #(\d+)$/,m=>'بل #'+m[1]+' میں تبدیلی'],
  [/^Saved customer( · (.+))?$/,m=>'محفوظ کسٹمر'+(m[2]?' · '+m[2]:'')],[/^Admin: (.+)$/,m=>'ایڈمن: '+m[1]],[/^User: (.+)$/,m=>'یوزر: '+m[1]],
  [/^Waiting · (.+)$/,m=>'انتظار · '+m[1]],[/^Udhaar (Rs .+)$/,m=>'ادھار '+m[1]],[/^Advance (Rs .+)$/,m=>'ایڈوانس '+m[1]],
@@ -1273,7 +1338,7 @@ const UR_PAT=[
  [/^Return on bill #(\d+)$/,m=>'بل #'+m[1]+' کی واپسی'],[/^With Bill #(\d+)$/,m=>'بل #'+m[1]+' کے ساتھ'],[/^Return items · Bill #(\d+)$/,m=>'اشیاء واپس · بل #'+m[1]],
  [/^Payment \((.+?)\)( · (.*))?$/,m=>'ادائیگی ('+(tw(m[1])||m[1])+')'+(m[3]?' · '+m[3]:'')],
  [/^Return amount: (.+)$/,m=>'واپسی کی رقم: '+m[1]],[/^Total: (.+)$/,m=>'کل: '+m[1]],[/^Current balance: (.+)$/,m=>'موجودہ بقایا: '+m[1]],[/^received back (.+)$/i,m=>'واپس وصول '+m[1]],
- [/^Margin: (.+)% · profit (.+) each$/,m=>'منافع: '+m[1]+'% · فی عدد '+m[2]],[/^(.+?) · stock (-?\d+)(.*)$/,m=>m[1]+' · اسٹاک '+m[2]+m[3]],[/^Only (-?\d+)(.*) in stock$/,m=>'اسٹاک میں صرف '+m[1]+m[2]],[/^Contains \((.+)\)$/,m=>'اس میں ('+m[1]+')'],
+ [/^Profit: (.+) Each$/,m=>'منافع: '+m[1]+' فی عدد'],[/^(.+?) · stock (-?\d+)(.*)$/,m=>m[1]+' · اسٹاک '+m[2]+m[3]],[/^Only (-?\d+)(.*) in stock$/,m=>'اسٹاک میں صرف '+m[1]+m[2]],[/^Contains \((.+)\)$/,m=>'اس میں ('+m[1]+')'],
  [/^\+ Add “(.+)” as new customer$/,m=>'+ “'+m[1]+'” کو نیا کسٹمر بنائیں'],[/^Save name and phone for khata$/,()=>'کھاتے کے لیے نام اور فون محفوظ کریں'],[/^\+ Add “(.+)”$/,m=>'+ “'+m[1]+'” شامل کریں'],
  [/^(\d+)% over purchase$/,m=>'قیمت خرید پر '+m[1]+'%'],[/^\+ Add Previous Pending \($/,()=>'+ پچھلا بقایا شامل کریں ('],
  [/^Could not save: (.+)$/,m=>'محفوظ نہیں ہو سکا: '+(tw(m[1])||m[1])],[/^Could not load data: (.+)$/,m=>'ڈیٹا لوڈ نہیں ہو سکا: '+(tw(m[1])||m[1])],
@@ -1305,6 +1370,13 @@ $('langSeg').addEventListener('click',e=>{const l=e.target.dataset.l;if(l&&l!==L
 document.addEventListener('focusin',e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=='number'||t.readOnly||t.disabled)return;
   if(t.value==='0'||t.value==='0.00'){t.dataset.z='1';t.value=''}else setTimeout(()=>{try{t.select()}catch(_){}},0)});
 document.addEventListener('focusout',e=>{const t=e.target;if(t instanceof HTMLInputElement&&t.dataset.z){delete t.dataset.z;if(t.value==='')t.value='0'}});
+
+/* typed text: first letter of every word becomes capital (Ali Khan, Ball Pen). Codes, PINs, search and pick-lists are left as typed. */
+const NOCAP='#lPin,#fSku,#fBc,#bProd,#siProd,#bCust,#pmCust,[type=search]';
+const capWords=v=>v.replace(/(^|[\s(\-\/])(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase());
+const capOk=t=>t instanceof HTMLInputElement&&(t.type==='text'||!t.getAttribute('type'))&&!t.matches(NOCAP);
+document.addEventListener('change',e=>{const t=e.target;if(!capOk(t))return;const v=capWords(t.value);if(v!==t.value){t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}))}},true);
+document.addEventListener('focusin',e=>{if(capOk(e.target)&&!e.target.hasAttribute('autocapitalize'))e.target.setAttribute('autocapitalize','words')});
 
 /* ---------- start ---------- */
 setRole();route(location.hash.slice(1));render();if(LANG==='ur')setLang('ur');load();
