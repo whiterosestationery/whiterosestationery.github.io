@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Stationery Store</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffd23f">
@@ -32,7 +32,15 @@ h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0;text-w
 button,input,select{font:inherit;font-size:16px;color:inherit}
 .scroll{overflow-x:auto}
 #printArea{display:none}
-@media print{body>*:not(#printArea){display:none!important}#printArea{display:block;color:#000;background:#fff;font:14px Arial,sans-serif}#printArea th,#printArea td{padding:6px;border-bottom:1px solid #ccc}#printArea .n{text-align:right}}
+@media print{@page{margin:8mm}body>*:not(#printArea){display:none!important}
+  #printArea{display:block;color:#000;background:#fff;font:12px/1.45 Arial,sans-serif;max-width:110mm;margin:0 auto}
+  #printArea div[style*="font:700 22px"]{font-size:17px!important}
+  #printArea table{font-size:12px!important;margin-top:4px}
+  #printArea th{font-size:11px;color:#444!important;padding:4px 3px;border-bottom:1px solid #999}
+  #printArea td{padding:4px 3px;border-bottom:1px solid #ddd}
+  #printArea div[style*="max-width:300px"]{font-size:12px!important;max-width:65mm!important}
+  #printArea div[style*="font-size:20px"]{font-size:15px!important}
+  #printArea div[style*="font-size:14px"],#printArea div[style*="font-size:13px"]{font-size:12px!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -613,6 +621,49 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
 <dialog id="dMore"><div class="dlg"><h3>More</h3><div class="morelist" id="moreList"></div>
   <div class="dlgbar"><button class="btn" type="button" data-close>Close</button></div></div></dialog>
 
+<style>
+/* ---------- compact sizes everywhere ---------- */
+body{font-size:14px}
+button,input,select,textarea{font-size:14px}
+.top h1{font-size:clamp(20px,2.6vw,26px)}
+@media(min-width:701px){nav a{font-size:14px}}
+.h2row h2,#v-bill .h2row h2{font-size:clamp(19px,2.2vw,24px)}
+label{font-size:11.5px}
+input,select,textarea{min-height:40px}
+.btn{min-height:40px;font-size:14px}.btn.sm{min-height:32px;font-size:12.5px}
+.seg button{min-height:40px;font-size:14px}
+.kpi b{font-size:clamp(18px,2.1vw,23px)}
+.kpi .note,.note{font-size:12px}
+table{font-size:13px}th{font-size:11.5px}td{padding:7px 8px}
+.card h3{font-size:16px}
+.pill{font-size:11px}
+.banner{font-size:13px}
+#v-bill input,#v-bill select,#v-bill .btn,#v-bill .seg button{min-height:40px}
+#v-bill .qty,#v-bill .rate,#v-bill select.unit{min-height:34px}
+#v-bill #bItems td{font-size:13px}
+#v-bill .sum .row,#v-bill #totLbl{font-size:13px}
+#v-bill .sum .big{font-size:27px}
+.sug button{min-height:46px;padding:8px 12px}.sug b{font-size:14px}.sug small{font-size:12px}
+.morelist a{font-size:14px;min-height:50px}
+/* phone pages: product, customer, khata, receipt, return */
+dialog.sheet .shead{padding:10px 14px}
+dialog.sheet .shead h3{font-size:17px}
+dialog.sheet .sbody{gap:10px;padding:10px 12px}
+dialog.sheet .pcard{padding:10px 12px;gap:8px}
+dialog.sheet h4{font-size:11px}
+dialog.sheet label{font-size:11.5px}
+dialog.sheet input,dialog.sheet select,dialog.sheet .ibtn,dialog.sheet .seg button{min-height:38px;font-size:14px}
+dialog.sheet .g2{gap:8px 10px}
+dialog.sheet .srow{font-size:13px}
+dialog.sheet .srow input{width:115px}
+dialog.sheet .pft,dialog.sheet .note{font-size:11.5px}
+dialog.sheet .bal{font-size:28px}
+dialog.sheet .btn{min-height:40px;font-size:14px}dialog.sheet .btn.sm{min-height:32px;font-size:12.5px}
+dialog.sheet .cvbtns .btn,dialog.sheet .invbtns .btn{font-size:13px}
+dialog.sheet .ledger td{font-size:12.5px}
+.inv{font-size:13px}
+@media(max-width:600px){.stack td{font-size:12.5px}.stack td::before{font-size:12px}.top h1{font-size:18px}}
+</style>
 <div id="printArea"></div>
 <textarea id="copyBuf" style="position:fixed;left:-9999px;top:0" aria-hidden="true"></textarea>
 
