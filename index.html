@@ -388,35 +388,53 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   .ledger td.empty{grid-column:1/-1}
 }
 .bal{font:700 32px/1.1 Outfit,sans-serif;margin:4px 0 12px}
-/* ---------- product form: a phone page like the bill ---------- */
-#dProd{width:min(560px,100vw);overflow:auto}
-#dProd .shead{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--yel);color:#1d1d1f}
-#dProd .shead h3{font-size:19px;margin:0}
-#dProd .shead .btn{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.15);color:#1d1d1f}
-#dProd .sbody{padding:12px 14px;display:grid;gap:12px}
-#dProd .pcard{background:var(--panel);border-radius:14px;padding:12px 14px;display:grid;gap:10px}
-#dProd h4{font:600 12px/1.2 Outfit,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0}
-#dProd label{font-size:12px}
-#dProd input,#dProd select{min-height:42px;padding:6px 10px;background:var(--bg)}
-#dProd input[readonly]{background:var(--panel);color:var(--mute)}
-#dProd .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-items:start}
-#dProd .ibtn{min-height:42px;padding:0 12px;margin-top:4px}
-#dProd .note{font-size:12px}
-#dProd .sale{background:var(--yel);color:#1d1d1f}
-#dProd .sale h4{color:rgba(0,0,0,.55)}
-#dProd .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:14px}
-#dProd .srow input{width:130px;flex:none;text-align:right;background:#fff;color:#1d1d1f;border-color:rgba(0,0,0,.15)}
-#dProd .pft{font-size:12px;font-weight:600;color:#14663f;text-align:end;margin-top:-6px}
-#dProd .pft:empty{display:none}
-#dProd .sline{border-top:1px dashed rgba(0,0,0,.25)}
-#dProd .sfoot{position:sticky;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
-#dProd .sbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px}
-#dProd #fErr{color:var(--red);margin:0 0 8px;font-weight:600}#dProd #fErr:empty{display:none}
-@media(max-width:600px){#dProd{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}}
+/* ---------- phone pages (product form, add customer, khata): yellow top bar, soft cards, save bar at the bottom ---------- */
+dialog.sheet{width:min(560px,100vw);overflow:auto}
+dialog.sheet .shead{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--yel);color:#1d1d1f}
+dialog.sheet .shead h3{font-size:19px;margin:0}
+dialog.sheet .shead .btn{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.15);color:#1d1d1f}
+dialog.sheet .sbody{padding:12px 14px;display:grid;gap:12px}
+dialog.sheet .pcard{background:var(--panel);border-radius:14px;padding:12px 14px;display:grid;gap:10px}
+dialog.sheet h4{font:600 12px/1.2 Outfit,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0}
+dialog.sheet label{font-size:12px}
+dialog.sheet input,dialog.sheet select{min-height:42px;padding:6px 10px;background:var(--bg)}
+dialog.sheet input[readonly]{background:var(--panel);color:var(--mute)}
+dialog.sheet .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-items:start}
+dialog.sheet .ibtn{min-height:42px;padding:0 12px;margin-top:4px}
+dialog.sheet .note{font-size:12px}
+dialog.sheet .sale{background:var(--yel);color:#1d1d1f}
+dialog.sheet .sale h4{color:rgba(0,0,0,.55)}
+dialog.sheet .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:14px}
+dialog.sheet .srow input{width:130px;flex:none;text-align:right;background:#fff;color:#1d1d1f;border-color:rgba(0,0,0,.15)}
+dialog.sheet .pft{font-size:12px;font-weight:600;color:#14663f;text-align:end;margin-top:-6px}
+dialog.sheet .pft:empty{display:none}
+dialog.sheet .sline{border-top:1px dashed rgba(0,0,0,.25)}
+dialog.sheet .sfoot{position:sticky;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+dialog.sheet .sbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+dialog.sheet .serr{color:var(--red);margin:0 0 8px;font-weight:600}dialog.sheet .serr:empty{display:none}
+@media(max-width:600px){dialog.sheet{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}}
+dialog.sheet .bal{font-size:34px;margin:2px 0 4px}
+dialog.sheet .balcard .bal.neg{color:#b0123a}dialog.sheet .balcard .bal.pos{color:#14663f}
+dialog.sheet .balcard .note{color:rgba(0,0,0,.6)}
+dialog.sheet .cvbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog.sheet .cvbtns .btn{width:100%;justify-content:center;font-size:14px;padding:0 8px}
+dialog.sheet .cvbtns .btn.pri{background:#1d1d1f;color:#ffd23f;border-color:#1d1d1f}
+dialog.sheet .cvbtns>:only-child{grid-column:1/-1}
+dialog.sheet .cvmsg{background:light-dark(#fff1c2,#3a3216);color:light-dark(#8a5a00,#ffd23f);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;margin:0}
+dialog.sheet .cvmsg:empty{display:none}
+dialog.sheet .cvadmin{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+dialog.sheet .ledger{font-size:13px}dialog.sheet .ledger td{font-size:13px;padding:8px 6px}
+dialog.sheet .ledger th{padding:6px}
+dialog.sheet .seg button{min-height:42px}
+dialog.sheet>form,dialog.sheet>div{display:flex;flex-direction:column;min-height:100%}
+dialog.sheet .sbody{flex:1;align-content:start}
+dialog.sheet .ledger td{line-height:1.4}
+dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin-inline-start:6px;vertical-align:middle}
+@media(max-width:600px){dialog.sheet .ledger tr{padding:8px 0}}
 #listRows .inrow{margin-top:8px}
 #scanVideo{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
 </style>
-<dialog id="dProd"><form id="prodForm" novalidate>
+<dialog id="dProd" class="sheet"><form id="prodForm" novalidate>
   <div class="shead"><h3 id="dProdT">Add product</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
   <div class="sbody">
     <section class="pcard">
@@ -462,7 +480,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <label>Barcode (optional)<span class="inrow"><input id="fBc" autocomplete="off" placeholder="Scan or type"><button class="btn ibtn" type="button" id="fScan">Scan</button></span></label>
     </section>
   </div>
-  <div class="sfoot"><p class="note" id="fErr"></p><div class="sbtns"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save product</button></div></div>
+  <div class="sfoot"><p class="note serr" id="fErr"></p><div class="sbtns"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save product</button></div></div>
 </form></dialog>
 <datalist id="unitList"><option value="Pcs"><option value="Dozen"><option value="Dabbi"><option value="Box"><option value="Pack"><option value="Packet"><option value="Carton"><option value="Ream"><option value="Set"><option value="Roll"></datalist>
 
@@ -493,34 +511,47 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save return</button></div>
 </form></dialog>
 
-<dialog id="dCust"><form class="dlg" id="custForm"><h3 id="dCustT">Add customer</h3>
-  <div class="form">
-    <label class="full">Name<input id="cuName" required></label>
-    <label>Phone<input id="cuPhone" inputmode="tel" placeholder="03xx xxxxxxx"></label>
-    <div><label>Type</label><div class="seg" id="cuType" style="margin-top:4px"><button type="button" data-t="Retail" aria-pressed="true">Retail</button><button type="button" data-t="Wholesale" aria-pressed="false">Wholesale</button></div></div>
-    <label>Old udhaar (Rs)<input id="cuOpen" type="number" step="any" value="0" inputmode="decimal"></label>
-    <label>Note<input id="cuNote"></label>
+<dialog id="dCust" class="sheet"><form id="custForm">
+  <div class="shead"><h3 id="dCustT">Add customer</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="sbody">
+    <section class="pcard">
+      <label>Name<input id="cuName" required autocomplete="off"></label>
+      <label>Phone<input id="cuPhone" inputmode="tel" placeholder="03xx xxxxxxx" autocomplete="off"></label>
+      <div><label>Type</label><div class="seg" id="cuType" style="margin-top:4px"><button type="button" data-t="Retail" aria-pressed="true">Retail</button><button type="button" data-t="Wholesale" aria-pressed="false">Wholesale</button></div></div>
+    </section>
+    <section class="pcard">
+      <label>Old udhaar (Rs)<input id="cuOpen" type="number" step="any" value="0" inputmode="decimal"><span class="note">“Old udhaar” is what this customer already owed before using the app.</span></label>
+      <label>Note<input id="cuNote" autocomplete="off"></label>
+    </section>
   </div>
-  <p class="note">“Old udhaar” is what this customer already owed before using the app.</p>
-  <p class="note" id="cuErr" style="color:var(--red)"></p>
-  <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save customer</button></div>
+  <div class="sfoot"><p class="note serr" id="cuErr"></p><div class="sbtns"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save customer</button></div></div>
 </form></dialog>
 
-<dialog id="dCView"><div class="dlg">
-  <div class="dlgbar" style="margin:0 0 6px;justify-content:space-between;align-items:center"><h3 id="cvName" style="margin:0"></h3><button class="btn" type="button" data-close aria-label="Close">✕</button></div>
-  <div class="note" id="cvInfo"></div>
-  <div class="note" style="margin-top:10px">Balance</div><div class="bal" id="cvBal">Rs 0</div>
-  <div class="dlgbar" style="justify-content:flex-start;margin-top:0"><a class="btn wa" id="cvWa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">WhatsApp reminder</a><button class="btn pri staff-only" id="cvPay" type="button">Receive payment</button><button class="btn admin-only" id="cvEdit" type="button">Edit</button><button class="btn pri admin-only" id="cvApprove" type="button" hidden>Approve customer</button><button class="btn del" id="cvDel" type="button">Delete</button></div>
-  <form id="payForm" class="form card staff-only" style="margin-top:14px" hidden>
-    <label>Payment received (Rs)<input id="pyAmt" type="number" min="1" step="any" inputmode="decimal" required></label>
-    <label>Method<select id="pyMethod"><option>Cash</option><option>Bank</option><option>JazzCash</option><option>Easypaisa</option></select></label>
-    <label>Date<input id="pyDate" type="date"></label>
-    <label>Note<input id="pyNote"></label>
-    <div class="full"><button class="btn pri" type="submit">Save payment</button></div>
-  </form>
-  <p class="note" id="cvMsg"></p>
-  <h3 style="font-size:18px;margin:16px 0 6px">Khata</h3>
-  <div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>Detail</th><th class="n">Udhaar +</th><th class="n">Paid −</th><th class="n">Balance</th></tr></thead><tbody id="cvLedger"></tbody></table></div>
+<dialog id="dCView" class="sheet"><div>
+  <div class="shead"><h3 id="cvName"></h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="sbody">
+    <section class="pcard sale balcard">
+      <div class="note" id="cvInfo"></div>
+      <div><h4>Balance</h4><div class="bal" id="cvBal">Rs 0</div></div>
+      <div class="cvbtns"><a class="btn wa" id="cvWa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">WhatsApp reminder</a><button class="btn pri staff-only" id="cvPay" type="button">Receive payment</button></div>
+    </section>
+    <p class="cvmsg" id="cvMsg"></p>
+    <form id="payForm" class="pcard staff-only" hidden>
+      <h4>Receive payment</h4>
+      <div class="g2">
+        <label>Payment received (Rs)<input id="pyAmt" type="number" min="1" step="any" inputmode="decimal" required></label>
+        <label>Method<select id="pyMethod"><option>Cash</option><option>Bank</option><option>JazzCash</option><option>Easypaisa</option></select></label>
+        <label>Date<input id="pyDate" type="date"></label>
+        <label>Note<input id="pyNote" autocomplete="off"></label>
+      </div>
+      <button class="btn pri" type="submit">Save payment</button>
+    </form>
+    <section class="pcard">
+      <h4>Khata</h4>
+      <div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>Detail</th><th class="n">Udhaar +</th><th class="n">Paid −</th><th class="n">Balance</th></tr></thead><tbody id="cvLedger"></tbody></table></div>
+    </section>
+    <div class="cvadmin"><button class="btn sm admin-only" id="cvEdit" type="button">Edit</button><button class="btn sm pri admin-only" id="cvApprove" type="button" hidden>Approve customer</button><button class="btn sm del" id="cvDel" type="button">Delete</button></div>
+  </div>
 </div></dialog>
 
 <dialog id="dPrev"><div class="dlg">
@@ -1106,7 +1137,7 @@ $('custForm').addEventListener('submit',async e=>{e.preventDefault();$('cuErr').
   const c=await write('saveCustomer',[{id:custEditing||'',name:$('cuName').value.trim(),phone:$('cuPhone').value.trim(),type:cuTypeV,opening:num($('cuOpen').value),note:$('cuNote').value.trim()}],null);
   if(c)flash(c.status==='Pending'?'Customer saved. It will be added after an admin approves it.':'Customer saved.');
   if(c){$('dCust').close();S.customers=S.customers.filter(x=>x.id!==c.id).concat([c]);if(custAfter)custAfter(c);render()}else $('cuErr').textContent=''});
-function openCustView(id){cvId=id;$('payForm').hidden=true;$('pyDate').value=S.today;$('pyAmt').value='';$('pyNote').value='';$('cvMsg').textContent='';resetConfirm($('cvDel'),'Delete');renderCustView();if(!$('dCView').open)$('dCView').showModal()}
+function openCustView(id){cvId=id;$('payForm').hidden=true;$('pyDate').value=S.today;$('pyAmt').value='';$('pyNote').value='';$('cvMsg').textContent='';resetConfirm($('cvDel'),'Delete');renderCustView();if(!$('dCView').open){$('dCView').showModal();$('dCView').scrollTop=0}}
 function renderCustView(){
   const c=custById(cvId);if(!c){$('dCView').close();return}
   const bal=balances()[c.id];
@@ -1128,7 +1159,7 @@ function renderCustView(){
   $('cvLedger').innerHTML=rows.length?rows.reverse().join(''):'<tr><td colspan="5" class="empty">No entries yet.</td></tr>';
 }
 $('cvApprove').addEventListener('click',async()=>{if(cvId&&await write('approveItem',['customer',cvId],'Customer approved.'))$('cvApprove').hidden=true});
-$('cvPay').addEventListener('click',()=>{$('payForm').hidden=false;$('pyAmt').focus()});
+$('cvPay').addEventListener('click',()=>{$('payForm').hidden=false;$('payForm').scrollIntoView({block:'nearest'});$('pyAmt').focus()});
 $('cvEdit').addEventListener('click',()=>{const c=custById(cvId);if(c){$('dCView').close();openCust(c,'',()=>openCustView(c.id))}});
 $('cvDel').addEventListener('click',e=>confirm2(e.target,'Delete',async()=>{if(await write('deleteCustomer',[cvId],'Customer deleted.'))$('dCView').close()}));
 $('payForm').addEventListener('submit',async e=>{e.preventDefault();const amt=num($('pyAmt').value);if(amt<=0)return;$('cvMsg').textContent='Saving…';
