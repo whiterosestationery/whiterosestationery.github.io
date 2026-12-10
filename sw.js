@@ -1,5 +1,5 @@
 // Keeps the app shell (icon and splash) available; the store data always comes live from Google.
-const CACHE = 'stationery-v27';
+const CACHE = 'stationery-v28';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

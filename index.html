@@ -388,41 +388,81 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   .ledger td.empty{grid-column:1/-1}
 }
 .bal{font:700 32px/1.1 Outfit,sans-serif;margin:4px 0 12px}
-#fRh,#fWh{display:block;margin-top:4px;color:var(--green);font-weight:600}
-#prodForm .form{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
-#prodForm .packbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px 12px;align-items:end;background:var(--panel);border-radius:12px;padding:12px}
-#prodForm .packbox>label:first-child{grid-column:1/-1}
-#prodForm .sechd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:4px;font-size:15px}
+/* ---------- product form: a phone page like the bill ---------- */
+#dProd{width:min(560px,100vw);overflow:auto}
+#dProd .shead{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--yel);color:#1d1d1f}
+#dProd .shead h3{font-size:19px;margin:0}
+#dProd .shead .btn{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.15);color:#1d1d1f}
+#dProd .sbody{padding:12px 14px;display:grid;gap:12px}
+#dProd .pcard{background:var(--panel);border-radius:14px;padding:12px 14px;display:grid;gap:10px}
+#dProd h4{font:600 12px/1.2 Outfit,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0}
+#dProd label{font-size:12px}
+#dProd input,#dProd select{min-height:42px;padding:6px 10px;background:var(--bg)}
+#dProd input[readonly]{background:var(--panel);color:var(--mute)}
+#dProd .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-items:start}
+#dProd .ibtn{min-height:42px;padding:0 12px;margin-top:4px}
+#dProd .note{font-size:12px}
+#dProd .sale{background:var(--yel);color:#1d1d1f}
+#dProd .sale h4{color:rgba(0,0,0,.55)}
+#dProd .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:14px}
+#dProd .srow input{width:130px;flex:none;text-align:right;background:#fff;color:#1d1d1f;border-color:rgba(0,0,0,.15)}
+#dProd .pft{font-size:12px;font-weight:600;color:#14663f;text-align:end;margin-top:-6px}
+#dProd .pft:empty{display:none}
+#dProd .sline{border-top:1px dashed rgba(0,0,0,.25)}
+#dProd .sfoot{position:sticky;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#dProd .sbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+#dProd #fErr{color:var(--red);margin:0 0 8px;font-weight:600}#dProd #fErr:empty{display:none}
+@media(max-width:600px){#dProd{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}}
 #listRows .inrow{margin-top:8px}
 #scanVideo{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
 </style>
-<dialog id="dProd"><form class="dlg" id="prodForm"><h3 id="dProdT">Add product</h3>
-  <div class="form">
-    <label>SKU<input id="fSku" required></label>
-    <label style="grid-column:span 2">Product name<input id="fName" required></label>
-    <div class="pick"><label>Category<input id="fCat" autocomplete="off" placeholder="Tap to choose or type new"></label><div class="sug" id="fCatSug" hidden></div></div>
-    <div class="full packbox">
-      <label>Pack<span class="inrow"><select id="pkSel"></select><button class="btn" type="button" data-manage="packs" title="Add, change or delete packs" aria-label="Manage packs" style="margin-top:4px">✎</button></span></label>
-      <label class="pkX">Pcs in it<input id="pkF" type="number" min="1" step="any" inputmode="decimal"></label>
-      <label class="pkX">Purchase price (Rs)<input id="pkBuy" type="number" min="0" step="any" inputmode="decimal"></label>
-      <label class="pkX">Retail price (Rs)<input id="pkS" type="number" min="0" step="any" inputmode="decimal"></label>
-      <label class="pkX">Wholesale price (Rs)<input id="pkW" type="number" min="0" step="any" inputmode="decimal"></label>
-    </div>
-    <div class="full sechd"><b>Single unit price</b> <span class="note" id="pcHint"></span></div>
-    <label class="full">Unit<span class="inrow"><select id="fUnit"></select><button class="btn" type="button" data-manage="units" title="Add, change or delete units" aria-label="Manage units" style="margin-top:4px">✎</button></span></label>
-    <label class="full">Purchase price (Rs)<input id="fBuy" type="number" min="0" step="any" inputmode="decimal"></label>
-    <label>Retail margin<select id="fRm" data-k="R"></select></label>
-    <label id="fRcL" hidden>Retail margin %<input id="fRc" type="number" min="0" step="any" inputmode="decimal" data-k="R"></label>
-    <label>Retail price (Rs)<input id="fSale" type="number" min="0" step="any" required inputmode="decimal"><span class="note" id="fRh"></span></label>
-    <label>Wholesale margin<select id="fWm" data-k="W"></select></label>
-    <label id="fWcL" hidden>Wholesale margin %<input id="fWc" type="number" min="0" step="any" inputmode="decimal" data-k="W"></label>
-    <label>Wholesale price (Rs)<input id="fWs" type="number" min="0" step="any" inputmode="decimal"><span class="note" id="fWh"></span></label>
-    <label>Opening stock<input id="fOpen" type="number" min="0" value="0"></label>
-    <label>Reorder level<input id="fReo" type="number" min="0" value="10"></label>
-    <label class="full">Barcode (optional)<span class="inrow"><input id="fBc" autocomplete="off" placeholder="Scan or type"><button class="btn" type="button" id="fScan" style="margin-top:4px">Scan</button></span></label>
+<dialog id="dProd"><form id="prodForm" novalidate>
+  <div class="shead"><h3 id="dProdT">Add product</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="sbody">
+    <section class="pcard">
+      <label>Product name<input id="fName" required autocomplete="off"></label>
+      <div class="g2">
+        <label>SKU<input id="fSku" required autocomplete="off"></label>
+        <div class="pick"><label>Category<input id="fCat" autocomplete="off" placeholder="Tap to choose"></label><div class="sug" id="fCatSug" hidden></div></div>
+      </div>
+    </section>
+    <section class="pcard">
+      <h4>Purchase</h4>
+      <div class="g2">
+        <label>Pack<span class="inrow"><select id="pkSel"></select><button class="btn ibtn" type="button" data-manage="packs" title="Add, change or delete packs" aria-label="Manage packs">✎</button></span></label>
+        <label class="pkX">Pcs in 1 pack<input id="pkF" type="number" min="1" step="any" inputmode="decimal"></label>
+        <label class="pkX"><span id="pbL">Purchase price (Rs)</span><input id="pkBuy" type="number" min="0" step="any" inputmode="decimal"><span class="note" id="pcCost"></span></label>
+        <label class="pk0">Purchase price (Rs)<input id="fBuy" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>Unit<span class="inrow"><select id="fUnit"></select><button class="btn ibtn" type="button" data-manage="units" title="Add, change or delete units" aria-label="Manage units">✎</button></span></label>
+      </div>
+    </section>
+    <section class="pcard">
+      <h4>Profit %</h4>
+      <div class="g2">
+        <label>Retail %<select id="fRm" data-k="R"></select></label>
+        <label>Wholesale %<select id="fWm" data-k="W"></select></label>
+        <label id="fRcL" hidden>Retail % (other)<input id="fRc" type="number" min="0" step="any" inputmode="decimal" data-k="R"></label>
+        <label id="fWcL" hidden>Wholesale % (other)<input id="fWc" type="number" min="0" step="any" inputmode="decimal" data-k="W"></label>
+      </div>
+    </section>
+    <section class="pcard sale">
+      <h4>Sale price</h4>
+      <div class="srow"><span id="slR">Retail</span><input id="fSale" type="number" min="0" step="any" required inputmode="decimal"></div><div class="pft" id="fRh"></div>
+      <div class="srow"><span id="slW">Wholesale</span><input id="fWs" type="number" min="0" step="any" inputmode="decimal"></div><div class="pft" id="fWh"></div>
+      <div class="sline pkX"></div>
+      <div class="srow pkX"><span id="slPR">Retail</span><input id="pkS" type="number" min="0" step="any" inputmode="decimal"></div>
+      <div class="srow pkX"><span id="slPW">Wholesale</span><input id="pkW" type="number" min="0" step="any" inputmode="decimal"></div>
+    </section>
+    <section class="pcard">
+      <h4>Stock</h4>
+      <div class="g2">
+        <label><span id="opL">Opening stock</span><input id="fOpen" type="number" min="0" value="0" inputmode="numeric"></label>
+        <label><span id="reL">Reorder level</span><input id="fReo" type="number" min="0" value="10" inputmode="numeric"></label>
+      </div>
+      <label>Barcode (optional)<span class="inrow"><input id="fBc" autocomplete="off" placeholder="Scan or type"><button class="btn ibtn" type="button" id="fScan">Scan</button></span></label>
+    </section>
   </div>
-  <p class="note" id="fErr" style="color:var(--red)"></p>
-  <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save product</button></div>
+  <div class="sfoot"><p class="note" id="fErr"></p><div class="sbtns"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save product</button></div></div>
 </form></dialog>
 <datalist id="unitList"><option value="Pcs"><option value="Dozen"><option value="Dabbi"><option value="Box"><option value="Pack"><option value="Packet"><option value="Carton"><option value="Ream"><option value="Set"><option value="Roll"></datalist>
 
@@ -1171,40 +1211,52 @@ function fillSel(sel,list,cur,none){cur=ucf(String(cur||'').trim());const L=list
   sel.value=L.find(x=>x.toLowerCase()===cur.toLowerCase())||(none?'':L[0])}
 const r2=v=>Math.round(v*100)/100;
 let extraUnits=[];   // packs beyond the first (older products) are kept as they are
+/* sale price from cost and %: whole rupees, but paisa kept for very cheap items */
+const mPrice=(buy,p)=>{const v=buy*(1+p/100);return buy<10?r2(v):Math.round(v)};
 function openProd(p){editing=p?p.sku:null;$('dProdT').textContent=p?'Edit product':'Add product';$('fErr').textContent='';
   const sugg='STN-'+String(S.products.reduce((m,x)=>{const n=parseInt(String(x.sku).replace(/\D/g,''),10);return isFinite(n)?Math.max(m,n):m},0)+1).padStart(3,'0');
   $('fSku').value=p?p.sku:sugg;$('fSku').readOnly=!!p;$('fName').value=p?.name||'';$('fCat').value=p?.category||'';$('fBc').value=p?.barcode||'';
+  $('fOpen').value=p?.opening??0;$('fReo').value=p?.reorder??10;
   fillSel($('fUnit'),listOf('units'),p?baseUnit(p):'Pcs');
-  $('fSale').value=p?.sale||'';$('fWs').value=p?.wholesale||'';$('fBuy').value=p?.purchase||'';$('fOpen').value=p?.opening??0;$('fReo').value=p?.reorder??10;
-  const u=(p?.units||[])[0]||null,f=u?num(u.factor):0;extraUnits=(p?.units||[]).slice(1);
-  fillSel($('pkSel'),listOf('packs'),u?u.name:'','No pack');
-  $('pkF').value=f||'';
+  const u=(p?.units||[])[0]||null,f=u?num(u.factor):0,packs=listOf('packs');extraUnits=(p?.units||[]).slice(1);
+  /* a new product starts with the first pack (purchase is usually by Dozen / Box / Pack) */
+  fillSel($('pkSel'),packs,u?u.name:(p?'':packs[0]||''),'No pack (single piece)');
+  $('pkF').value=f||(!p&&$('pkSel').value==='Dozen'?12:'');
+  $('fBuy').value=p?.purchase||'';$('fSale').value=p?.sale||'';$('fWs').value=p?.wholesale||'';
   $('pkBuy').value=u?(num(u.purchase)||(num(p.purchase)?r2(num(p.purchase)*f):'')):'';
   $('pkS').value=u?(num(u.sale)||(num(p.sale)?r2(num(p.sale)*f):'')):'';
   $('pkW').value=u?(num(u.wholesale)||(num(p.wholesale)?r2(num(p.wholesale)*f):'')):'';
-  /* single-unit boxes that equal pack ÷ pcs keep following the pack */
-  for(const[pk,pc]of[['pkBuy','fBuy'],['pkS','fSale'],['pkW','fWs']])$(pc).dataset.auto=f>0&&num($(pk).value)>0&&r2(num($(pk).value)/f)===r2(num($(pc).value))?'1':'';
+  /* a pack price equal to piece price × pcs keeps following the piece price */
+  $('pkS').dataset.auto=!u||!num(u.sale)||r2(num(u.sale))===r2(num(p.sale)*f)?'1':'';
+  $('pkW').dataset.auto=!u||!num(u.wholesale)||r2(num(u.wholesale))===r2(num(p.wholesale)*f)?'1':'';
   presetMargin('R',num(p?.purchase),num(p?.sale));presetMargin('W',num(p?.purchase),num(p?.wholesale));
-  if(!p){for(const id of['fBuy','fSale','fWs'])$(id).dataset.auto='1'}
-  packCalc();$('dProd').showModal();$('fName').focus()}
-/* pack prices → single-unit prices (pack ÷ pcs). A single-unit box you type in yourself is not overwritten. */
+  packCalc();$('dProd').showModal();$('dProd').scrollTop=0;if(!p)$('fName').focus()}
+/* pack purchase → cost of 1 piece → profit % → sale price of 1 piece → pack sale price.
+   A sale price you type yourself sets the % to Manual and is kept. */
 function packCalc(e){const ch=e&&e.target;
-  if(ch&&['fBuy','fSale','fWs'].includes(ch.id))ch.dataset.auto='';
-  const on=!!$('pkSel').value;document.querySelectorAll('#prodForm .pkX').forEach(x=>x.hidden=!on);
-  const f=num($('pkF').value);
-  if(on&&f>0){
-    for(const[pk,pc,k]of[['pkBuy','fBuy',''],['pkS','fSale','R'],['pkW','fWs','W']]){const v=num($(pk).value),el=$(pc);
-      if(v>0&&el!==ch&&(el.dataset.auto==='1'||el.value==='')){el.value=r2(v/f);el.dataset.auto='1';if(k){$(MF[k].sel).value='';$(MF[k].cusL).hidden=true}}}
-    for(const k of['R','W'])if(!num($(k==='R'?'pkS':'pkW').value))applyMargin(k,true)}
-  $('pcHint').textContent=on&&f>0?'(1 '+$('pkSel').value+' = '+f+' '+$('fUnit').value+')':'';
+  const on=!!$('pkSel').value;
+  document.querySelectorAll('#prodForm .pkX').forEach(x=>x.hidden=!on);document.querySelectorAll('#prodForm .pk0').forEach(x=>x.hidden=on);
+  const f=on?num($('pkF').value):1,unit=$('fUnit').value||'Pcs',pack=$('pkSel').value;
+  if(on)$('fBuy').value=f>0&&num($('pkBuy').value)>0?r2(num($('pkBuy').value)/f):'';
+  const typed=ch&&['fSale','fWs','pkS','pkW'].includes(ch.id);
+  if(!typed){applyMargin('R');applyMargin('W')}
+  if(on&&f>0&&ch&&(ch.id==='pkS'||ch.id==='pkW')){ch.dataset.auto='';const k=ch.id==='pkS'?'R':'W',pc=$(MF[k].price);
+    if(!num(pc.value)&&num(ch.value)){pc.value=r2(num(ch.value)/f);$(MF[k].sel).value='';$(MF[k].cusL).hidden=true}}
+  if(on&&f>0)for(const[pk,pc]of[['pkS','fSale'],['pkW','fWs']]){const el=$(pk);
+    if(el!==ch&&(el.dataset.auto==='1'||el.value==='')){el.value=num($(pc).value)?r2(num($(pc).value)*f):'';el.dataset.auto='1'}}
+  $('pbL').textContent='Purchase price (1 '+pack+')';
+  $('pcCost').textContent=on&&f>0&&num($('fBuy').value)?'1 '+unit+' = Rs '+fmt(num($('fBuy').value)):'';
+  $('slR').textContent='Retail · 1 '+unit;$('slW').textContent='Wholesale · 1 '+unit;
+  $('slPR').textContent='Retail · 1 '+pack;$('slPW').textContent='Wholesale · 1 '+pack;
+  $('opL').textContent='Opening stock ('+unit+')';$('reL').textContent='Reorder level ('+unit+')';
   marginHint('R');marginHint('W')}
 $('pkSel').addEventListener('change',()=>{if($('pkSel').value==='Dozen'&&!num($('pkF').value))$('pkF').value=12;packCalc();if($('pkSel').value&&!num($('pkF').value))$('pkF').focus()});
-['pkF','pkBuy','pkS','pkW','fBuy','fSale','fWs','fUnit'].forEach(id=>$(id).addEventListener('input',packCalc));
+['pkF','pkBuy','pkS','pkW','fBuy','fSale','fWs'].forEach(id=>$(id).addEventListener('input',packCalc));
+$('fUnit').addEventListener('change',()=>packCalc());
 function readUnits(){const name=$('pkSel').value,f=num($('pkF').value);if(!name)return extraUnits;
   if(f<=0)throw new Error('Write how many units are in 1 pack.');
   if(name.toLowerCase()===$('fUnit').value.toLowerCase())throw new Error('Pack and unit cannot be the same.');
-  const auto=(pk,pc)=>$(pc).dataset.auto==='1'||r2(num($(pk).value))===r2(num($(pc).value)*f);
-  return[{name,factor:f,purchase:num($('pkBuy').value),sale:auto('pkS','fSale')?0:num($('pkS').value),wholesale:auto('pkW','fWs')?0:num($('pkW').value)}].concat(extraUnits.filter(u=>String(u.name).toLowerCase()!==name.toLowerCase()))}
+  return[{name,factor:f,purchase:num($('pkBuy').value),sale:$('pkS').dataset.auto==='1'?0:num($('pkS').value),wholesale:$('pkW').dataset.auto==='1'?0:num($('pkW').value)}].concat(extraUnits.filter(u=>String(u.name).toLowerCase()!==name.toLowerCase()))}  /* 0 = follows piece price */
 /* ---------- add / change / delete units and packs ---------- */
 let listKind='packs';
 const listRow=v=>`<div class="inrow"><input autocomplete="off" value="${esc(v)}" data-old="${esc(v)}" aria-label="Name"><button class="btn sm del" type="button" data-lrm aria-label="Delete">✕</button></div>`;
@@ -1223,32 +1275,34 @@ $('listForm').addEventListener('submit',async e=>{e.preventDefault();if($('listN
   const ok=await write('saveList',[listKind,out],'Saved.');if(!ok){$('listErr').textContent='';return}
   S.store[listKind]=JSON.stringify(out);
   const sel=listKind==='packs'?$('pkSel'):$('fUnit'),cur=sel.value,nv=ren[cur.toLowerCase()]||cur;
-  fillSel(sel,out,nv,listKind==='packs'?'No pack':'');$('dList').close();packCalc()});
+  fillSel(sel,out,nv,listKind==='packs'?'No pack (single piece)':'');$('dList').close();packCalc()});
 /* ---------- margin % on purchase price ---------- */
 const MARGINS=[5,10,15,20,25,30];
 const MF={R:{sel:'fRm',cus:'fRc',cusL:'fRcL',price:'fSale',hint:'fRh'},W:{sel:'fWm',cus:'fWc',cusL:'fWcL',price:'fWs',hint:'fWh'}};
 for(const k of['R','W'])$(MF[k].sel).innerHTML='<option value="">Manual</option>'+MARGINS.map(m=>`<option value="${m}">${m}%</option>`).join('')+'<option value="c">Other %</option>';
 function marginPct(k){const f=MF[k],v=$(f.sel).value;return v==='c'?num($(f.cus).value):v===''?null:num(v)}
 function marginHint(k){const f=MF[k],buy=num($('fBuy').value),pr=num($(f.price).value);$(f.hint).textContent=buy>0&&pr>0?'Profit: '+rs(pr-buy)+' Each':''}
-function applyMargin(k,quiet){const f=MF[k],p=marginPct(k),buy=num($('fBuy').value);$(f.cusL).hidden=$(f.sel).value!=='c';
-  if(p!==null&&buy>0){$(f.price).value=Math.round(buy*(1+p/100));$(f.price).dataset.auto='1'}marginHint(k)}
+function applyMargin(k){const f=MF[k],p=marginPct(k),buy=num($('fBuy').value);$(f.cusL).hidden=$(f.sel).value!=='c';
+  if(p!==null&&buy>0)$(f.price).value=mPrice(buy,p);marginHint(k)}
 function presetMargin(k,buy,price){const f=MF[k];let v='';
-  if(buy>0&&price>0){const m=MARGINS.find(m=>Math.round(buy*(1+m/100))===Math.round(price));v=m?String(m):''}
+  if(buy>0&&price>0){const m=MARGINS.find(m=>mPrice(buy,m)===r2(price));v=m?String(m):''}
   else{const last=lsGet('ss-m'+k);v=last??(k==='R'?'20':'10')}
   if(v==='c'){$(f.sel).value='c';$(f.cus).value=lsGet('ss-m'+k+'c')||''}else $(f.sel).value=v;
   $(f.cusL).hidden=$(f.sel).value!=='c';marginHint(k)}
-$('fBuy').addEventListener('input',()=>{if(!num($('pkS').value)||!$('pkSel').value)applyMargin('R');if(!num($('pkW').value)||!$('pkSel').value)applyMargin('W')});
 for(const k of['R','W']){const f=MF[k];
-  const toPack=()=>{const pf=num($('pkF').value);if($('pkSel').value&&pf>0&&num($(f.price).value))$(k==='R'?'pkS':'pkW').value=r2(num($(f.price).value)*pf)};  // margin on 1 unit also sets the pack price
-  $(f.sel).addEventListener('change',()=>{lsSet('ss-m'+k,$(f.sel).value);applyMargin(k);toPack();if($(f.sel).value==='c')$(f.cus).focus()});
-  $(f.cus).addEventListener('input',()=>{lsSet('ss-m'+k+'c',$(f.cus).value);applyMargin(k);toPack()});
-  $(f.price).addEventListener('input',()=>{$(f.sel).value='';$(f.cusL).hidden=true;$(f.price).dataset.auto='';marginHint(k)});}
+  $(f.sel).addEventListener('change',()=>{lsSet('ss-m'+k,$(f.sel).value);packCalc();if($(f.sel).value==='c')$(f.cus).focus()});
+  $(f.cus).addEventListener('input',()=>{lsSet('ss-m'+k+'c',$(f.cus).value);packCalc()});
+  $(f.price).addEventListener('input',()=>{$(f.sel).value='';$(f.cusL).hidden=true;marginHint(k)});}
 
 $('pAdd').addEventListener('click',()=>openProd(null));
 $('prodForm').addEventListener('submit',async e=>{e.preventDefault();
   const sku=$('fSku').value.trim().toUpperCase();
   if(!sku){$('fErr').textContent='Enter a SKU.';return}
   if(!editing&&S.products.some(p=>p.sku===sku)){$('fErr').textContent='This SKU already exists.';return}
+  if(!$('fName').value.trim()){$('fErr').textContent='Enter the product name.';$('fName').focus();return}
+  if(!(num($('fSale').value)>0)){$('fErr').textContent='Enter the retail sale price.';$('fSale').focus();return}
+  const bcv=$('fBc').value.trim(),clash=bcv&&S.products.find(x=>x.barcode===bcv&&x.sku!==sku);
+  if(clash){$('fErr').textContent='This barcode is already on '+clash.name+'.';return}
   let units;try{units=readUnits()}catch(err){$('fErr').textContent=err.message;return}
   const doc={units,sku,name:$('fName').value.trim(),category:$('fCat').value.trim(),unit:$('fUnit').value,sale:num($('fSale').value),wholesale:num($('fWs').value),purchase:num($('fBuy').value),opening:Math.round(num($('fOpen').value)),reorder:Math.round(num($('fReo').value)),barcode:$('fBc').value.trim()};
   $('fErr').textContent='Saving…';
@@ -1316,7 +1370,7 @@ const UR_WORDS={
 'Product saved.':'پروڈکٹ محفوظ ہو گئی۔','Product deleted.':'پروڈکٹ حذف ہو گئی۔','Customer saved.':'کسٹمر محفوظ ہو گیا۔','Customer deleted.':'کسٹمر حذف ہو گیا۔','Payment deleted.':'ادائیگی حذف ہو گئی۔','Entry deleted.':'اندراج حذف ہو گیا۔','Return deleted.':'واپسی حذف ہو گئی۔','Expense deleted.':'خرچہ حذف ہو گیا۔','Shop details saved.':'دکان کی تفصیل محفوظ ہو گئی۔',
 'Add at least one item first.':'پہلے کم از کم ایک چیز شامل کریں۔','Product not found. Pick it from the list.':'پروڈکٹ نہیں ملی۔ فہرست سے منتخب کریں۔','Enter how many to return.':'لکھیں کتنی واپس کرنی ہیں۔','Choose the customer from the list.':'فہرست سے کسٹمر منتخب کریں۔','Please log in as admin first.':'پہلے لاگ ان کریں۔','Your login expired. Tap Login again.':'لاگ ان ختم ہو گیا۔ دوبارہ لاگ ان کریں۔',
 'Only an admin can do this.':'یہ کام صرف ایڈمن کر سکتا ہے۔','Wrong PIN.':'غلط پن۔','No internet connection.':'انٹرنیٹ کنکشن نہیں۔','Could not reach Google. Try again.':'گوگل سے رابطہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔',
-'It will go into the khata after an admin approves it.':'ایڈمن کی منظوری کے بعد یہ کھاتے میں شامل ہوگا۔','Thank You For Shopping With Us!':'خریداری کا شکریہ!','Manual':'خود لکھیں','Made by users. They count in khata, stock and reports after an admin approves them.':'یوزرز کی بنائی گئی چیزیں۔ ایڈمن کی منظوری کے بعد یہ کھاتے، اسٹاک اور رپورٹس میں شامل ہوں گی۔','New customer':'نیا کسٹمر','Approve customer':'کسٹمر منظور کریں','Deleted.':'حذف ہو گیا۔','Customer approved.':'کسٹمر منظور ہو گیا۔','Payment approved. Khata updated.':'ادائیگی منظور ہو گئی۔ کھاتہ اپ ڈیٹ ہو گیا۔','Return approved. Stock and khata updated.':'واپسی منظور ہو گئی۔ اسٹاک اور کھاتہ اپ ڈیٹ ہو گئے۔','Customer saved. It will be added after an admin approves it.':'کسٹمر محفوظ ہو گیا۔ ایڈمن کی منظوری کے بعد شامل ہوگا۔','Return saved. It will count after an admin approves it.':'واپسی محفوظ ہو گئی۔ ایڈمن کی منظوری کے بعد شامل ہوگی۔','Customer waiting for admin approval':'کسٹمر ایڈمن کی منظوری کے انتظار میں','Other %':'دوسرا %','Single unit price':'ایک عدد کی قیمت','Packs':'پیک','Units':'یونٹ','New name':'نیا نام','Save':'محفوظ کریں','Saved.':'محفوظ ہو گیا۔','Name':'نام','Keep at least one name.':'کم از کم ایک نام رکھیں۔','Write how many units are in 1 pack.':'لکھیں 1 پیک میں کتنے عدد ہیں۔','Pack and unit cannot be the same.':'پیک اور یونٹ ایک جیسے نہیں ہو سکتے۔','Purchase price (Rs)':'قیمت خرید (روپے)','Retail price (Rs)':'ریٹیل قیمت (روپے)','Wholesale price (Rs)':'ہول سیل قیمت (روپے)','Pending':'زیر التوا','Waiting':'انتظار',
+'It will go into the khata after an admin approves it.':'ایڈمن کی منظوری کے بعد یہ کھاتے میں شامل ہوگا۔','Thank You For Shopping With Us!':'خریداری کا شکریہ!','Manual':'خود لکھیں','Purchase':'خریداری','Profit %':'منافع %','Sale price':'فروخت کی قیمت','Pcs in 1 pack':'1 پیک میں عدد','Retail %':'ریٹیل %','Wholesale %':'ہول سیل %','Retail % (other)':'ریٹیل % (دوسرا)','Wholesale % (other)':'ہول سیل % (دوسرا)','No pack (single piece)':'کوئی پیک نہیں (ایک عدد)','Enter the product name.':'پروڈکٹ کا نام لکھیں۔','Enter the retail sale price.':'ریٹیل قیمت لکھیں۔','Tap to choose':'منتخب کرنے کے لیے ٹیپ کریں','Made by users. They count in khata, stock and reports after an admin approves them.':'یوزرز کی بنائی گئی چیزیں۔ ایڈمن کی منظوری کے بعد یہ کھاتے، اسٹاک اور رپورٹس میں شامل ہوں گی۔','New customer':'نیا کسٹمر','Approve customer':'کسٹمر منظور کریں','Deleted.':'حذف ہو گیا۔','Customer approved.':'کسٹمر منظور ہو گیا۔','Payment approved. Khata updated.':'ادائیگی منظور ہو گئی۔ کھاتہ اپ ڈیٹ ہو گیا۔','Return approved. Stock and khata updated.':'واپسی منظور ہو گئی۔ اسٹاک اور کھاتہ اپ ڈیٹ ہو گئے۔','Customer saved. It will be added after an admin approves it.':'کسٹمر محفوظ ہو گیا۔ ایڈمن کی منظوری کے بعد شامل ہوگا۔','Return saved. It will count after an admin approves it.':'واپسی محفوظ ہو گئی۔ ایڈمن کی منظوری کے بعد شامل ہوگی۔','Customer waiting for admin approval':'کسٹمر ایڈمن کی منظوری کے انتظار میں','Other %':'دوسرا %','Single unit price':'ایک عدد کی قیمت','Packs':'پیک','Units':'یونٹ','New name':'نیا نام','Save':'محفوظ کریں','Saved.':'محفوظ ہو گیا۔','Name':'نام','Keep at least one name.':'کم از کم ایک نام رکھیں۔','Write how many units are in 1 pack.':'لکھیں 1 پیک میں کتنے عدد ہیں۔','Pack and unit cannot be the same.':'پیک اور یونٹ ایک جیسے نہیں ہو سکتے۔','Purchase price (Rs)':'قیمت خرید (روپے)','Retail price (Rs)':'ریٹیل قیمت (روپے)','Wholesale price (Rs)':'ہول سیل قیمت (روپے)','Pending':'زیر التوا','Waiting':'انتظار',
 'Piece unit (smallest)':'عدد کا یونٹ (سب سے چھوٹا)','Purchase price per piece (Rs)':'فی عدد قیمت خرید (روپے)','Retail price per piece (Rs)':'فی عدد ریٹیل قیمت (روپے)','Wholesale price per piece (Rs)':'فی عدد ہول سیل قیمت (روپے)','Pack units (dozen, dabbi, box…)':'پیک یونٹ (درجن، ڈبی، ڈبہ…)','+ Add Pack (Dozen / Dabbi / Box)':'+ پیک شامل کریں (درجن / ڈبی / ڈبہ)','Pack':'پیک','Pcs in it':'اس میں عدد','No pack':'کوئی پیک نہیں','Other…':'دوسرا…','Pack name':'پیک کا نام','Dozen':'درجن','Dabbi':'ڈبی','Box':'ڈبہ','Remove':'ہٹائیں','Pack name':'پیک کا نام','Pieces in 1 pack':'1 پیک میں عدد','Retail price per pack (Rs)':'فی پیک ریٹیل قیمت (روپے)','Wholesale price per pack (Rs)':'فی پیک ہول سیل قیمت (روپے)','dozen, dabbi, box…':'درجن، ڈبی، ڈبہ…',
 'Write how many pieces are in 1 pack. The pack price fills in by itself from the piece price; you can change it. If you type the pack price first, the piece price is worked out.':'لکھیں 1 پیک میں کتنے عدد ہیں۔ پیک کی قیمت فی عدد قیمت سے خود لگ جائے گی، آپ بدل سکتے ہیں۔ اگر پہلے پیک کی قیمت لکھیں تو فی عدد قیمت خود نکل آئے گی۔','✕ Remove':'✕ ہٹائیں','Auto':'خودکار','dozen, box, dabbi…':'درجن، ڈبہ، ڈبی…',
 'Stock is counted in the main unit. Example: 1 dozen = 12 pcs. Leave a price empty to use main price × quantity.':'اسٹاک بنیادی یونٹ میں گنا جاتا ہے۔ مثال: 1 درجن = 12 عدد۔ قیمت خالی چھوڑیں تو بنیادی قیمت × تعداد لگے گی۔',
@@ -1340,7 +1394,7 @@ const UR_PAT=[
  [/^Return on bill #(\d+)$/,m=>'بل #'+m[1]+' کی واپسی'],[/^With Bill #(\d+)$/,m=>'بل #'+m[1]+' کے ساتھ'],[/^Return items · Bill #(\d+)$/,m=>'اشیاء واپس · بل #'+m[1]],
  [/^Payment \((.+?)\)( · (.*))?$/,m=>'ادائیگی ('+(tw(m[1])||m[1])+')'+(m[3]?' · '+m[3]:'')],
  [/^Return amount: (.+)$/,m=>'واپسی کی رقم: '+m[1]],[/^Total: (.+)$/,m=>'کل: '+m[1]],[/^Current balance: (.+)$/,m=>'موجودہ بقایا: '+m[1]],[/^received back (.+)$/i,m=>'واپس وصول '+m[1]],
- [/^Profit: (.+) Each$/,m=>'منافع: '+m[1]+' فی عدد'],[/^(.+?) · stock (-?\d+)(.*)$/,m=>m[1]+' · اسٹاک '+m[2]+m[3]],[/^Only (-?\d+)(.*) in stock$/,m=>'اسٹاک میں صرف '+m[1]+m[2]],[/^Contains \((.+)\)$/,m=>'اس میں ('+m[1]+')'],
+ [/^(Retail|Wholesale) · 1 (.+)$/,m=>(m[1]==='Retail'?'ریٹیل':'ہول سیل')+' · 1 '+m[2]],[/^Purchase price \(1 (.+)\)$/,m=>'قیمت خرید (1 '+m[1]+')'],[/^(Opening stock|Reorder level) \((.+)\)$/,m=>(m[1]==='Opening stock'?'ابتدائی اسٹاک':'ری آرڈر لیول')+' ('+m[2]+')'],[/^This barcode is already on (.+)\.$/,m=>'یہ بارکوڈ پہلے سے '+m[1]+' پر ہے۔'],[/^Profit: (.+) Each$/,m=>'منافع: '+m[1]+' فی عدد'],[/^(.+?) · stock (-?\d+)(.*)$/,m=>m[1]+' · اسٹاک '+m[2]+m[3]],[/^Only (-?\d+)(.*) in stock$/,m=>'اسٹاک میں صرف '+m[1]+m[2]],[/^Contains \((.+)\)$/,m=>'اس میں ('+m[1]+')'],
  [/^\+ Add “(.+)” as new customer$/,m=>'+ “'+m[1]+'” کو نیا کسٹمر بنائیں'],[/^Save name and phone for khata$/,()=>'کھاتے کے لیے نام اور فون محفوظ کریں'],[/^\+ Add “(.+)”$/,m=>'+ “'+m[1]+'” شامل کریں'],
  [/^(\d+)% over purchase$/,m=>'قیمت خرید پر '+m[1]+'%'],[/^\+ Add Previous Pending \($/,()=>'+ پچھلا بقایا شامل کریں ('],
  [/^Could not save: (.+)$/,m=>'محفوظ نہیں ہو سکا: '+(tw(m[1])||m[1])],[/^Could not load data: (.+)$/,m=>'ڈیٹا لوڈ نہیں ہو سکا: '+(tw(m[1])||m[1])],
