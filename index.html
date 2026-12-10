@@ -79,21 +79,22 @@ nav svg,nav .sm,nav a.more{display:none}
 </header>
 
 <style>
-main{padding:22px 0 60px}
+main{padding:16px 0 60px}
 section.view{display:none}section.view.on{display:block}
-.h2row{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
-.h2row h2{font-size:clamp(24px,3vw,32px)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:22px}
+.h2row{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+.h2row h2{font-size:clamp(22px,2.6vw,28px)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-bottom:16px}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:22px!important}}
-.kpi{background:var(--panel);border-radius:14px;padding:14px 16px}
-.kpi b{display:block;font:600 clamp(22px,2.6vw,30px)/1.1 Outfit,sans-serif;margin:4px 0 2px;white-space:nowrap}
+.kpi{background:var(--panel);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:600 clamp(20px,2.4vw,26px)/1.1 Outfit,sans-serif;margin:4px 0 2px;white-space:nowrap}
+.kpi .note{font-size:12px}
 .kpi.warn b,.neg{color:var(--pink)}.kpi.good b,.pos{color:var(--green)}.kpi b.neg{color:var(--pink)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px}
-.card{border:1px solid var(--line);border-radius:14px;padding:16px}
-.card h3{font-size:20px;margin-bottom:10px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+.card h3{font-size:17px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;font-size:12px;color:var(--mute);padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}
 .ok{background:light-dark(#e3f5ea,#163626);color:var(--green)}
@@ -101,23 +102,23 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ws{background:light-dark(#efe7ff,#2c2342);color:light-dark(#5b3cc4,#b9a3ff)}
 .rt{background:light-dark(#e5efff,#1a2a45);color:light-dark(#1f55c4,#8fb4ff)}
 .empty{padding:22px;text-align:center;color:var(--mute)}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;white-space:nowrap;color:var(--ink)}
+.btn{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;white-space:nowrap;color:var(--ink)}
 .btn.pri{background:#1d1d1f;color:#ffd23f;border-color:#1d1d1f}
 :root[data-theme=dark] .btn.pri{background:var(--yel);color:#1d1d1f}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{background:var(--yel);color:#1d1d1f}}
 .btn.wa{background:#25d366;border-color:#25d366;color:#fff}
-.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
 .btn.del{color:var(--red)}
 .btn:disabled{opacity:.5}
 .btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
-label{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+input,select,textarea{min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+label{display:block;font-size:12px;font-weight:600;color:var(--mute)}
 label>input,label>select{margin-top:4px}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px 12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .tools input,.tools select{width:auto;flex:1 1 180px}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{flex:1;min-height:44px;border:0;background:var(--bg);cursor:pointer;font-weight:600;padding:0 10px}
+.seg button{flex:1;min-height:42px;border:0;background:var(--bg);cursor:pointer;font-weight:600;padding:0 10px}
 .seg button[aria-pressed=true]{background:#1d1d1f;color:#ffd23f}
 .seg button:disabled{opacity:.4}
 .full{grid-column:1/-1}
@@ -134,6 +135,17 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
 .sug .pr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .sug .none{padding:14px;color:var(--mute)}
 .inrow{display:flex;gap:8px;align-items:end}.inrow>:first-child{flex:1}
+@media(max-width:600px){
+  /* lists on phones: each row is its own soft card; filters sit two per line */
+  .stack tbody{display:grid;gap:8px}
+  .stack tr{background:var(--panel);border-radius:12px;padding:8px 12px!important;border:0!important}
+  .card .stack tr{background:var(--bg)}
+  .stack td{font-size:13px}
+  .stack td.empty{padding:14px 0!important;text-align:center!important}.stack td.empty::before{display:none!important}
+  .tools input[type=search]{flex:1 1 100%}
+  .tools select,.tools input[type=date]{flex:1 1 calc(50% - 4px)!important}
+  .card p{font-size:14px}
+}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 </style>
 <main class="wrap">
@@ -176,6 +188,18 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   .sum .btn.pri{width:100%;margin-top:12px;background:#1d1d1f;color:#ffd23f}
   .sum .paybtns{display:flex;gap:6px;justify-content:flex-end}
   .over{color:var(--red);font-size:12px;display:block}
+  /* bill page uses the same compact sizes as the product and khata pages */
+  #v-bill .h2row h2{font-size:24px}
+  #v-bill label{font-size:12px}
+  #v-bill input,#v-bill select,#v-bill .btn,#v-bill .seg button{min-height:42px}
+  #v-bill .btn.sm{min-height:34px;font-size:13px}
+  #v-bill .qty,#v-bill .rate,#v-bill select.unit{min-height:36px}
+  #v-bill #bItems td{font-size:14px}
+  #v-bill .sum{padding:14px 16px}
+  #v-bill .sum .row{font-size:14px;padding:3px 0}
+  #v-bill .sum input{min-height:38px}
+  #v-bill .sum .big{font-size:30px;margin:2px 0 8px}
+  #v-bill #totLbl{font-size:14px}
   .editbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:light-dark(#efe7ff,#2c2342);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:600}
   @media(max-width:600px){
     .addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.addrow.nu{grid-template-columns:minmax(0,1fr) auto}.addrow .pick{grid-column:1/-1}.sum{position:static}
@@ -367,14 +391,14 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
 <style>
 dialog{border:0;border-radius:16px;padding:0;width:min(640px,94vw);max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
-.dlg{padding:20px}
-.dlg h3{font-size:22px;margin-bottom:14px}
+.dlg{padding:18px}
+.dlg h3{font-size:19px;margin-bottom:12px}
 .dlgbar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
 .inv{background:#fff;color:#1d1d1f;border-radius:12px;padding:18px;border:1px solid #e3e2dc}
 .inv table{font-size:14px}
 @media(max-width:600px){.inv{padding:12px}.inv table{font-size:13px}.inv th,.inv td{padding:8px 3px}.inv tr>:first-child{display:none}}  /* phone: the # column is dropped so Qty, Unit, Rate and Amount fit */.inv th{color:#66666b;border-color:#e3e2dc}.inv td{border-color:#eee}
 .morelist{display:grid;gap:8px}
-.morelist a{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--panel);text-decoration:none;color:inherit;font-weight:600;min-height:56px}
+.morelist a{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:var(--panel);text-decoration:none;color:inherit;font-weight:600;min-height:56px}
 .ledger td{font-size:14px}
 @media(max-width:600px){
   .ledger thead{display:none}
@@ -426,6 +450,10 @@ dialog.sheet .cvadmin{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-e
 dialog.sheet .ledger{font-size:13px}dialog.sheet .ledger td{font-size:13px;padding:8px 6px}
 dialog.sheet .ledger th{padding:6px}
 dialog.sheet .seg button{min-height:42px}
+dialog.sheet .invbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog.sheet .invbtns .btn{width:100%;font-size:14px}
+dialog.sheet .invbtns .btn:first-child:not([hidden]){grid-column:1/-1}
+dialog.sheet>div>.sbody>.btn.wa{width:100%}
 dialog.sheet>form,dialog.sheet>div{display:flex;flex-direction:column;min-height:100%}
 dialog.sheet .sbody{flex:1;align-content:start}
 dialog.sheet .ledger td{line-height:1.4}
@@ -491,24 +519,29 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
   <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save</button></div>
 </form></dialog>
 
-<dialog id="dInv"><div class="dlg">
-  <div class="dlgbar" style="margin:0 0 12px"><button class="btn wa" id="invShare" type="button" style="flex:1 1 auto">Share receipt (WhatsApp)</button><button class="btn" type="button" data-close aria-label="Close">✕</button></div>
-  <div style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><button class="btn sm" type="button" id="invPrevView" hidden style="order:2;margin-inline-start:auto">Previous Details</button><span class="note" style="font-weight:600">Receipt</span><div class="seg langseg" id="rcLang" style="background:var(--panel);flex:none"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="ur" aria-pressed="false" lang="ur">اردو</button></div></div>
-  <p class="note" id="invMsg" style="margin:0 0 10px"></p>
-  <div class="inv" id="invBody"></div>
-  <div class="dlgbar"><button class="btn pri admin-only" id="invApprove" type="button">Approve bill</button><button class="btn" id="invEdit" type="button">Edit bill</button><button class="btn staff-only" id="invRet" type="button">Return items</button><button class="btn" id="invImg" type="button">Save image</button><button class="btn" id="invPrint" type="button">Print</button><button class="btn" id="invCopy" type="button">Copy text</button><button class="btn del" id="invDel" type="button">Delete bill</button></div>
+<dialog id="dInv" class="sheet"><div>
+  <div class="shead"><h3>Receipt</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="sbody">
+    <button class="btn wa" id="invShare" type="button">Share receipt (WhatsApp)</button>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="seg langseg" id="rcLang" style="background:var(--panel);flex:none"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="ur" aria-pressed="false" lang="ur">اردو</button></div><button class="btn sm" type="button" id="invPrevView" hidden style="margin-inline-start:auto">Previous Details</button></div>
+    <p class="cvmsg" id="invMsg"></p>
+    <div class="inv" id="invBody"></div>
+    <div class="invbtns"><button class="btn pri admin-only" id="invApprove" type="button">Approve bill</button><button class="btn" id="invEdit" type="button">Edit bill</button><button class="btn staff-only" id="invRet" type="button">Return items</button><button class="btn" id="invImg" type="button">Save image</button><button class="btn" id="invPrint" type="button">Print</button><button class="btn" id="invCopy" type="button">Copy text</button><button class="btn del" id="invDel" type="button">Delete bill</button></div>
+  </div>
 </div></dialog>
 
-<dialog id="dRet"><form class="dlg" id="retForm"><h3 id="retT">Return items</h3>
-  <p class="note" style="margin-top:-8px">Enter how many of each item the customer is giving back. They go back into stock.</p>
-  <div class="scroll"><table><thead><tr><th>Product</th><th class="n">Can return</th><th class="n">Return</th></tr></thead><tbody id="retBody"></tbody></table></div>
-  <div class="form" style="margin-top:12px">
-    <label>Date<input id="retDate" type="date"></label>
-    <div><label>Refund</label><div class="seg" id="retMode" style="margin-top:4px"><button type="button" data-m="Cash" aria-pressed="true">Cash back</button><button type="button" data-m="Khata" aria-pressed="false">Less from udhaar</button></div></div>
+<dialog id="dRet" class="sheet"><form id="retForm">
+  <div class="shead"><h3 id="retT">Return items</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="sbody">
+    <p class="note" style="margin:0">Enter how many of each item the customer is giving back. They go back into stock.</p>
+    <section class="pcard"><div class="scroll"><table><thead><tr><th>Product</th><th class="n">Can return</th><th class="n">Return</th></tr></thead><tbody id="retBody"></tbody></table></div></section>
+    <section class="pcard">
+      <label>Date<input id="retDate" type="date"></label>
+      <div><label>Refund</label><div class="seg" id="retMode" style="margin-top:4px"><button type="button" data-m="Cash" aria-pressed="true">Cash back</button><button type="button" data-m="Khata" aria-pressed="false">Less from udhaar</button></div></div>
+    </section>
+    <section class="pcard sale"><div class="srow"><span id="retTotal">Return amount: Rs 0</span></div></section>
   </div>
-  <p style="font-weight:600" id="retTotal">Return amount: Rs 0</p>
-  <p class="note" id="retErr" style="color:var(--red)"></p>
-  <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save return</button></div>
+  <div class="sfoot"><p class="note serr" id="retErr"></p><div class="sbtns"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save return</button></div></div>
 </form></dialog>
 
 <dialog id="dCust" class="sheet"><form id="custForm">
@@ -554,12 +587,16 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
   </div>
 </div></dialog>
 
-<dialog id="dPrev"><div class="dlg">
-  <div class="dlgbar" style="margin:0 0 6px;justify-content:space-between;align-items:center;flex-wrap:nowrap"><h3 style="margin:0;flex:1">Previous Pending Details</h3><button class="btn" type="button" data-close aria-label="Close">✕</button></div>
-  <div class="note" style="font-size:15px"><b id="pvName" class="no-tr"></b> <span id="pvWhen"></span></div>
-  <div class="note" style="margin-top:10px">Previous Pending</div><div class="bal" id="pvBal">Rs 0</div>
-  <div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>Detail</th><th class="n">Udhaar +</th><th class="n">Paid −</th><th class="n">Balance</th></tr></thead><tbody id="pvBody"></tbody></table></div>
-  <p class="note">Bills waiting for admin approval are included here, marked “Waiting”. Tap a bill number to see that bill.</p>
+<dialog id="dPrev" class="sheet"><div>
+  <div class="shead"><h3>Previous Pending Details</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="sbody">
+    <section class="pcard sale balcard">
+      <div class="note"><b id="pvName" class="no-tr"></b> <span id="pvWhen"></span></div>
+      <div><h4>Previous Pending</h4><div class="bal" id="pvBal">Rs 0</div></div>
+    </section>
+    <section class="pcard"><div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>Detail</th><th class="n">Udhaar +</th><th class="n">Paid −</th><th class="n">Balance</th></tr></thead><tbody id="pvBody"></tbody></table></div></section>
+    <p class="note" style="margin:0">Bills waiting for admin approval are included here, marked “Waiting”. Tap a bill number to see that bill.</p>
+  </div>
 </div></dialog>
 <dialog id="dLogin"><form class="dlg" id="loginForm"><h3>Login</h3>
   <label>PIN<input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
@@ -731,7 +768,7 @@ function render(){
 function renderProducts(sm){
   const q=$('pSearch').value.trim().toLowerCase(),c=$('pCat').value,st=$('pStat').value;
   const list=[...S.products].sort((a,b)=>a.sku.localeCompare(b.sku)).filter(p=>(!q||p.sku.toLowerCase().includes(q)||String(p.name).toLowerCase().includes(q)||String(p.barcode).toLowerCase().includes(q))&&(!c||p.category===c)&&(!st||sm[p.sku]<=num(p.reorder)));
-  $('pBody').innerHTML=list.length?list.map(p=>{const s=sm[p.sku],l=s<=num(p.reorder);return`<tr><td>${esc(p.sku)}</td><td><b style="font-weight:600">${esc(p.name)}</b> <span class="note">/ ${esc(baseUnit(p))}</span>${(p.units||[]).map(u=>`<br><span class="note">1 ${esc(u.name)} = ${num(u.factor)} ${esc(baseUnit(p))} · ${rs(unitRetail(p,unitOf(p,u.name)))}${unitWhole(p,unitOf(p,u.name))?' / '+rs(unitWhole(p,unitOf(p,u.name))):''}</span>`).join('')}</td><td>${esc(p.category)}</td><td class="n" style="font-weight:600">${s} <span class="note">${esc(baseUnit(p))}</span></td><td><span class="pill ${l?'low':'ok'}">${l?'Reorder':'OK'}</span></td><td class="n">${rs(p.sale)}</td><td class="n">${num(p.wholesale)?rs(p.wholesale):'—'}</td><td class="n">${rs(p.purchase)}</td><td class="n">${rs(Math.max(0,s)*num(p.purchase))}</td><td class="admin-only n"><button class="btn sm" data-edit="${esc(p.sku)}">Edit</button> <button class="btn sm del" data-delp="${esc(p.sku)}">Delete</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${S.loaded?(S.products.length?'No product matches.':'No products yet. Add your first product.'):'Loading…'}</td></tr>`;
+  $('pBody').innerHTML=list.length?list.map(p=>{const s=sm[p.sku],l=s<=num(p.reorder);return`<tr><td>${esc(p.sku)}</td><td><b style="font-weight:600">${esc(p.name)}</b> <span class="note">/ ${esc(baseUnit(p))}</span>${(p.units||[]).map(u=>`<br><span class="note">1 ${esc(ucf(u.name))} = ${num(u.factor)} ${esc(baseUnit(p))} · ${rs(unitRetail(p,unitOf(p,u.name)))}${unitWhole(p,unitOf(p,u.name))?' / '+rs(unitWhole(p,unitOf(p,u.name))):''}</span>`).join('')}</td><td>${esc(p.category)}</td><td class="n" style="font-weight:600">${s} <span class="note">${esc(baseUnit(p))}</span></td><td><span class="pill ${l?'low':'ok'}">${l?'Reorder':'OK'}</span></td><td class="n">${rs(p.sale)}</td><td class="n">${num(p.wholesale)?rs(p.wholesale):'—'}</td><td class="n">${rs(p.purchase)}</td><td class="n">${rs(Math.max(0,s)*num(p.purchase))}</td><td class="admin-only n"><button class="btn sm" data-edit="${esc(p.sku)}">Edit</button> <button class="btn sm del" data-delp="${esc(p.sku)}">Delete</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${S.loaded?(S.products.length?'No product matches.':'No products yet. Add your first product.'):'Loading…'}</td></tr>`;
 }
 function renderStockIn(){
   const pm=Object.fromEntries(S.products.map(p=>[p.sku,p]));
