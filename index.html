@@ -207,7 +207,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
         <div class="row"><span>Subtotal</span><b id="sSub">Rs 0</b></div>
         <div class="row"><span>Discount (Rs)</span><input id="bDisc" type="number" min="0" value="0" inputmode="numeric"></div>
         <div class="row" id="billTotRow" hidden><span>Current Bill</span><b id="sBill">Rs 0</b></div>
-        <div class="row" id="prevRow" hidden><span id="prevLbl">Previous Pending</span><span style="display:flex;gap:8px;align-items:center"><b id="sPrev" style="white-space:nowrap">Rs 0</b><button class="btn sm" type="button" id="prevX" aria-label="Remove previous balance" title="Remove previous balance">✕</button></span></div>
+        <div class="row" id="prevRow" hidden><span id="prevLbl">Previous Pending</span><span style="display:flex;gap:8px;align-items:center"><b id="sPrev" style="white-space:nowrap">Rs 0</b><button class="btn sm" type="button" id="prevView">View</button><button class="btn sm" type="button" id="prevX" aria-label="Remove previous balance" title="Remove previous balance">✕</button></span></div>
         <div class="row" id="prevPayRow" hidden><span>Received For Previous (Rs)</span><input id="bPrevPaid" type="number" min="0" inputmode="numeric"></div>
         <button class="btn sm" type="button" id="prevAdd" hidden style="width:100%;margin:2px 0 4px">+ Add Previous Pending (<span id="prevAmt"></span>)</button>
         <div style="margin-top:6px;font-weight:600" id="totLbl">Total</div>
@@ -405,7 +405,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <dialog id="dInv"><div class="dlg">
   <div class="dlgbar" style="margin:0 0 12px"><button class="btn wa" id="invShare" type="button" style="flex:1 1 auto">Share receipt (WhatsApp)</button><button class="btn" type="button" data-close aria-label="Close">✕</button></div>
-  <div style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><span class="note" style="font-weight:600">Receipt</span><div class="seg langseg" id="rcLang" style="background:var(--panel);flex:none"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="ur" aria-pressed="false" lang="ur">اردو</button></div></div>
+  <div style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><button class="btn sm" type="button" id="invPrevView" hidden style="order:2;margin-inline-start:auto">Previous Details</button><span class="note" style="font-weight:600">Receipt</span><div class="seg langseg" id="rcLang" style="background:var(--panel);flex:none"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="ur" aria-pressed="false" lang="ur">اردو</button></div></div>
   <p class="note" id="invMsg" style="margin:0 0 10px"></p>
   <div class="inv" id="invBody"></div>
   <div class="dlgbar"><button class="btn pri admin-only" id="invApprove" type="button">Approve bill</button><button class="btn" id="invEdit" type="button">Edit bill</button><button class="btn admin-only" id="invRet" type="button">Return items</button><button class="btn" id="invImg" type="button">Save image</button><button class="btn" id="invPrint" type="button">Print</button><button class="btn" id="invCopy" type="button">Copy text</button><button class="btn del" id="invDel" type="button">Delete bill</button></div>
@@ -453,6 +453,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>Detail</th><th class="n">Udhaar +</th><th class="n">Paid −</th><th class="n">Balance</th></tr></thead><tbody id="cvLedger"></tbody></table></div>
 </div></dialog>
 
+<dialog id="dPrev"><div class="dlg">
+  <div class="dlgbar" style="margin:0 0 6px;justify-content:space-between;align-items:center;flex-wrap:nowrap"><h3 style="margin:0;flex:1">Previous Pending Details</h3><button class="btn" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="note" style="font-size:15px"><b id="pvName" class="no-tr"></b> <span id="pvWhen"></span></div>
+  <div class="note" style="margin-top:10px">Previous Pending</div><div class="bal" id="pvBal">Rs 0</div>
+  <div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>Detail</th><th class="n">Udhaar +</th><th class="n">Paid −</th><th class="n">Balance</th></tr></thead><tbody id="pvBody"></tbody></table></div>
+  <p class="note">Bills waiting for admin approval are included here, marked “Waiting”. Tap a bill number to see that bill.</p>
+</div></dialog>
 <dialog id="dLogin"><form class="dlg" id="loginForm"><h3>Login</h3>
   <label>PIN<input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
   <p class="note" id="lErr" style="color:var(--red)"></p>
@@ -699,6 +706,30 @@ function renderReports(){
 
 /* ---------- bill draft ---------- */
 /* customer's earlier balance: approved khata + their bills still waiting for approval (not counting the bill being edited) */
+/* every entry that makes up a customer's previous pending (before a given bill, or everything except the bill being edited) */
+function prevEntries(id,exceptNo,before){
+  const c=custById(id);if(!c)return[];
+  const E=[],early=x=>!before||num(x.at)<num(before.at);
+  if(num(c.opening))E.push({d:'',at:0,t:'Old udhaar',dr:num(c.opening),cr:0});
+  for(const b of S.bills){if(b.customerId!==id||b.no===exceptNo)continue;if(before&&num(b.no)>=num(before.no))continue;
+    const w=approved(b)?'':' <span class="pill pend">Waiting</span>';
+    E.push({d:b.date,at:b.at,t:`<a href="#" class="lnk" data-inv="${b.no}">Bill #${b.no}</a>${w}`,dr:num(b.total),cr:0});
+    if(num(b.paid))E.push({d:b.date,at:b.at+1,t:'Paid At Bill #'+b.no,dr:0,cr:num(b.paid)});
+    if(num(b.prevPaid))E.push({d:b.date,at:b.at+2,t:'Received For Previous (Bill #'+b.no+')',dr:0,cr:num(b.prevPaid)})}
+  for(const p of S.payments)if(p.customerId===id&&early(p))E.push({d:p.date,at:p.at,t:'Payment ('+esc(p.method)+')'+(p.note?' · '+esc(p.note):''),dr:0,cr:num(p.amount)});
+  for(const r of returnGroups())if(r.customerId===id&&r.refund==='Khata'&&early(r))E.push({d:r.date,at:r.at,t:'Return on bill #'+r.billNo,dr:0,cr:r.amount});
+  E.sort((a,b)=>String(a.d).localeCompare(b.d)||a.at-b.at);
+  let run=0;for(const x of E){run+=x.dr-x.cr;x.bal=run}
+  return E;
+}
+function openPrev(id,exceptNo,before){
+  const c=custById(id);if(!c){flash('This bill has no saved customer.',true);return}
+  const E=prevEntries(id,exceptNo,before),tot=E.length?E[E.length-1].bal:0;
+  $('pvName').textContent=c.name;$('pvWhen').textContent=before?'· before Bill #'+before.no:'';
+  $('pvBal').textContent=tot<-0.5?'Advance '+rs(-tot):rs(tot);$('pvBal').className='bal '+(tot>0.5?'neg':tot<-0.5?'pos':'');
+  $('pvBody').innerHTML=E.length?E.slice().reverse().map(x=>`<tr><td>${esc(nice(x.d))||'—'}</td><td>${x.t}</td><td class="n">${x.dr?rs(x.dr):''}</td><td class="n">${x.cr?rs(x.cr):''}</td><td class="n" style="font-weight:600">${rs(x.bal)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nothing pending before this.</td></tr>';
+  if(!$('dPrev').open)$('dPrev').showModal();
+}
 function prevBalance(id,exceptNo){if(!id)return 0;let v=balances()[id]||0;
   for(const b of S.bills){if(b.customerId!==id||b.no===exceptNo)continue;if(!approved(b))v+=num(b.total)-num(b.paid)-num(b.prevPaid)}
   const eb=exceptNo&&S.bills.find(b=>b.no===exceptNo);if(eb&&approved(eb)&&eb.customerId===id)v-=num(eb.total)-num(eb.paid)-num(eb.prevPaid);
@@ -864,11 +895,13 @@ function invHTML(b,l){
 const invText=(b,l)=>{l=l||RL;const T=s=>rt(s,l),cust=b.customer==='Walk-in customer'?T('Walk-in customer'):b.customer;
   return[`${S.store.name||'Stationery Store'}`,`${l==='ur'?'بل نمبر '+b.no:'Bill #'+b.no}  ${plainDate(b.date)}`,`${T('Customer')}: ${cust} (${T(b.type)})`,'',...(b.items||[]).map((it,i)=>`${i+1}. ${it.name}  ${it.qty} x ${fmt(it.rate)} = ${fmt(it.qty*it.rate)}`),'',...billMoney(b,l).map(([lb,v])=>`${lb}: ${v}`),'',T('Thank You For Shopping With Us!')].join('\n')};
 let invCur=null;
-function showInv(){if(!invCur)return;$('invBody').innerHTML=invHTML(invCur);for(const x of $('rcLang').children)x.setAttribute('aria-pressed',x.dataset.l===RL)}
+function showInv(){if(!invCur)return;$('invPrevView').hidden=!(invCur.customerId&&invCur.prev!==null&&invCur.prev!==undefined&&invCur.prev!=='');$('invBody').innerHTML=invHTML(invCur);for(const x of $('rcLang').children)x.setAttribute('aria-pressed',x.dataset.l===RL)}
 function openInv(no){const b=S.bills.find(x=>String(x.no)===String(no));if(!b){flash('Bill #'+no+' not found.',true);return}invCur=b;
   showInv();$('invMsg').textContent='';resetConfirm($('invDel'),'Delete bill');
   const ch=canChange(b);$('invEdit').hidden=!ch;$('invDel').hidden=!ch;$('invApprove').hidden=approved(b);
   if(!$('dInv').open)$('dInv').showModal()}
+$('prevView').addEventListener('click',()=>openPrev(draft.customerId,draft.editNo));
+$('invPrevView').addEventListener('click',()=>{if(invCur)openPrev(invCur.customerId,0,invCur)});
 $('rcLang').addEventListener('click',e=>{const l=e.target.closest('button')?.dataset.l;if(!l)return;RL=l;lsSet('ss-rlang',l);showInv()});
 async function receiptBlob(b,l){
   l=l||RL;const ur=l==='ur',T=s=>rt(s,l),cust=b.customer==='Walk-in customer'?T('Walk-in customer'):b.customer;
@@ -1058,7 +1091,7 @@ $('loginBtn').addEventListener('click',async()=>{
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('lErr').textContent='Checking…';
   try{const r=await call('login',$('lPin').value);S.token=r.token;S.admin=r.name;S.role=r.role||'Admin';lsSet('ss-token',r.token);lsSet('ss-admin',r.name);lsSet('ss-role',S.role);loadDraft();setRole();render();$('dLogin').close();flash('Welcome, '+r.name+'.')}
   catch(err){$('lErr').textContent=String(err&&err.message||err)}});
-document.addEventListener('click',e=>{const n=e.target.closest('[data-inv]');if(n){e.preventDefault();if($('dCView').open)$('dCView').close();openInv(n.dataset.inv);return}
+document.addEventListener('click',e=>{const n=e.target.closest('[data-inv]');if(n){e.preventDefault();if($('dCView').open)$('dCView').close();if($('dInv').open&&$('dPrev').open)$('dInv').close();openInv(n.dataset.inv);return}
   const c=e.target.closest('[data-cust]');if(c){e.preventDefault();openCustView(c.dataset.cust);return}
   const x=e.target.closest('[data-close]');if(x)x.closest('dialog').close()});
 let editing=null;
@@ -1149,7 +1182,7 @@ const UR_WORDS={
 'Shop details on bills':'بل پر دکان کی تفصیل','Shop name':'دکان کا نام','Address':'پتہ','Save details':'تفصیل محفوظ کریں','Backup':'بیک اپ','Last backup:':'آخری بیک اپ:','not yet':'ابھی نہیں','Back up now':'ابھی بیک اپ لیں','Backing up…':'بیک اپ ہو رہا ہے…','Admins':'ایڈمنز','Refresh data now':'ڈیٹا ابھی تازہ کریں','Refreshing…':'تازہ ہو رہا ہے…',
 'A copy of the whole Google Sheet is saved to Google Drive every Sunday night. The last 8 copies are kept, in the Drive folder that starts with “Backups”.':'ہر اتوار کی رات پوری گوگل شیٹ کی کاپی گوگل ڈرائیو میں محفوظ ہوتی ہے۔ آخری 8 کاپیاں “Backups” والے فولڈر میں رکھی جاتی ہیں۔',
 'Admins log in with a PIN. To add or remove an admin, the owner edits the':'ایڈمن اور یوزر پن سے لاگ ان کرتے ہیں۔ کسی کو شامل یا ختم کرنے کے لیے مالک گوگل شیٹ میں','tab in the Google Sheet (Name and PIN). Everyone else can only view.':'ٹیب (نام، پن اور رول) میں تبدیلی کرتا ہے۔ باقی سب صرف دیکھ سکتے ہیں۔',
-'Share receipt (WhatsApp)':'رسید شیئر کریں (واٹس ایپ)','Approve bill':'بل منظور کریں','Return items ':'اشیاء واپس لیں','Save image':'تصویر محفوظ کریں','Print':'پرنٹ','Copy text':'متن کاپی کریں','Delete bill':'بل حذف کریں','Customer:':'کسٹمر:','Returned Later':'بعد میں واپس','Making receipt…':'رسید بن رہی ہے…','Copied.':'کاپی ہو گیا۔','Receipt image saved to your Downloads.':'رسید کی تصویر ڈاؤن لوڈز میں محفوظ ہو گئی۔','Receipt':'رسید',
+'Share receipt (WhatsApp)':'رسید شیئر کریں (واٹس ایپ)','Approve bill':'بل منظور کریں','Return items ':'اشیاء واپس لیں','Save image':'تصویر محفوظ کریں','Print':'پرنٹ','Copy text':'متن کاپی کریں','Delete bill':'بل حذف کریں','Customer:':'کسٹمر:','Returned Later':'بعد میں واپس','Making receipt…':'رسید بن رہی ہے…','Copied.':'کاپی ہو گیا۔','Receipt image saved to your Downloads.':'رسید کی تصویر ڈاؤن لوڈز میں محفوظ ہو گئی۔','Receipt':'رسید','Previous Pending Details':'پچھلے بقایا کی تفصیل','Previous Details':'پچھلی تفصیل','Nothing pending before this.':'اس سے پہلے کچھ باقی نہیں۔','This bill has no saved customer.':'اس بل پر محفوظ کسٹمر نہیں۔','Bills waiting for admin approval are included here, marked “Waiting”. Tap a bill number to see that bill.':'منظوری کے منتظر بل بھی یہاں شامل ہیں، “انتظار” کے ساتھ۔ بل دیکھنے کے لیے بل نمبر دبائیں۔',
 'Add customer ':'کسٹمر شامل کریں','Edit customer':'کسٹمر میں تبدیلی','Old udhaar (Rs)':'پرانا ادھار (روپے)','Old udhaar':'پرانا ادھار','Save customer':'کسٹمر محفوظ کریں','“Old udhaar” is what this customer already owed before using the app.':'“پرانا ادھار” وہ رقم ہے جو ایپ سے پہلے کسٹمر کے ذمے تھی۔',
 'WhatsApp reminder':'واٹس ایپ یاد دہانی','Receive payment':'ادائیگی وصول کریں','Payment received (Rs)':'وصول شدہ رقم (روپے)','Detail':'تفصیل','Udhaar +':'ادھار +','Paid −':'ادا −','No entries yet.':'ابھی کوئی اندراج نہیں۔','No phone':'فون نہیں',
 'Point the camera at the barcode.':'کیمرہ بارکوڈ کی طرف کریں۔','Starting camera…':'کیمرہ کھل رہا ہے…','Close':'بند کریں','Checking…':'چیک ہو رہا ہے…','Loading…':'لوڈ ہو رہا ہے…','Nothing found':'کچھ نہیں ملا','Sure? Tap again':'پکا؟ دوبارہ دبائیں','Logged out.':'لاگ آؤٹ ہو گیا۔',
@@ -1183,7 +1216,7 @@ const UR_PAT=[
  [/^Return saved: (.+?) (taken off udhaar|to give back in cash)\.$/,m=>'واپسی محفوظ: '+m[1]+(m[2][0]==='t'&&m[2][1]==='a'?' ادھار سے کم ہو گئے۔':' نقد واپس کرنے ہیں۔')],
  [/^Backup saved to Google Drive \((.+)\)\.$/,m=>'بیک اپ گوگل ڈرائیو میں محفوظ ہو گیا ('+m[1]+')۔'],
  [/^(\d+) bill\(s\) for this customer are waiting for admin approval and are not in the khata yet: (.+)$/,m=>'اس کسٹمر کے '+m[1]+' بل منظوری کے انتظار میں ہیں اور ابھی کھاتے میں نہیں: '+m[2]],
- [/^Full: (.+)$/,m=>'مکمل: '+m[1]],[/^Discounts given: (.+)$/,m=>'دی گئی رعایت: '+m[1]],[/^· by (.+)$/,m=>'· بنانے والا '+m[1]],
+ [/^· before Bill #(\d+)$/,m=>'· بل #'+m[1]+' سے پہلے'],[/^Full: (.+)$/,m=>'مکمل: '+m[1]],[/^Discounts given: (.+)$/,m=>'دی گئی رعایت: '+m[1]],[/^· by (.+)$/,m=>'· بنانے والا '+m[1]],
  [/^(.*) · (Retail|Wholesale)( · .*)?$/,m=>(tw(m[1])||m[1])+' · '+tw(m[2])+(m[3]||'')],
  [/^(\d+) entries$/,m=>m[1]+' اندراج'],[/^common unit$/,()=>'عام یونٹ'],[/^common$/,()=>'عام'],[/^New (category|unit)$/,m=>m[1]==='unit'?'نیا یونٹ':'نئی کیٹیگری']
 ];
