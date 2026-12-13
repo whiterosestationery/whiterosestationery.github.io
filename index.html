@@ -240,7 +240,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
         </div>
         <p class="note" id="bCustInfo" style="margin:8px 0 0"></p>
         <form id="addForm" class="addrow">
-          <div class="pick"><label>Product (name, SKU or barcode)<span class="inrow"><input id="bProd" autocomplete="off" placeholder="Tap to search, e.g. pen" enterkeyhint="search"><button class="btn" type="button" id="bScan" title="Scan barcode" aria-label="Scan barcode" style="margin-top:4px">Scan</button></span></label><div class="sug" id="bSug" hidden></div></div>
+          <div class="pick"><label>Product (name, SKU or barcode)<span class="inrow"><input id="bProd" autocomplete="off" placeholder="Tap to search, e.g. pen" enterkeyhint="search"><button class="btn" type="button" id="bScan" title="Scan barcode" aria-label="Scan barcode" style="margin-top:4px">Scan</button><button class="btn" type="button" id="bMic" title="Speak items" aria-label="Speak items" style="margin-top:4px;padding:0 12px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span></label><div class="sug" id="bSug" hidden></div></div>
           <label>Qty<input id="bQty" type="number" min="1" value="1" inputmode="numeric"></label>
           <label>Unit<select id="bUnit"><option value="">Pcs</option></select></label>
           <button class="btn pri" type="submit">Add</button>
@@ -525,6 +525,18 @@ dialog.sheet .cvadmin{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-e
 dialog.sheet .ledger{font-size:13px}dialog.sheet .ledger td{font-size:13px;padding:8px 6px}
 dialog.sheet .ledger th{padding:6px}
 dialog.sheet .seg button{min-height:42px}
+dialog.sheet .vtop{justify-items:center;text-align:center;gap:6px}
+.micbtn{width:76px;height:76px;border-radius:50%;border:0;background:#1d1d1f;color:#ffd23f;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.micbtn.on{background:#d6304f;color:#fff;animation:micp 1.2s ease-in-out infinite}
+@keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(214,48,79,.45)}50%{box-shadow:0 0 0 14px rgba(214,48,79,0)}}
+.vstate{font-weight:700;font-size:15px}
+dialog.sheet textarea{min-height:64px;resize:vertical;font:inherit;font-size:14px}
+.vrow{display:grid;grid-template-columns:70px minmax(0,1fr) 40px;gap:6px 8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.vrow:last-child{border-bottom:0}
+.vrow select.vp{grid-column:1/-1}
+.vrow .vq{text-align:right}
+.vrow .vmiss{grid-column:1/-1;color:var(--pink);font-size:12px;font-weight:600}
+.vrow .vx{min-height:38px;padding:0}
 dialog.sheet .invbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 dialog.sheet .invbtns .btn{width:100%;font-size:14px}
 dialog.sheet .invbtns .btn:first-child:not([hidden]){grid-column:1/-1}
@@ -542,6 +554,7 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
   <div class="sbody">
     <section class="pcard">
       <label>Product name<input id="fName" required autocomplete="off"></label>
+      <label>Other names (optional)<input id="fAka" autocomplete="off" placeholder="e.g. rubber, mitane wala"><span class="note">What customers also call it. Comma between names. Used by search and voice.</span></label>
       <div class="g2">
         <label>SKU<input id="fSku" required autocomplete="off"></label>
         <div class="pick"><label>Category<input id="fCat" autocomplete="off" placeholder="Tap to choose"></label><div class="sug" id="fCatSug" hidden></div></div>
@@ -719,6 +732,20 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
   <p class="note" id="lErr" style="color:var(--red)"></p>
   <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Login</button></div>
 </form></dialog>
+
+<dialog id="dVoice" class="sheet"><div>
+  <div class="shead"><h3>Speak items</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="sbody">
+    <section class="pcard sale vtop">
+      <button type="button" id="vMic" class="micbtn" aria-label="Start speaking"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <div id="vState" class="vstate">Tap the mic and speak</div>
+      <div class="note">Say: “2 dozen ball pen, 3 eraser, ek register”</div>
+    </section>
+    <section class="pcard"><h4>What I heard</h4><textarea id="vText" rows="2" placeholder="Or type here: 2 dozen pen, 3 eraser"></textarea></section>
+    <section class="pcard"><h4 id="vCount">Items</h4><div id="vItems"></div><button class="btn sm" type="button" id="vAddRow" style="justify-self:start">+ Add item</button></section>
+  </div>
+  <div class="sfoot"><div class="sbtns"><button class="btn" type="button" id="vClear">Clear</button><button class="btn pri" type="button" id="vAdd">Add to bill</button></div></div>
+</div></dialog>
 
 <dialog id="dScan"><div class="dlg"><h3>Scan barcode</h3>
   <video id="scanVideo" playsinline muted></video>
@@ -1112,6 +1139,119 @@ function setCustomer(c){draft.prevOn=true;draft.prevPaid=0;draft.paid=null;if(c)
   $('bCust').value=draft.customer;
   for(const it of draft.items){if(it.manual)continue;const p=S.products.find(x=>x.sku===it.sku);if(p)it.rate=rateFor(p,draft.type,it.unit)}
   saveDraft();renderDraft()}
+/* ---------- voice billing: speak "2 dozen ball pen, 3 eraser" and the items are found ----------
+   Uses the phone's speech service (Chrome). The heard text can also be typed or corrected by hand. */
+const VNUM={one:1,ek:1,aik:1,two:2,do:2,dou:2,three:3,teen:3,tin:3,four:4,char:4,chaar:4,chaar:4,five:5,panch:5,paanch:5,punch:5,six:6,che:6,chay:6,chhe:6,chey:6,seven:7,saat:7,sat:7,eight:8,aath:8,ath:8,nine:9,nau:9,ten:10,das:10,dus:10,
+  eleven:11,gyarah:11,twelve:12,barah:12,bara:12,thirteen:13,terah:13,fourteen:14,chaudah:14,fifteen:15,pandrah:15,sixteen:16,sola:16,solah:16,seventeen:17,satrah:17,eighteen:18,atharah:18,nineteen:19,unnees:19,twenty:20,bees:20,
+  twentyfive:25,pachees:25,thirty:30,tees:30,forty:40,chalees:40,fifty:50,pachas:50,pachaas:50,hundred:100,sau:100,half:0.5,aadha:0.5,adha:0.5};
+const VAMB=new Set(['a','an','to','too','for','do','sat','tin']);   // number only right before a pack word, or at the start of an item
+const VUNIT={piece:'pcs',pieces:'pcs',pcs:'pcs',pc:'pcs',adad:'pcs',nag:'pcs',dozen:'dozen',dozens:'dozen',darjan:'dozen',darjun:'dozen',darzan:'dozen',dz:'dozen',doz:'dozen',
+  dabbi:'dabbi',dabi:'dabbi',dibbi:'dabbi',dabbiyan:'dabbi',dibbiyan:'dabbi',box:'box',boxes:'box',dabba:'box',dabbe:'box',pack:'pack',packs:'pack',packet:'packet',packets:'packet',paket:'packet',
+  carton:'carton',cartons:'carton',ream:'ream',reams:'ream',rim:'ream',set:'set',sets:'set',roll:'roll',rolls:'roll',pair:'pair',pairs:'pair',jora:'pair'};
+const VSEP=new Set(['and','aur','or','plus','phir','then','also','next']),VFILL=new Set(['of','ka','ki','ke','wala','wali','wale','x','times','please','dena','de','add','bhi','sale','sell','sold','becho','bech','bechna','bechen','bechi','dedo','chahiye','chahye','chaiye','lena','lo','le','kar','karo','do_']);
+const vnorm=s=>String(s||'').toLowerCase().replace(/(\d)([a-z])/g,'$1 $2').replace(/[^a-z0-9.\s,]+/g,' ').replace(/,/g,' , ').replace(/\s+/g,' ').trim();
+function vlev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const vsim=(a,b)=>a===b?1:(/^\d+$/.test(a)||/^\d+$/.test(b))?0:(b.startsWith(a)&&a.length>=3?.92:1-vlev(a,b)/Math.max(a.length,b.length));   // numbers (model 804) must match exactly
+function vunitWord(t){const k=VUNIT[t];if(k)return k;const packs=listOf('packs').map(x=>x.toLowerCase());return packs.includes(t)?t:null}
+/* split the sentence into items: a number (or "dozen") starts a new item */
+const vNameNum=(words,t)=>{if(!words.length||!/^\d+$/.test(t))return false;const c=vmatch([...words,t]);if(c[0]&&c[0].sc>=.6&&vnorm(c[0].p.name).split(' ').includes(t))return true;
+  // "marker 806" when only 804 and 805 exist: still a model number (3+ digits like the others), not a quantity
+  return t.length>=3&&vmatch(words).some(x=>x.sc>=.6&&vnorm(x.p.name).split(' ').some(w=>/^\d+$/.test(w)&&w.length===t.length))};
+/* the mic sometimes writes "8 0 4" for 804: join the digits back when a product has that number */
+function vjoinDigits(T){const names=new Set(S.products.flatMap(p=>vnorm(p.name).split(' ')).filter(w=>/^\d{2,}$/.test(w))),out=[];
+  for(let i=0;i<T.length;i++){if(/^\d$/.test(T[i])){let j=i,d='';while(j<T.length&&/^\d$/.test(T[j])){d+=T[j];j++}if(d.length>1&&names.has(d)){out.push(d);i=j-1;continue}}out.push(T[i])}return out}
+function vsplit(text){const T=vjoinDigits(vnorm(text).split(' ').filter(Boolean)),segs=[];let cur=null;
+  const numOf=(t,i)=>{if(/^\d+(\.\d+)?$/.test(t))return Number(t);if(!(t in VNUM)&&!VAMB.has(t))return null;
+    const nx=T[i+1],atStart=!cur||(!cur.words.length&&cur.qty==null);if(VAMB.has(t)&&!(nx&&vunitWord(nx))&&!(atStart&&t==='do'))return null;return t in VNUM?VNUM[t]:1};
+  for(let i=0;i<T.length;i++){const t=T[i];
+    if(t===','||VSEP.has(t)){cur=null;continue}
+    if(cur&&vNameNum(cur.words,t)){cur.words.push(t);cur.heard+=' '+t;continue}
+    const q=numOf(t,i);if(q!=null){if(!cur||cur.words.length||cur.qty!=null){cur={qty:q,unit:null,words:[],heard:t};segs.push(cur)}else{cur.qty=q;cur.heard=t}continue}
+    const u=vunitWord(t);if(u&&cur&&!cur.words.length&&!cur.unit){cur.unit=u;cur.heard+=' '+t;continue}
+    if(u&&!cur){cur={qty:null,unit:u,words:[],heard:t};segs.push(cur);continue}
+    if(VFILL.has(t))continue;
+    if(!cur){cur={qty:null,unit:null,words:[],heard:''};segs.push(cur)}cur.words.push(t);cur.heard=(cur.heard+' '+t).trim()}
+  const out=[];for(const s of segs){const prev=out[out.length-1];if(!s.words.length&&prev&&prev.qty==null){prev.qty=s.qty;prev.unit=prev.unit||s.unit;prev.heard+=' '+s.heard;continue}if(s.words.length)out.push(s)}
+  // spoken name first ("ball pen 2 dozen, eraser 5"): the number after a name belongs to that name
+  const firstTok=T.find(t=>t!==','&&!VSEP.has(t)&&!VFILL.has(t));
+  if(firstTok&&!/^\d/.test(firstTok)&&!(firstTok in VNUM)&&!vunitWord(firstTok))return vsplitAfter(T);
+  return out.map(s=>({qty:s.qty==null?1:s.qty,unit:s.unit,words:s.words,heard:s.heard}))}
+function vsplitAfter(T){const segs=[];let cur=null;
+  for(let i=0;i<T.length;i++){const t=T[i];
+    if(t===','||VSEP.has(t)){cur=null;continue}
+    if(cur&&cur.qty==null&&vNameNum(cur.words,t)){cur.words.push(t);cur.heard+=' '+t;continue}
+    const isN=/^\d+(\.\d+)?$/.test(t)||(t in VNUM&&!VAMB.has(t))||(VAMB.has(t)&&T[i+1]&&vunitWord(T[i+1]));
+    if(isN&&cur&&cur.words.length&&cur.qty==null){cur.qty=/^\d/.test(t)?Number(t):(VNUM[t]??1);cur.heard+=' '+t;continue}
+    const u=vunitWord(t);if(u&&cur&&cur.qty!=null&&!cur.unit){cur.unit=u;cur.heard+=' '+t;continue}
+    if(VFILL.has(t)||isN)continue;
+    if(!cur||cur.qty!=null){cur={qty:null,unit:null,words:[],heard:''};segs.push(cur)}cur.words.push(t);cur.heard=(cur.heard+' '+t).trim()}
+  return segs.filter(s=>s.words.length).map(s=>({qty:s.qty==null?1:s.qty,unit:s.unit,words:s.words,heard:s.heard}))}
+/* best matching products for the spoken words (name and SKU), best first */
+/* names a product is known by: its name + "other names" (typed in the product, or learned from choices) */
+const akaOf=p=>String(p.aliases||'').split(',').map(x=>vnorm(x)).filter(Boolean);
+function vscore(words,name){const pw=vnorm(name).split(' ').filter(Boolean);if(!pw.length)return 0;
+  const a=words.reduce((t,w)=>t+Math.max(...pw.map(x=>vsim(w,x))),0)/words.length,c=pw.reduce((t,x)=>t+Math.max(...words.map(w=>vsim(w,x))),0)/pw.length;return a*.65+c*.35}
+function vmatch(words){const q=words.join(' ');
+  return S.products.map(p=>{const aka=akaOf(p);if(vnorm(p.sku)===q||vnorm(p.name)===q||aka.includes(q))return{p,sc:1};
+    return{p,sc:Math.max(vscore(words,p.name),...aka.map(n=>vscore(words,n)*.98))}}).filter(x=>x.sc>.35).sort((a,b)=>b.sc-a.sc).slice(0,5)}
+/* the app learns: words it did not know (or got wrong) + the product you chose = an "other name" for that product */
+function vLearn(r,sku){const phrase=(r.words||[]).join(' ').trim(),p=S.products.find(x=>x.sku===sku);if(!p||phrase.length<2||/^\d+$/.test(phrase))return;
+  if(vnorm(p.name)===phrase||akaOf(p).includes(phrase))return;
+  for(const x of S.products)if(x!==p&&akaOf(x).includes(phrase))x.aliases=akaOf(x).filter(n=>n!==phrase).join(', ');
+  p.aliases=[...akaOf(p),phrase].join(', ');
+  const q=JSON.parse(lsGet('ss-learn')||'[]');q.push([sku,phrase]);lsSet('ss-learn',JSON.stringify(q));sendLearned()}
+async function sendLearned(){if(!S.token||!S.online)return;let q=[];try{q=JSON.parse(lsGet('ss-learn')||'[]')}catch(e){}
+  while(q.length){try{await call('learnName',S.token,q[0][0],q[0][1])}catch(e){if(e.net)break}q.shift();lsSet('ss-learn',JSON.stringify(q))}}
+const vUnitFor=(p,u)=>{if(!u||u==='pcs')return baseUnit(p);const l=unitsOf(p),k=u.toLowerCase();
+  const hit=l.find(x=>x.name.toLowerCase()===k)||l.find(x=>(k==='packet'||k==='pack')&&/^pack/.test(x.name.toLowerCase()));return hit?hit.name:null};
+let VROWS=[];
+function vParse(){const prevRows=VROWS;
+  const handRows=prevRows.filter(r=>r.manual);
+  VROWS=vsplit($('vText').value).map((s,i)=>{const c=vmatch(s.words),old=prevRows.filter(r=>!r.manual)[i];
+    const keep=old&&old.heard===s.heard&&old.touched;if(keep)return old;
+    const tie=c[1]&&c[0].sc-c[1].sc<.04,p=c[0]&&c[0].sc>=.6&&!tie?c[0].p:null,un=p?vUnitFor(p,s.unit):null;
+    return{heard:s.heard,words:s.words,auto:p?p.sku:'',cands:c.map(x=>x.p),sku:p?p.sku:'',qty:s.qty,unit:un||(p?baseUnit(p):''),unitMiss:!!(p&&s.unit&&!un)&&s.unit,which:tie&&c[0].sc>=.6,want:s.unit}});
+  VROWS=VROWS.concat(handRows);vRender()}
+function vRender(){$('vCount').textContent=VROWS.length?VROWS.length+' item'+(VROWS.length===1?'':'s'):'Items';
+  $('vItems').innerHTML=VROWS.length?VROWS.map((r,i)=>{const p=S.products.find(x=>x.sku===r.sku),opts=[...r.cands];if(p&&!opts.includes(p))opts.unshift(p);
+    const rest=S.products.filter(x=>!opts.includes(x)).sort((a,b)=>a.name.localeCompare(b.name));
+    return`<div class="vrow" data-vi="${i}"><select class="vp" aria-label="Product"><option value="">— choose product —</option>${opts.map(x=>`<option value="${esc(x.sku)}"${x.sku===r.sku?' selected':''}>${esc(x.name)}</option>`).join('')}${rest.length?`<optgroup label="All products">${rest.map(x=>`<option value="${esc(x.sku)}">${esc(x.name)}</option>`).join('')}</optgroup>`:''}</select>
+      <input class="vq" type="number" min="1" step="any" inputmode="numeric" value="${num(r.qty)}" aria-label="Quantity">
+      <select class="vu" aria-label="Unit">${p?unitsOf(p).map(u=>`<option value="${esc(u.name)}"${u.name===r.unit?' selected':''}>${esc(ucf(u.name))}</option>`).join(''):'<option value="">Pcs</option>'}</select>
+      <button class="btn sm del vx" type="button" aria-label="Remove">✕</button>
+      ${r.manual?'':!p&&r.which?`<div class="vmiss">Which one for “${esc(r.heard)}”? Choose above.</div>`:!p?`<div class="vmiss">Not sure what “${esc(r.heard)}” is. Choose the product above.</div>`:r.unitMiss?`<div class="vmiss">${esc(p.name)} has no ${esc(ucf(r.unitMiss))}. Check the unit.</div>`:''}</div>`}).join(''):'<p class="note" style="margin:0">Nothing yet.</p>';
+  const ok=VROWS.filter(r=>r.sku).length;$('vAdd').textContent=ok?'Add to bill ('+ok+')':'Add to bill';$('vAdd').disabled=!ok}
+$('vItems').addEventListener('change',e=>{const row=e.target.closest('.vrow');if(!row)return;const r=VROWS[row.dataset.vi];r.touched=true;
+  if(e.target.classList.contains('vp')){r.sku=e.target.value;const p=S.products.find(x=>x.sku===r.sku);r.unit=p?(vUnitFor(p,r.want)||baseUnit(p)):'';r.unitMiss=false;vRender()}
+  else if(e.target.classList.contains('vu'))r.unit=e.target.value;
+  else if(e.target.classList.contains('vq'))r.qty=Math.max(1,num(e.target.value))});
+$('vItems').addEventListener('click',e=>{if(!e.target.closest('.vx'))return;const[gone]=VROWS.splice(Number(e.target.closest('.vrow').dataset.vi),1);
+  if(!gone.manual){vFinal=VROWS.filter(r=>!r.manual).map(r=>r.heard).join(', ');$('vText').value=vFinal}vRender()});
+/* a missing item: add a row by hand and choose the product */
+$('vAddRow').addEventListener('click',()=>{VROWS.push({heard:'',words:[],auto:'',cands:[],sku:'',qty:1,unit:'',manual:true});vRender();
+  const sel=$('vItems').querySelector('.vrow:last-child .vp');if(sel){sel.focus();try{sel.showPicker&&sel.showPicker()}catch(e){}}});
+$('vText').addEventListener('input',()=>{vFinal=$('vText').value;vParse()});
+$('vClear').addEventListener('click',()=>{vStop();vFinal='';$('vText').value='';VROWS=[];vRender()});
+$('vAdd').addEventListener('click',()=>{const rows=VROWS.filter(r=>r.sku);if(!rows.length)return;vStop();
+  for(const r of rows){const p=S.products.find(x=>x.sku===r.sku);if(p)addItem(p,Math.max(1,Math.round(num(r.qty))),r.unit);if(p&&r.sku!==r.auto&&!r.which)vLearn(r,r.sku)}
+  beep(true);flash(rows.length+' item'+(rows.length===1?'':'s')+' added from voice.');$('dVoice').close()});
+/* the speech part */
+const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;let vRec=null,vOn=false,vFinal='';
+function vUI(){$('vMic').classList.toggle('on',vOn);$('vMic').setAttribute('aria-label',vOn?'Stop':'Start speaking');if(vOn)$('vState').textContent='Listening… speak now'}
+function vStop(){if(vRec&&vOn){try{vRec.stop()}catch(e){}}vOn=false;vUI()}
+function vStart(){
+  if(!SRec){$('vState').textContent='Voice is not available in this browser. Use Chrome, or type the items below.';return}
+  if(!S.online){$('vState').textContent='Voice needs internet. You can type the items below.'}
+  vRec=new SRec();vRec.lang='en-IN';vRec.continuous=true;vRec.interimResults=true;vRec.maxAlternatives=1;
+  vRec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],t=r[0].transcript.trim();if(r.isFinal)vFinal+=(vFinal&&t?', ':'')+t;else interim+=' '+t}
+    $('vText').value=(vFinal+(interim.trim()?(vFinal?', ':'')+interim.trim():''));vParse()};
+  vRec.onerror=e=>{vOn=false;vUI();$('vState').textContent={'not-allowed':'Allow the microphone for this app, then tap the mic again.','service-not-allowed':'Allow the microphone for this app, then tap the mic again.','network':'Voice needs internet. You can type the items below.','no-speech':'Did not hear anything. Tap the mic and speak again.','audio-capture':'No microphone found.'}[e.error]||'Voice stopped. Tap the mic to try again.'};
+  vRec.onend=()=>{const was=vOn;vOn=false;vUI();if(was)$('vState').textContent=VROWS.length?'Done. Check the items and tap Add to bill.':'Tap the mic and speak'};
+  try{vRec.start();vOn=true;vUI()}catch(e){$('vState').textContent='Could not start the microphone.'}}
+$('vMic').addEventListener('click',()=>vOn?vStop():vStart());
+$('bMic').addEventListener('click',()=>{vFinal='';$('vText').value='';VROWS=[];vRender();$('vState').textContent='Tap the mic and speak';$('dVoice').showModal();$('dVoice').scrollTop=0;vStart()});
+$('dVoice').addEventListener('close',vStop);
+
 function addItem(p,q,unit){const u=unitOf(p,unit);const ex=draft.items.find(it=>it.sku===p.sku&&String(it.unit||baseUnit(p)).toLowerCase()===u.name.toLowerCase());if(ex)ex.qty=num(ex.qty)+q;else draft.items.push({sku:p.sku,name:p.name,qty:q,unit:u.name,factor:u.factor,rate:rateFor(p,draft.type,u.name)});saveDraft();renderDraft();flash('Added '+q+' '+u.name+' × '+p.name+'.')}
 /* the Unit box next to Qty: lists the chosen product's units with their price for this bill type */
 function fillUnitSel(p){const sel=$('bUnit'),keep=sel.value;if(!p){sel.innerHTML='<option value="">Pcs</option>';return}
@@ -1172,7 +1312,7 @@ function picker(inp,box,getList,rowHtml,onPick,onEnterExact){
   box.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)choose(Number(b.dataset.i))});
   inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,150));
 }
-const prodList=q=>[...S.products].filter(p=>!q||p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q)||String(p.category).toLowerCase().includes(q)||String(p.barcode).toLowerCase()===q).sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.localeCompare(b.name)).slice(0,30);
+const prodList=q=>[...S.products].filter(p=>!q||p.name.toLowerCase().includes(q)||String(p.aliases||'').includes(q)||p.sku.toLowerCase().includes(q)||String(p.category).toLowerCase().includes(q)||String(p.barcode).toLowerCase()===q).sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.localeCompare(b.name)).slice(0,30);
 /* search list: just the product name and its code (STN-001); stock, units and price are not mixed in */
 const prodRow=()=>p=>`<span><b>${esc(p.name)}</b><small>${esc(p.sku)}</small></span>`;
 picker($('bProd'),$('bSug'),prodList,prodRow(p=>rateFor(p,draft.type)),p=>{$('bProd').value=p.name+' ('+p.sku+')';fillUnitSel(p);$('bQty').focus();$('bQty').select()},
@@ -1666,7 +1806,7 @@ async function load(){
   try{if(S.token&&OB.length&&!S.needLogin)await flush();
     const d=await call('getData');setData(d);S.loaded=true;S.online=true;S.cache=false;S.dataAt=Date.now();
     IDB.set('data',{d,at:S.dataAt}).catch(()=>{});
-    applyLocal();if($('banner').dataset.err){$('banner').dataset.err='';flash('')}render()}
+    applyLocal();if($('banner').dataset.err){$('banner').dataset.err='';flash('')}render();sendLearned()}
   catch(e){
     if(e.net){S.online=false;if(!S.loaded)await fromCache();
       if(!S.loaded){$('banner').dataset.err='1';flash('No internet, and no data saved on this phone yet. Open the app once with internet.',true)}
@@ -1732,7 +1872,7 @@ let extraUnits=[];   // packs beyond the first (older products) are kept as they
 const mPrice=(buy,p)=>{const v=buy*(1+p/100);return buy<10?r2(v):Math.round(v)};
 function openProd(p){editing=p?p.sku:null;$('dProdT').textContent=p?'Edit product':'Add product';$('fErr').textContent='';
   const sugg='STN-'+String(S.products.reduce((m,x)=>{const n=parseInt(String(x.sku).replace(/\D/g,''),10);return isFinite(n)?Math.max(m,n):m},0)+1).padStart(3,'0');
-  $('fSku').value=p?p.sku:sugg;$('fSku').readOnly=!!p;$('fName').value=p?.name||'';$('fCat').value=p?.category||'';$('fBc').value=p?.barcode||'';
+  $('fSku').value=p?p.sku:sugg;$('fSku').readOnly=!!p;$('fName').value=p?.name||'';$('fAka').value=p?.aliases||'';$('fCat').value=p?.category||'';$('fBc').value=p?.barcode||'';
   $('fOpen').value=p?.opening??0;$('fReo').value=p?.reorder??10;
   fillSel($('fUnit'),listOf('units'),p?baseUnit(p):'Pcs');
   const u=(p?.units||[])[0]||null,f=u?num(u.factor):0,packs=listOf('packs');extraUnits=(p?.units||[]).slice(1);
@@ -1821,7 +1961,7 @@ $('prodForm').addEventListener('submit',async e=>{e.preventDefault();
   const bcv=$('fBc').value.trim(),clash=bcv&&S.products.find(x=>x.barcode===bcv&&x.sku!==sku);
   if(clash){$('fErr').textContent='This barcode is already on '+clash.name+'.';return}
   let units;try{units=readUnits()}catch(err){$('fErr').textContent=err.message;return}
-  const doc={units,sku,name:$('fName').value.trim(),category:$('fCat').value.trim(),unit:$('fUnit').value,sale:num($('fSale').value),wholesale:num($('fWs').value),purchase:num($('fBuy').value),opening:Math.round(num($('fOpen').value)),reorder:Math.round(num($('fReo').value)),barcode:$('fBc').value.trim()};
+  const doc={units,aliases:$('fAka').value.trim().toLowerCase(),sku,name:$('fName').value.trim(),category:$('fCat').value.trim(),unit:$('fUnit').value,sale:num($('fSale').value),wholesale:num($('fWs').value),purchase:num($('fBuy').value),opening:Math.round(num($('fOpen').value)),reorder:Math.round(num($('fReo').value)),barcode:$('fBc').value.trim()};
   $('fErr').textContent='Saving…';
   if(await write('saveProduct',[doc,!editing],'Product saved.'))$('dProd').close();else $('fErr').textContent=''});
 $('pBody').addEventListener('click',e=>{const ed=e.target.dataset.edit,dp=e.target.dataset.delp;
@@ -1903,7 +2043,7 @@ const UR_WORDS={
 'Product saved.':'پروڈکٹ محفوظ ہو گئی۔','Product deleted.':'پروڈکٹ حذف ہو گئی۔','Customer saved.':'کسٹمر محفوظ ہو گیا۔','Customer deleted.':'کسٹمر حذف ہو گیا۔','Payment deleted.':'ادائیگی حذف ہو گئی۔','Entry deleted.':'اندراج حذف ہو گیا۔','Return deleted.':'واپسی حذف ہو گئی۔','Expense deleted.':'خرچہ حذف ہو گیا۔','Shop details saved.':'دکان کی تفصیل محفوظ ہو گئی۔',
 'Add at least one item first.':'پہلے کم از کم ایک چیز شامل کریں۔','Product not found. Pick it from the list.':'پروڈکٹ نہیں ملی۔ فہرست سے منتخب کریں۔','Enter how many to return.':'لکھیں کتنی واپس کرنی ہیں۔','Choose the customer from the list.':'فہرست سے کسٹمر منتخب کریں۔','Please log in as admin first.':'پہلے لاگ ان کریں۔','Your login expired. Tap Login again.':'لاگ ان ختم ہو گیا۔ دوبارہ لاگ ان کریں۔',
 'Only an admin can do this.':'یہ کام صرف ایڈمن کر سکتا ہے۔','Wrong PIN.':'غلط پن۔','No internet connection.':'انٹرنیٹ کنکشن نہیں۔','Could not reach Google. Try again.':'گوگل سے رابطہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔',
-'It will go into the khata after an admin approves it.':'ایڈمن کی منظوری کے بعد یہ کھاتے میں شامل ہوگا۔','Thank You For Shopping With Us!':'خریداری کا شکریہ!','Manual':'خود لکھیں',"Adjust (Damage / Loss)":"ایڈجسٹ (ٹوٹا / گم)","Supplier (optional)":"سپلائر (اختیاری)","Paid now (Rs)":"ابھی ادا (روپے)","Change":"تبدیلی","− Less":"− کم","+ More":"+ زیادہ","Reason":"وجہ","Damaged":"ٹوٹا / خراب","Lost":"گم","Count correction":"گنتی کی درستی","Used in shop":"دکان میں استعمال","Save adjust":"محفوظ کریں","Suppliers":"سپلائرز","Add supplier":"سپلائر شامل کریں","Total to pay suppliers":"سپلائرز کو کل دینا","Paid to suppliers this month":"اس مہینے سپلائرز کو ادا","To pay":"دینا ہے","Supplier / note":"سپلائر / نوٹ","Cash closing":"گلہ بند کرنا","Cash Closing":"گلہ","Cash":"نقد","Count the galla at the end of the day":"دن کے آخر میں گلہ گنیں","Opening cash (Rs)":"صبح کا نقد (روپے)","Cash counted in galla (Rs)":"گلے میں گنا ہوا نقد (روپے)","Save closing":"محفوظ کریں","Past closings":"پچھلے حساب","Expected":"ہونا چاہیے","Counted":"گنا","Difference":"فرق","By":"کس نے","History":"ریکارڈ","Refresh":"تازہ کریں","Who edited, deleted or approved what. Only admins can see this.":"کس نے کیا بدلا، حذف یا منظور کیا۔ صرف ایڈمن دیکھ سکتے ہیں۔","Search name, bill no., product":"نام، بل نمبر، پروڈکٹ تلاش کریں","All changes":"تمام تبدیلیاں","Deletes":"حذف","Edits":"تبدیلیاں","Approvals":"منظوریاں","Price changes":"قیمت کی تبدیلی","Stock adjust":"اسٹاک ایڈجسٹ","When":"کب","What":"کیا","Edit supplier":"سپلائر میں تبدیلی","Old balance to pay (Rs)":"پرانا بقایا جو دینا ہے (روپے)","What the shop already owed this supplier before using the app.":"ایپ سے پہلے اس سپلائر کا جو دینا تھا۔","Save supplier":"سپلائر محفوظ کریں","Pay supplier":"سپلائر کو ادائیگی","Amount paid (Rs)":"ادا کی گئی رقم (روپے)","Supplier khata":"سپلائر کھاتہ","Bought +":"خریدا +","Share full khata (image)":"پورا کھاتہ بھیجیں (تصویر)","Paid by":"ادائیگی","Opening cash":"صبح کا نقد","Cash that should be in galla":"گلے میں جتنا ہونا چاہیے","Bills paid in cash":"بلوں کا نقد","Khata payments in cash":"کھاتے کی نقد ادائیگیاں","Cash given back (returns)":"واپسی پر نقد دیا","Paid for stock in":"مال کی خریداری پر ادا","Paid to suppliers in cash":"سپلائرز کو نقد دیا","Stock lost / damaged":"گم / خراب مال","Stock found":"ملا ہوا مال","Supplier saved.":"سپلائر محفوظ ہو گیا۔","Supplier deleted.":"سپلائر حذف ہو گیا۔","Stock adjusted.":"اسٹاک ایڈجسٹ ہو گیا۔","Cash closing saved.":"گلے کا حساب محفوظ ہو گیا۔","Closing deleted.":"حساب حذف ہو گیا۔","✓ Galla is correct.":"✓ گلہ پورا ہے۔","Count the cash and write it first.":"پہلے نقد گن کر لکھیں۔","Old balance":"پرانا بقایا","Paid with stock in":"مال کے ساتھ ادا","No suppliers yet. Add the people you buy stock from.":"ابھی کوئی سپلائر نہیں۔ جن سے مال لیتے ہیں انہیں شامل کریں۔","No supplier matches.":"کوئی سپلائر نہیں ملا۔","No closings yet.":"ابھی کوئی حساب نہیں۔","History needs internet.":"ریکارڈ کے لیے انٹرنیٹ چاہیے۔","Nothing here yet. Edits, deletes and approvals made from now on are listed here.":"ابھی کچھ نہیں۔ اب سے تبدیلیاں، حذف اور منظوریاں یہاں آئیں گی۔","Making khata image…":"کھاتے کی تصویر بن رہی ہے…","Khata image saved to your Downloads. Attach it in WhatsApp.":"کھاتے کی تصویر ڈاؤن لوڈز میں محفوظ ہو گئی۔ واٹس ایپ میں لگائیں۔","Paid in full":"پورا ادا","Entry deleted.":"اندراج حذف ہو گیا۔","Payment deleted.":"ادائیگی حذف ہو گئی۔",'This phone':'یہ فون','not set':'ابھی طے نہیں',"Offline login works only with the PIN of this phone's owner:":'آف لائن لاگ ان صرف اس فون کے مالک کے پن سے ہوتا ہے:','The first person who logs in on this phone with internet becomes its owner. Others can still log in here when there is internet.':'جو شخص اس فون پر پہلی بار انٹرنیٹ کے ساتھ لاگ ان کرے وہ اس کا مالک بنتا ہے۔ باقی لوگ انٹرنیٹ ہو تو یہاں لاگ ان کر سکتے ہیں۔','Change phone owner':'فون کا مالک بدلیں','Done. The next person who logs in on this phone with internet becomes its owner.':'ہو گیا۔ اگلا شخص جو انٹرنیٹ کے ساتھ اس فون پر لاگ ان کرے گا وہ مالک بنے گا۔','No internet. Log in once with internet first; that person becomes the owner of this phone.':'انٹرنیٹ نہیں۔ پہلے ایک بار انٹرنیٹ کے ساتھ لاگ ان کریں؛ وہی اس فون کا مالک بنے گا۔','This is saved on the phone and not sent yet. Do this after it reaches the Google Sheet.':'یہ فون میں محفوظ ہے اور ابھی بھیجا نہیں گیا۔ گوگل شیٹ میں پہنچنے کے بعد یہ کام کریں۔','This needs internet. New bills, payments, customers, expenses and stock-in can be saved offline.':'اس کے لیے انٹرنیٹ چاہیے۔ نیا بل، ادائیگی، کسٹمر، خرچہ اور اسٹاک آمد آف لائن محفوظ ہو سکتے ہیں۔','More than 1 day old. Connect to internet.':'ایک دن سے پرانا ڈیٹا۔ انٹرنیٹ چلائیں۔','Retry':'دوبارہ','Remove':'ہٹائیں','No internet, and no data saved on this phone yet. Open the app once with internet.':'انٹرنیٹ نہیں اور اس فون میں ابھی ڈیٹا محفوظ نہیں۔ ایک بار انٹرنیٹ کے ساتھ ایپ کھولیں۔','This customer has saved bills or payments that are not sent yet.':'اس کسٹمر کے کچھ بل یا ادائیگیاں ابھی بھیجی نہیں گئیں۔','Purchase':'خریداری','Profit %':'منافع %','Sale price':'فروخت کی قیمت','Pcs in 1 pack':'1 پیک میں عدد','Retail %':'ریٹیل %','Wholesale %':'ہول سیل %','Retail % (other)':'ریٹیل % (دوسرا)','Wholesale % (other)':'ہول سیل % (دوسرا)','No pack (single piece)':'کوئی پیک نہیں (ایک عدد)','Enter the product name.':'پروڈکٹ کا نام لکھیں۔','Enter the retail sale price.':'ریٹیل قیمت لکھیں۔','Tap to choose':'منتخب کرنے کے لیے ٹیپ کریں','Made by users. They count in khata, stock and reports after an admin approves them.':'یوزرز کی بنائی گئی چیزیں۔ ایڈمن کی منظوری کے بعد یہ کھاتے، اسٹاک اور رپورٹس میں شامل ہوں گی۔','New customer':'نیا کسٹمر','Approve customer':'کسٹمر منظور کریں','Deleted.':'حذف ہو گیا۔','Customer approved.':'کسٹمر منظور ہو گیا۔','Payment approved. Khata updated.':'ادائیگی منظور ہو گئی۔ کھاتہ اپ ڈیٹ ہو گیا۔','Return approved. Stock and khata updated.':'واپسی منظور ہو گئی۔ اسٹاک اور کھاتہ اپ ڈیٹ ہو گئے۔','Customer saved. It will be added after an admin approves it.':'کسٹمر محفوظ ہو گیا۔ ایڈمن کی منظوری کے بعد شامل ہوگا۔','Return saved. It will count after an admin approves it.':'واپسی محفوظ ہو گئی۔ ایڈمن کی منظوری کے بعد شامل ہوگی۔','Customer waiting for admin approval':'کسٹمر ایڈمن کی منظوری کے انتظار میں','Other %':'دوسرا %','Single unit price':'ایک عدد کی قیمت','Packs':'پیک','Units':'یونٹ','New name':'نیا نام','Save':'محفوظ کریں','Saved.':'محفوظ ہو گیا۔','Name':'نام','Keep at least one name.':'کم از کم ایک نام رکھیں۔','Write how many units are in 1 pack.':'لکھیں 1 پیک میں کتنے عدد ہیں۔','Pack and unit cannot be the same.':'پیک اور یونٹ ایک جیسے نہیں ہو سکتے۔','Purchase price (Rs)':'قیمت خرید (روپے)','Retail price (Rs)':'ریٹیل قیمت (روپے)','Wholesale price (Rs)':'ہول سیل قیمت (روپے)','Pending':'زیر التوا','Waiting':'انتظار',
+'It will go into the khata after an admin approves it.':'ایڈمن کی منظوری کے بعد یہ کھاتے میں شامل ہوگا۔','Thank You For Shopping With Us!':'خریداری کا شکریہ!','Manual':'خود لکھیں','+ Add item':'+ آئٹم شامل کریں',"Other names (optional)":"دوسرے نام (اختیاری)","e.g. rubber, mitane wala":"مثلاً rubber, mitane wala","What customers also call it. Comma between names. Used by search and voice.":"گاہک اسے اور کیا کہتے ہیں۔ ناموں کے بیچ کوما لگائیں۔ تلاش اور آواز میں کام آتا ہے۔","All products":"تمام پروڈکٹس","Speak items":"بول کر آئٹم","Tap the mic and speak":"مائیک دبائیں اور بولیں","What I heard":"جو سنا","Or type here: 2 dozen pen, 3 eraser":"یا یہاں لکھیں: 2 dozen pen, 3 eraser","Add to bill":"بل میں ڈالیں","— choose product —":"— پروڈکٹ چنیں —","Nothing yet.":"ابھی کچھ نہیں۔","Listening… speak now":"سن رہا ہے… بولیں","Voice needs internet. You can type the items below.":"آواز کے لیے انٹرنیٹ چاہیے۔ نیچے لکھ بھی سکتے ہیں۔","Allow the microphone for this app, then tap the mic again.":"اس ایپ کو مائیک کی اجازت دیں، پھر دوبارہ مائیک دبائیں۔","Did not hear anything. Tap the mic and speak again.":"کچھ سنائی نہیں دیا۔ مائیک دبا کر دوبارہ بولیں۔","No microphone found.":"مائیک نہیں ملا۔","Voice stopped. Tap the mic to try again.":"آواز رک گئی۔ دوبارہ مائیک دبائیں۔","Could not start the microphone.":"مائیک شروع نہیں ہو سکا۔","Done. Check the items and tap Add to bill.":"ہو گیا۔ آئٹم دیکھیں اور “بل میں ڈالیں” دبائیں۔","Voice is not available in this browser. Use Chrome, or type the items below.":"اس براؤزر میں آواز نہیں چلتی۔ کروم استعمال کریں یا نیچے لکھیں۔","Adjust (Damage / Loss)":"ایڈجسٹ (ٹوٹا / گم)","Supplier (optional)":"سپلائر (اختیاری)","Paid now (Rs)":"ابھی ادا (روپے)","Change":"تبدیلی","− Less":"− کم","+ More":"+ زیادہ","Reason":"وجہ","Damaged":"ٹوٹا / خراب","Lost":"گم","Count correction":"گنتی کی درستی","Used in shop":"دکان میں استعمال","Save adjust":"محفوظ کریں","Suppliers":"سپلائرز","Add supplier":"سپلائر شامل کریں","Total to pay suppliers":"سپلائرز کو کل دینا","Paid to suppliers this month":"اس مہینے سپلائرز کو ادا","To pay":"دینا ہے","Supplier / note":"سپلائر / نوٹ","Cash closing":"گلہ بند کرنا","Cash Closing":"گلہ","Cash":"نقد","Count the galla at the end of the day":"دن کے آخر میں گلہ گنیں","Opening cash (Rs)":"صبح کا نقد (روپے)","Cash counted in galla (Rs)":"گلے میں گنا ہوا نقد (روپے)","Save closing":"محفوظ کریں","Past closings":"پچھلے حساب","Expected":"ہونا چاہیے","Counted":"گنا","Difference":"فرق","By":"کس نے","History":"ریکارڈ","Refresh":"تازہ کریں","Who edited, deleted or approved what. Only admins can see this.":"کس نے کیا بدلا، حذف یا منظور کیا۔ صرف ایڈمن دیکھ سکتے ہیں۔","Search name, bill no., product":"نام، بل نمبر، پروڈکٹ تلاش کریں","All changes":"تمام تبدیلیاں","Deletes":"حذف","Edits":"تبدیلیاں","Approvals":"منظوریاں","Price changes":"قیمت کی تبدیلی","Stock adjust":"اسٹاک ایڈجسٹ","When":"کب","What":"کیا","Edit supplier":"سپلائر میں تبدیلی","Old balance to pay (Rs)":"پرانا بقایا جو دینا ہے (روپے)","What the shop already owed this supplier before using the app.":"ایپ سے پہلے اس سپلائر کا جو دینا تھا۔","Save supplier":"سپلائر محفوظ کریں","Pay supplier":"سپلائر کو ادائیگی","Amount paid (Rs)":"ادا کی گئی رقم (روپے)","Supplier khata":"سپلائر کھاتہ","Bought +":"خریدا +","Share full khata (image)":"پورا کھاتہ بھیجیں (تصویر)","Paid by":"ادائیگی","Opening cash":"صبح کا نقد","Cash that should be in galla":"گلے میں جتنا ہونا چاہیے","Bills paid in cash":"بلوں کا نقد","Khata payments in cash":"کھاتے کی نقد ادائیگیاں","Cash given back (returns)":"واپسی پر نقد دیا","Paid for stock in":"مال کی خریداری پر ادا","Paid to suppliers in cash":"سپلائرز کو نقد دیا","Stock lost / damaged":"گم / خراب مال","Stock found":"ملا ہوا مال","Supplier saved.":"سپلائر محفوظ ہو گیا۔","Supplier deleted.":"سپلائر حذف ہو گیا۔","Stock adjusted.":"اسٹاک ایڈجسٹ ہو گیا۔","Cash closing saved.":"گلے کا حساب محفوظ ہو گیا۔","Closing deleted.":"حساب حذف ہو گیا۔","✓ Galla is correct.":"✓ گلہ پورا ہے۔","Count the cash and write it first.":"پہلے نقد گن کر لکھیں۔","Old balance":"پرانا بقایا","Paid with stock in":"مال کے ساتھ ادا","No suppliers yet. Add the people you buy stock from.":"ابھی کوئی سپلائر نہیں۔ جن سے مال لیتے ہیں انہیں شامل کریں۔","No supplier matches.":"کوئی سپلائر نہیں ملا۔","No closings yet.":"ابھی کوئی حساب نہیں۔","History needs internet.":"ریکارڈ کے لیے انٹرنیٹ چاہیے۔","Nothing here yet. Edits, deletes and approvals made from now on are listed here.":"ابھی کچھ نہیں۔ اب سے تبدیلیاں، حذف اور منظوریاں یہاں آئیں گی۔","Making khata image…":"کھاتے کی تصویر بن رہی ہے…","Khata image saved to your Downloads. Attach it in WhatsApp.":"کھاتے کی تصویر ڈاؤن لوڈز میں محفوظ ہو گئی۔ واٹس ایپ میں لگائیں۔","Paid in full":"پورا ادا","Entry deleted.":"اندراج حذف ہو گیا۔","Payment deleted.":"ادائیگی حذف ہو گئی۔",'This phone':'یہ فون','not set':'ابھی طے نہیں',"Offline login works only with the PIN of this phone's owner:":'آف لائن لاگ ان صرف اس فون کے مالک کے پن سے ہوتا ہے:','The first person who logs in on this phone with internet becomes its owner. Others can still log in here when there is internet.':'جو شخص اس فون پر پہلی بار انٹرنیٹ کے ساتھ لاگ ان کرے وہ اس کا مالک بنتا ہے۔ باقی لوگ انٹرنیٹ ہو تو یہاں لاگ ان کر سکتے ہیں۔','Change phone owner':'فون کا مالک بدلیں','Done. The next person who logs in on this phone with internet becomes its owner.':'ہو گیا۔ اگلا شخص جو انٹرنیٹ کے ساتھ اس فون پر لاگ ان کرے گا وہ مالک بنے گا۔','No internet. Log in once with internet first; that person becomes the owner of this phone.':'انٹرنیٹ نہیں۔ پہلے ایک بار انٹرنیٹ کے ساتھ لاگ ان کریں؛ وہی اس فون کا مالک بنے گا۔','This is saved on the phone and not sent yet. Do this after it reaches the Google Sheet.':'یہ فون میں محفوظ ہے اور ابھی بھیجا نہیں گیا۔ گوگل شیٹ میں پہنچنے کے بعد یہ کام کریں۔','This needs internet. New bills, payments, customers, expenses and stock-in can be saved offline.':'اس کے لیے انٹرنیٹ چاہیے۔ نیا بل، ادائیگی، کسٹمر، خرچہ اور اسٹاک آمد آف لائن محفوظ ہو سکتے ہیں۔','More than 1 day old. Connect to internet.':'ایک دن سے پرانا ڈیٹا۔ انٹرنیٹ چلائیں۔','Retry':'دوبارہ','Remove':'ہٹائیں','No internet, and no data saved on this phone yet. Open the app once with internet.':'انٹرنیٹ نہیں اور اس فون میں ابھی ڈیٹا محفوظ نہیں۔ ایک بار انٹرنیٹ کے ساتھ ایپ کھولیں۔','This customer has saved bills or payments that are not sent yet.':'اس کسٹمر کے کچھ بل یا ادائیگیاں ابھی بھیجی نہیں گئیں۔','Purchase':'خریداری','Profit %':'منافع %','Sale price':'فروخت کی قیمت','Pcs in 1 pack':'1 پیک میں عدد','Retail %':'ریٹیل %','Wholesale %':'ہول سیل %','Retail % (other)':'ریٹیل % (دوسرا)','Wholesale % (other)':'ہول سیل % (دوسرا)','No pack (single piece)':'کوئی پیک نہیں (ایک عدد)','Enter the product name.':'پروڈکٹ کا نام لکھیں۔','Enter the retail sale price.':'ریٹیل قیمت لکھیں۔','Tap to choose':'منتخب کرنے کے لیے ٹیپ کریں','Made by users. They count in khata, stock and reports after an admin approves them.':'یوزرز کی بنائی گئی چیزیں۔ ایڈمن کی منظوری کے بعد یہ کھاتے، اسٹاک اور رپورٹس میں شامل ہوں گی۔','New customer':'نیا کسٹمر','Approve customer':'کسٹمر منظور کریں','Deleted.':'حذف ہو گیا۔','Customer approved.':'کسٹمر منظور ہو گیا۔','Payment approved. Khata updated.':'ادائیگی منظور ہو گئی۔ کھاتہ اپ ڈیٹ ہو گیا۔','Return approved. Stock and khata updated.':'واپسی منظور ہو گئی۔ اسٹاک اور کھاتہ اپ ڈیٹ ہو گئے۔','Customer saved. It will be added after an admin approves it.':'کسٹمر محفوظ ہو گیا۔ ایڈمن کی منظوری کے بعد شامل ہوگا۔','Return saved. It will count after an admin approves it.':'واپسی محفوظ ہو گئی۔ ایڈمن کی منظوری کے بعد شامل ہوگی۔','Customer waiting for admin approval':'کسٹمر ایڈمن کی منظوری کے انتظار میں','Other %':'دوسرا %','Single unit price':'ایک عدد کی قیمت','Packs':'پیک','Units':'یونٹ','New name':'نیا نام','Save':'محفوظ کریں','Saved.':'محفوظ ہو گیا۔','Name':'نام','Keep at least one name.':'کم از کم ایک نام رکھیں۔','Write how many units are in 1 pack.':'لکھیں 1 پیک میں کتنے عدد ہیں۔','Pack and unit cannot be the same.':'پیک اور یونٹ ایک جیسے نہیں ہو سکتے۔','Purchase price (Rs)':'قیمت خرید (روپے)','Retail price (Rs)':'ریٹیل قیمت (روپے)','Wholesale price (Rs)':'ہول سیل قیمت (روپے)','Pending':'زیر التوا','Waiting':'انتظار',
 'Piece unit (smallest)':'عدد کا یونٹ (سب سے چھوٹا)','Purchase price per piece (Rs)':'فی عدد قیمت خرید (روپے)','Retail price per piece (Rs)':'فی عدد ریٹیل قیمت (روپے)','Wholesale price per piece (Rs)':'فی عدد ہول سیل قیمت (روپے)','Pack units (dozen, dabbi, box…)':'پیک یونٹ (درجن، ڈبی، ڈبہ…)','+ Add Pack (Dozen / Dabbi / Box)':'+ پیک شامل کریں (درجن / ڈبی / ڈبہ)','Pack':'پیک','Pcs in it':'اس میں عدد','No pack':'کوئی پیک نہیں','Other…':'دوسرا…','Pack name':'پیک کا نام','Dozen':'درجن','Dabbi':'ڈبی','Box':'ڈبہ','Remove':'ہٹائیں','Pack name':'پیک کا نام','Pieces in 1 pack':'1 پیک میں عدد','Retail price per pack (Rs)':'فی پیک ریٹیل قیمت (روپے)','Wholesale price per pack (Rs)':'فی پیک ہول سیل قیمت (روپے)','dozen, dabbi, box…':'درجن، ڈبی، ڈبہ…',
 'Write how many pieces are in 1 pack. The pack price fills in by itself from the piece price; you can change it. If you type the pack price first, the piece price is worked out.':'لکھیں 1 پیک میں کتنے عدد ہیں۔ پیک کی قیمت فی عدد قیمت سے خود لگ جائے گی، آپ بدل سکتے ہیں۔ اگر پہلے پیک کی قیمت لکھیں تو فی عدد قیمت خود نکل آئے گی۔','✕ Remove':'✕ ہٹائیں','Auto':'خودکار','dozen, box, dabbi…':'درجن، ڈبہ، ڈبی…',
 'Stock is counted in the main unit. Example: 1 dozen = 12 pcs. Leave a price empty to use main price × quantity.':'اسٹاک بنیادی یونٹ میں گنا جاتا ہے۔ مثال: 1 درجن = 12 عدد۔ قیمت خالی چھوڑیں تو بنیادی قیمت × تعداد لگے گی۔',
@@ -1931,7 +2071,7 @@ const UR_PAT=[
  [/^Total (Rs [\d,]+)( · (\d+) (.+) into stock)?$/,m=>'کل '+m[1]+(m[2]?' · '+m[3]+' '+m[4]+' اسٹاک میں':'')],[/^(Rs [\d,]+) added to (.+)'s khata$/,m=>m[1]+' '+m[2]+' کے کھاتے میں'],
  [/^Update purchase price: (Rs [\d,]+) → (Rs [\d,]+) per (.+)$/,m=>'قیمت خرید بدلیں: '+m[1]+' ← '+m[2]+' فی '+m[3]],[/^Quantity \((.+)\)$/,m=>'تعداد ('+m[1]+')'],
  [/^In stock now: (.+)$/,m=>'ابھی اسٹاک: '+m[1]],[/^From the closing of (.+)$/,m=>m[1]+' کے حساب سے'],[/^Saved by (.+)$/,m=>'محفوظ کیا: '+m[1]],[/^Added (\d+) (\S+) × (.+)\.$/,m=>m[1]+' '+m[2]+' × '+m[3]+' شامل ہو گیا۔'],
- [/^([+−]) (.+)$/,m=>{const t=tw(m[2]);return t?m[1]+' '+t:null}],[/^Profit: (.+) Each$/,m=>'منافع: '+m[1]+' فی عدد'],[/^(.+?) · stock (-?\d+)(.*)$/,m=>m[1]+' · اسٹاک '+m[2]+m[3]],[/^Only (-?\d+)(.*) in stock$/,m=>'اسٹاک میں صرف '+m[1]+m[2]],[/^Contains \((.+)\)$/,m=>'اس میں ('+m[1]+')'],
+ [/^([+−]) (.+)$/,m=>{const t=tw(m[2]);return t?m[1]+' '+t:null}],[/^Add to bill \((\d+)\)$/,m=>'بل میں ڈالیں ('+m[1]+')'],[/^(\d+) items? added from voice\.$/,m=>m[1]+' آئٹم آواز سے شامل ہو گئے۔'],[/^(\d+) items?$/,m=>m[1]+' آئٹم'],[/^Profit: (.+) Each$/,m=>'منافع: '+m[1]+' فی عدد'],[/^(.+?) · stock (-?\d+)(.*)$/,m=>m[1]+' · اسٹاک '+m[2]+m[3]],[/^Only (-?\d+)(.*) in stock$/,m=>'اسٹاک میں صرف '+m[1]+m[2]],[/^Contains \((.+)\)$/,m=>'اس میں ('+m[1]+')'],
  [/^\+ Add “(.+)” as new customer$/,m=>'+ “'+m[1]+'” کو نیا کسٹمر بنائیں'],[/^Save name and phone for khata$/,()=>'کھاتے کے لیے نام اور فون محفوظ کریں'],[/^\+ Add “(.+)”$/,m=>'+ “'+m[1]+'” شامل کریں'],
  [/^(\d+)% over purchase$/,m=>'قیمت خرید پر '+m[1]+'%'],[/^\+ Add Previous Pending \($/,()=>'+ پچھلا بقایا شامل کریں ('],
  [/^Could not save: (.+)$/,m=>'محفوظ نہیں ہو سکا: '+(tw(m[1])||m[1])],[/^Could not load data: (.+)$/,m=>'ڈیٹا لوڈ نہیں ہو سکا: '+(tw(m[1])||m[1])],
