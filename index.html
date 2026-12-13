@@ -1051,7 +1051,7 @@ const prodList=q=>[...S.products].filter(p=>!q||p.name.toLowerCase().includes(q)
 /* search list: just the product name and its code (STN-001); stock, units and price are not mixed in */
 const prodRow=()=>p=>`<span><b>${esc(p.name)}</b><small>${esc(p.sku)}</small></span>`;
 picker($('bProd'),$('bSug'),prodList,prodRow(p=>rateFor(p,draft.type)),p=>{$('bProd').value=p.name+' ('+p.sku+')';fillUnitSel(p);$('bQty').focus();$('bQty').select()},
-  v=>{const p=byBarcode(v);if(p&&p.barcode&&p.barcode.toLowerCase()===v.toLowerCase()){$('bProd').value='';addItem(p,Math.max(1,Math.round(num($('bQty').value))));$('bQty').value=1;return true}return false});
+  v=>{const p=byBarcode(v);if(p&&p.barcode&&p.barcode.toLowerCase()===v.toLowerCase()){beep(true);$('bProd').value='';addItem(p,Math.max(1,Math.round(num($('bQty').value))));$('bQty').value=1;return true}return false});
 picker($('siProd'),$('siSug'),prodList,prodRow(p=>num(p.purchase)),p=>{$('siProd').value=p.name+' ('+p.sku+')';$('siPrice').value=num(p.purchase);$('siQty').focus()});
 picker($('bCust'),$('bCustSug'),q=>{const bal=balances();const l=S.customers.filter(c=>!q||c.name.toLowerCase().includes(q)||String(c.phone).includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,30).map(c=>({c,bal:bal[c.id]}));
     const typed=$('bCust').value.trim();if(typed&&!S.customers.some(c=>c.name.toLowerCase()===typed.toLowerCase()))l.push({add:typed});l.push({walk:1});return l},
@@ -1272,7 +1272,16 @@ $('pmBody').addEventListener('click',e=>{const id=e.target.dataset.delpay;if(id)
 
 /* ---------- barcode scanning ---------- */
 let scanStream=null,scanTimer=null,scanCb=null;
-async function startScan(cb){scanCb=cb;$('scanMsg').textContent='Starting camera…';$('dScan').showModal();
+/* scanner sound: short high beep when a code is read, low double buzz when the product is not found (plus a small vibration) */
+let AC=null;
+function audioUnlock(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function beep(ok=true){
+  try{audioUnlock();if(AC){const t=AC.currentTime,tones=ok?[[0,.12]]:[[0,.12],[.18,.12]];
+    for(const[st,len]of tones){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=ok?2000:380;
+      g.gain.setValueAtTime(.0001,t+st);g.gain.exponentialRampToValueAtTime(.2,t+st+.01);g.gain.exponentialRampToValueAtTime(.0001,t+st+len);
+      o.connect(g);g.connect(AC.destination);o.start(t+st);o.stop(t+st+len+.02)}}}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(ok?70:[70,60,70])}catch(e){}}
+async function startScan(cb){scanCb=cb;audioUnlock();$('scanMsg').textContent='Starting camera…';$('dScan').showModal();
   if(!('BarcodeDetector' in window)){$('scanMsg').textContent='Camera scanning works in Chrome on Android phones. On this device, type the barcode in the box, or use a USB/Bluetooth barcode scanner (it types the code and presses Enter for you).';return}
   try{const want=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','itf','codabar','qr_code'];
     let fm=want;try{const sup=await BarcodeDetector.getSupportedFormats();fm=want.filter(f=>sup.includes(f))}catch(e){}
@@ -1284,8 +1293,8 @@ async function startScan(cb){scanCb=cb;$('scanMsg').textContent='Starting camera
 function stopScan(){clearTimeout(scanTimer);if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}$('scanVideo').srcObject=null}
 $('scanClose').addEventListener('click',()=>{stopScan();$('dScan').close()});
 $('dScan').addEventListener('close',stopScan);
-$('bScan').addEventListener('click',()=>startScan(code=>{const p=byBarcode(code);if(p)addItem(p,Math.max(1,Math.round(num($('bQty').value))));else flash('No product has barcode '+code+'. Add it to a product in Products → Edit.',true)}));
-$('fScan').addEventListener('click',()=>{const d=$('dProd');startScan(code=>{$('fBc').value=code;if(!d.open)d.showModal()})});
+$('bScan').addEventListener('click',()=>startScan(code=>{const p=byBarcode(code);beep(!!p);if(p)addItem(p,Math.max(1,Math.round(num($('bQty').value))));else flash('No product has barcode '+code+'. Add it to a product in Products → Edit.',true)}));
+$('fScan').addEventListener('click',()=>{const d=$('dProd');startScan(code=>{beep(true);$('fBc').value=code;if(!d.open)d.showModal()})});
 
 /* ---------- helpers ---------- */
 function flash(msg,bad){$('banner').textContent=msg;$('banner').style.color=bad?'var(--red)':'';clearTimeout(flash.t);if(msg&&!bad)flash.t=setTimeout(()=>$('banner').textContent='',5000);if(msg&&innerWidth<700)$('banner').scrollIntoView({block:'nearest'})}
