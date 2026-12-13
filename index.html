@@ -80,6 +80,7 @@ nav svg,nav .sm,nav a.more{display:none}
 .note{font-size:13px;color:var(--mute)}
 .banner{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--panel);font-size:14px}
 .banner:empty{display:none}
+label.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);font-weight:500}label.chk input{width:18px;height:18px;min-height:0;margin:0}
 .netbar{margin:12px 0 0;padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:600;display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;background:light-dark(#eef2f7,#1f2530);color:var(--ink)}
 .netbar.warn{background:light-dark(#fff1c2,#3a3216);color:light-dark(#8a5a00,#ffd23f)}
 .netbar.bad{background:light-dark(#fde4e8,#3d1820);color:var(--pink)}
@@ -257,6 +258,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
         <div style="margin-top:6px;font-weight:600" id="totLbl">Total</div>
         <div class="big" id="sTotal">Rs 0</div>
         <div class="row"><span id="paidLbl">Paid Now (Rs)</span><input id="bPaid" type="number" min="0" inputmode="numeric"></div>
+        <div class="row"><span>Paid by</span><select id="bMethod" style="width:130px;min-height:36px;background:#fff;color:#1d1d1f;border-color:rgba(0,0,0,.15)"><option>Cash</option><option>JazzCash</option><option>Easypaisa</option><option>Bank</option></select></div>
         <div class="paybtns" style="flex-wrap:wrap"><button class="btn sm" type="button" id="payFull">Pay Current Bill</button><button class="btn sm" type="button" id="payAll" hidden>Pay All</button><button class="btn sm" type="button" id="payNone">All Udhaar</button></div>
         <div class="row" id="udRow" hidden><span id="udLbl">Balance Due</span><b id="sUdhaar">Rs 0</b></div>
         <div id="bWarn" style="font-size:13px;color:#7a1020;font-weight:600"></div>
@@ -314,15 +316,70 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   <!-- STOCK IN -->
   <section class="view" id="v-stock-in">
     <div class="h2row"><h2>Stock in</h2><span class="note">Stock you receive from suppliers</span></div>
-    <form id="siForm" class="form card admin-only" style="margin-bottom:22px">
-      <div class="pick"><label>Product<input id="siProd" required autocomplete="off" placeholder="Tap to search"></label><div class="sug" id="siSug" hidden></div></div>
+    <div class="seg admin-only" id="siMode" style="margin-bottom:12px;max-width:420px"><button type="button" data-m="in" aria-pressed="true">Stock In</button><button type="button" data-m="adj" aria-pressed="false">Adjust (Damage / Loss)</button></div>
+    <form id="siForm" class="form card admin-only" style="margin-bottom:16px">
+      <div class="pick full"><label>Product<input id="siProd" required autocomplete="off" placeholder="Tap to search"></label><div class="sug" id="siSug" hidden></div></div>
       <label>Quantity<input id="siQty" type="number" min="1" required inputmode="numeric"></label>
-      <label>Purchase price (Rs)<input id="siPrice" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label>Unit<select id="siUnit"><option value="">Pcs</option></select></label>
+      <label><span id="siPriceL">Purchase price (Rs)</span><input id="siPrice" type="number" min="0" step="any" inputmode="decimal"><span class="note" id="siAmt"></span></label>
+      <div class="pick"><label>Supplier (optional)<input id="siSup" autocomplete="off" placeholder="Tap to choose"></label><div class="sug" id="siSupSug" hidden></div></div>
+      <label id="siPaidL" hidden>Paid now (Rs)<input id="siPaid" type="number" min="0" step="any" inputmode="decimal" value="0"><span class="note" id="siDue"></span></label>
       <label>Date<input id="siDate" type="date" required></label>
-      <label>Supplier / note<input id="siNote"></label>
+      <label>Note<input id="siNote" autocomplete="off"></label>
+      <label class="full chk" id="siUpdL" hidden><input id="siUpd" type="checkbox" checked> <span id="siUpdT">Update the product's purchase price</span></label>
       <div style="align-self:end"><button class="btn pri" type="submit">Add stock</button></div>
     </form>
-    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Product</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th><th>Note</th><th class="admin-only"></th></tr></thead><tbody id="siBody"></tbody></table></div>
+    <form id="adjForm" class="form card admin-only" style="margin-bottom:16px" hidden>
+      <div class="pick full"><label>Product<input id="adjProd" autocomplete="off" placeholder="Tap to search"></label><div class="sug" id="adjSug" hidden></div></div>
+      <div><label>Change</label><div class="seg" id="adjDir" style="margin-top:4px"><button type="button" data-d="-1" aria-pressed="true">− Less</button><button type="button" data-d="1" aria-pressed="false">+ More</button></div></div>
+      <label><span id="adjQtyL">Quantity (Pcs)</span><input id="adjQty" type="number" min="1" inputmode="numeric"></label>
+      <label>Reason<select id="adjReason"><option>Damaged</option><option>Lost</option><option>Count correction</option><option>Used in shop</option><option>Other</option></select></label>
+      <label>Date<input id="adjDate" type="date"></label>
+      <label>Note<input id="adjNote" autocomplete="off"></label>
+      <p class="note full" id="adjInfo" style="margin:0"></p>
+      <div style="align-self:end"><button class="btn pri" type="submit">Save adjust</button></div>
+    </form>
+    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Product</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th><th>Supplier / note</th><th></th></tr></thead><tbody id="siBody"></tbody></table></div>
+  </section>
+
+  <!-- SUPPLIERS -->
+  <section class="view" id="v-suppliers">
+    <div class="h2row"><h2>Suppliers</h2><button class="btn pri admin-only" id="supAdd" type="button">Add supplier</button></div>
+    <div class="kpis" style="margin-bottom:14px">
+      <div class="kpi warn"><span class="note">Total to pay suppliers</span><b id="supTotal">Rs 0</b><span class="note" id="supTotalN"></span></div>
+      <div class="kpi"><span class="note">Paid to suppliers this month</span><b id="supPaidM">Rs 0</b><span class="note"></span></div>
+    </div>
+    <div class="tools"><input id="supSearch" type="search" placeholder="Search name or phone"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Phone</th><th class="n">To pay</th><th></th></tr></thead><tbody id="supBody"></tbody></table></div>
+  </section>
+
+  <!-- CASH CLOSING -->
+  <section class="view" id="v-cash">
+    <div class="h2row"><h2>Cash closing</h2><span class="note">Count the galla at the end of the day</span></div>
+    <div class="grid2">
+      <form class="card" id="clForm">
+        <div class="form">
+          <label>Date<input id="clDate" type="date"></label>
+          <label>Opening cash (Rs)<input id="clOpen" type="number" step="any" inputmode="decimal"><span class="note" id="clOpenHint"></span></label>
+        </div>
+        <table style="margin-top:10px"><tbody id="clRows"></tbody></table>
+        <div class="form" style="margin-top:10px">
+          <label>Cash counted in galla (Rs)<input id="clCount" type="number" step="any" inputmode="decimal"></label>
+          <label>Note<input id="clNote" autocomplete="off"></label>
+        </div>
+        <p id="clDiff" style="font-weight:700;margin:10px 0"></p>
+        <button class="btn pri staff-only" type="submit">Save closing</button>
+      </form>
+      <div class="card"><h3>Past closings</h3><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="n">Expected</th><th class="n">Counted</th><th class="n">Difference</th><th>By</th><th></th></tr></thead><tbody id="clBody"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="view" id="v-history">
+    <div class="h2row"><h2>History</h2><button class="btn admin-only" id="hiLoad" type="button">Refresh</button></div>
+    <p class="note" style="margin-top:-8px">Who edited, deleted or approved what. Only admins can see this.</p>
+    <div class="tools admin-only"><input id="hiSearch" type="search" placeholder="Search name, bill no., product"><select id="hiType"><option value="">All changes</option><option value="Deleted">Deletes</option><option value="Edited">Edits</option><option value="Approved">Approvals</option><option value="price">Price changes</option><option value="Stock">Stock adjust</option><option value="Cash">Cash closing</option></select></div>
+    <div class="scroll admin-only"><table class="stack"><thead><tr><th>When</th><th>By</th><th>What</th><th>Detail</th></tr></thead><tbody id="hiBody"></tbody></table></div>
   </section>
 
   <!-- RETURNS -->
@@ -578,13 +635,54 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
   <div class="sfoot"><p class="note serr" id="cuErr"></p><div class="sbtns"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save customer</button></div></div>
 </form></dialog>
 
+<dialog id="dSup" class="sheet"><form id="supForm">
+  <div class="shead"><h3 id="dSupT">Add supplier</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="sbody">
+    <section class="pcard">
+      <label>Name<input id="spName" required autocomplete="off"></label>
+      <label>Phone<input id="spPhone" inputmode="tel" placeholder="03xx xxxxxxx" autocomplete="off"></label>
+    </section>
+    <section class="pcard">
+      <label>Old balance to pay (Rs)<input id="spOpen" type="number" step="any" value="0" inputmode="decimal"><span class="note">What the shop already owed this supplier before using the app.</span></label>
+      <label>Note<input id="spNote" autocomplete="off"></label>
+    </section>
+  </div>
+  <div class="sfoot"><p class="note serr" id="spErr"></p><div class="sbtns"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save supplier</button></div></div>
+</form></dialog>
+
+<dialog id="dSView" class="sheet"><div>
+  <div class="shead"><h3 id="svName"></h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="sbody">
+    <section class="pcard sale balcard">
+      <div class="note" id="svInfo"></div>
+      <div><h4>To pay</h4><div class="bal" id="svBal">Rs 0</div></div>
+      <div class="cvbtns"><button class="btn pri admin-only" id="svPay" type="button">Pay supplier</button></div>
+    </section>
+    <form id="svPayForm" class="pcard admin-only" hidden>
+      <h4>Pay supplier</h4>
+      <div class="g2">
+        <label>Amount paid (Rs)<input id="svAmt" type="number" min="1" step="any" inputmode="decimal" required></label>
+        <label>Method<select id="svMethod"><option>Cash</option><option>Bank</option><option>JazzCash</option><option>Easypaisa</option></select></label>
+        <label>Date<input id="svDate" type="date"></label>
+        <label>Note<input id="svNote" autocomplete="off"></label>
+      </div>
+      <button class="btn pri" type="submit">Save payment</button>
+    </form>
+    <section class="pcard">
+      <h4>Supplier khata</h4>
+      <div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>Detail</th><th class="n">Bought +</th><th class="n">Paid −</th><th class="n">Balance</th></tr></thead><tbody id="svLedger"></tbody></table></div>
+    </section>
+    <div class="cvadmin"><button class="btn sm admin-only" id="svEdit" type="button">Edit</button><button class="btn sm del admin-only" id="svDel" type="button">Delete</button></div>
+  </div>
+</div></dialog>
+
 <dialog id="dCView" class="sheet"><div>
   <div class="shead"><h3 id="cvName"></h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
   <div class="sbody">
     <section class="pcard sale balcard">
       <div class="note" id="cvInfo"></div>
       <div><h4>Balance</h4><div class="bal" id="cvBal">Rs 0</div></div>
-      <div class="cvbtns"><a class="btn wa" id="cvWa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">WhatsApp reminder</a><button class="btn pri staff-only" id="cvPay" type="button">Receive payment</button></div>
+      <div class="cvbtns"><a class="btn wa" id="cvWa" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">WhatsApp reminder</a><button class="btn pri staff-only" id="cvPay" type="button">Receive payment</button><button class="btn" id="cvShare" type="button" style="grid-column:1/-1">Share full khata (image)</button></div>
     </section>
     <p class="cvmsg" id="cvMsg"></p>
     <form id="payForm" class="pcard staff-only" hidden>
@@ -710,13 +808,13 @@ async function rawCall(body){
   return j.data;
 }
 
-const S={products:[],stockin:[],bills:[],customers:[],payments:[],returns:[],expenses:[],store:{name:'Stationery Store',phone:'',address:''},today:localToday(),loaded:false,token:lsGet('ss-token'),admin:lsGet('ss-admin')||'',role:lsGet('ss-role')||'Admin'};
+const S={products:[],stockin:[],bills:[],customers:[],payments:[],returns:[],expenses:[],suppliers:[],supplierPayments:[],adjustments:[],closings:[],store:{name:'Stationery Store',phone:'',address:''},today:localToday(),loaded:false,token:lsGet('ss-token'),admin:lsGet('ss-admin')||'',role:lsGet('ss-role')||'Admin'};
 const isAdmin=()=>!!S.token&&S.role==='Admin';
 const approved=b=>b.status!=='Pending';   // bills, payments, returns and customers made by users wait for an admin
 const mineWaiting=x=>!!S.token&&x.status==='Pending'&&x.by===S.admin;
 const canDel=x=>isAdmin()||mineWaiting(x);
 const canChange=b=>isAdmin()||(!!S.token&&b.status==='Pending'&&b.by===S.admin);
-const newDraft=(type)=>({customerId:'',customer:'',type:type||'Retail',date:localToday(),items:[],discount:0,paid:null,prevPaid:0,editNo:0,prevOn:true});
+const newDraft=(type)=>({customerId:'',customer:'',type:type||'Retail',date:localToday(),items:[],discount:0,paid:null,prevPaid:0,editNo:0,prevOn:true,payMethod:'Cash'});
 let draft=newDraft();
 /* each logged-in person keeps their own unsaved bill on this device; it is cleared on logout */
 const draftKey=()=>'ss-draft:'+(S.admin||'');
@@ -729,7 +827,8 @@ loadDraft();
 function stockMap(){
   const m={};
   for(const p of S.products)m[p.sku]=num(p.opening);
-  for(const s of S.stockin)if(s.sku in m)m[s.sku]+=num(s.qty);
+  for(const s of S.stockin)if(s.sku in m)m[s.sku]+=num(s.qty)*fac(s);
+  for(const a of S.adjustments)if(a.sku in m)m[a.sku]+=num(a.qty);
   for(const b of S.bills)for(const it of (b.items||[]))if(it.sku in m)m[it.sku]-=num(it.qty)*fac(it);
   for(const r of S.returns)if(approved(r)&&r.sku in m)m[r.sku]+=num(r.qty)*fac(r);
   return m;
@@ -773,7 +872,10 @@ const NAV=[
  ['stock-in','Stock In','Stock In',0,'<path d="M12 3v11M7 9l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>'],
  ['returns','Returns','Returns',0,'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'],
  ['expenses','Expenses','Expenses',0,'<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/>'],
+ ['suppliers','Suppliers','Suppliers',0,'<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'],
+ ['cash','Cash Closing','Cash',0,'<rect x="2" y="7" width="20" height="12" rx="2"/><path d="M6 7V5h12v2"/><circle cx="12" cy="13" r="2.5"/>'],
  ['reports','Reports','Reports',0,'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+ ['history','History','History',0,'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
  ['settings','Settings','Settings',0,'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>']
 ];
 $('nav').innerHTML=NAV.map(([k,l,s,m,ic])=>`<a href="#${k}" class="${m?'m':''}">${svg(ic)}<span class="lg">${l}</span><span class="sm">${s}</span></a>`).join('')+`<a href="#more" class="more m">${svg('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>')}<span class="sm">More</span></a>`;
@@ -787,6 +889,7 @@ function route(v){if(v==='more'){$('dMore').showModal();return}
   for(const a of $('nav').children){const h=a.getAttribute('href').slice(1);const on=h===cur||(h==='more'&&inMore);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   if(location.hash!=='#'+cur)history.replaceState(null,'','#'+cur);
   if(cur==='reports')renderReports();
+  if(cur==='history')loadHistory();
   scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();route(a.getAttribute('href').slice(1))});
 $('moreList').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$('dMore').close();route(a.dataset.go)});
@@ -827,7 +930,8 @@ function render(){
   const act=document.activeElement;if(![$('sfName'),$('sfPhone'),$('sfAddr')].includes(act)){$('sfName').value=S.store.name||'';$('sfPhone').value=S.store.phone||'';$('sfAddr').value=S.store.address||''}
   $('lastBk').textContent=S.store.lastBackup||'not yet';
   $('phOwner').textContent=lsGet('ss-phone-owner')||'not set';
-  renderProducts(sm);renderStockIn();renderBills();renderCustomers(bal);renderReturns();renderExpenses();renderPayments();renderDraft(sm);
+  renderProducts(sm);renderStockIn();renderBills();renderCustomers(bal);renderReturns();renderExpenses();renderPayments();renderDraft(sm);renderSuppliers();renderCash();
+  if($('dSView').open&&svId)renderSupView();
   if(cur==='reports')renderReports();
   if($('dCView').open&&cvId)renderCustView();
 }
@@ -837,9 +941,12 @@ function renderProducts(sm){
   $('pBody').innerHTML=list.length?list.map(p=>{const s=sm[p.sku],l=s<=num(p.reorder);return`<tr><td>${esc(p.sku)}</td><td><b style="font-weight:600">${esc(p.name)}</b> <span class="note">/ ${esc(baseUnit(p))}</span>${(p.units||[]).map(u=>`<br><span class="note">1 ${esc(ucf(u.name))} = ${num(u.factor)} ${esc(baseUnit(p))} · ${rs(unitRetail(p,unitOf(p,u.name)))}${unitWhole(p,unitOf(p,u.name))?' / '+rs(unitWhole(p,unitOf(p,u.name))):''}</span>`).join('')}</td><td>${esc(p.category)}</td><td class="n" style="font-weight:600">${s} <span class="note">${esc(baseUnit(p))}</span></td><td><span class="pill ${l?'low':'ok'}">${l?'Reorder':'OK'}</span></td><td class="n">${rs(p.sale)}</td><td class="n">${num(p.wholesale)?rs(p.wholesale):'—'}</td><td class="n">${rs(p.purchase)}</td><td class="n">${rs(Math.max(0,s)*num(p.purchase))}</td><td class="admin-only n"><button class="btn sm" data-edit="${esc(p.sku)}">Edit</button> <button class="btn sm del" data-delp="${esc(p.sku)}">Delete</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${S.loaded?(S.products.length?'No product matches.':'No products yet. Add your first product.'):'Loading…'}</td></tr>`;
 }
 function renderStockIn(){
-  const pm=Object.fromEntries(S.products.map(p=>[p.sku,p]));
-  const list=[...S.stockin].sort((a,b)=>String(b.date).localeCompare(a.date)||num(b.at)-num(a.at)).slice(0,300);
-  $('siBody').innerHTML=list.length?list.map(s=>`<tr><td>${esc(nice(s.date))}</td><td>${esc(pm[s.sku]?.name||s.sku)}</td><td class="n">${num(s.qty)}</td><td class="n">${rs(s.price)}</td><td class="n">${rs(num(s.qty)*num(s.price))}</td><td>${esc(s.note)}</td><td class="admin-only n"><button class="btn sm del" data-delsi="${esc(s.id)}">Delete</button></td></tr>`).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No stock received yet.':'Loading…'}</td></tr>`;
+  const pm=Object.fromEntries(S.products.map(p=>[p.sku,p])),sup=id=>S.suppliers.find(x=>x.id===id);
+  const L=[...S.stockin.map(x=>({...x,k:'in'})),...S.adjustments.map(x=>({...x,k:'adj'}))].sort((a,b)=>String(b.date).localeCompare(a.date)||num(b.at)-num(a.at)).slice(0,300);
+  $('siBody').innerHTML=L.length?L.map(s=>{const nm=esc(pm[s.sku]?.name||s.sku);
+    if(s.k==='adj'){const bu=pm[s.sku]?baseUnit(pm[s.sku]):'Pcs';return`<tr><td>${esc(nice(s.date))}</td><td>${nm} <span class="pill ${num(s.qty)<0?'low':'ok'}">${esc(s.reason)}</span></td><td class="n">${num(s.qty)>0?'+':''}${num(s.qty)} ${esc(bu)}</td><td class="n">${rs(s.cost)}</td><td class="n ${num(s.qty)<0?'neg':''}">${rs(num(s.qty)*num(s.cost))}</td><td>${esc(s.note)}</td><td class="n">${isAdmin()?`<button class="btn sm del" data-deladj="${esc(s.id)}">Delete</button>`:''}</td></tr>`}
+    const amt=num(s.qty)*num(s.price),sp=sup(s.supplierId),due=sp?amt-num(s.paid):0;
+    return`<tr><td>${esc(nice(s.date))}</td><td>${nm}</td><td class="n">${num(s.qty)} ${esc(ucf(s.unit||(pm[s.sku]?baseUnit(pm[s.sku]):'Pcs')))}</td><td class="n">${rs(s.price)}</td><td class="n">${rs(amt)}</td><td>${sp?`<a href="#" class="lnk" data-sup="${esc(sp.id)}">${esc(sp.name)}</a>${due>0.5?` <span class="pill low">Due ${rs(due)}</span>`:''}${s.note?' · ':''}`:''}${esc(s.note)}</td><td class="n">${isAdmin()?`<button class="btn sm del" data-delsi="${esc(s.id)}">Delete</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No stock received yet.':'Loading…'}</td></tr>`;
 }
 function renderBills(){
   const q=$('blSearch').value.trim().toLowerCase(),ty=$('blType').value,stt=$('blStat').value,dt=$('blDate').value;
@@ -890,8 +997,9 @@ function calc(from,to){
   const cost=bills.reduce((a,b)=>a+(b.items||[]).reduce((s,it)=>s+num(it.qty)*num(it.cost),0),0);
   const retAmt=rets.reduce((a,r)=>a+num(r.amount),0),retCost=rets.reduce((a,r)=>a+num(r.qty)*num(r.cost),0);
   const netSales=sales-retAmt,cogs=cost-retCost,gross=netSales-cogs,exp=exps.reduce((a,x)=>a+num(x.amount),0);
+  const adjs=S.adjustments.filter(a=>inR(a.date)),adj=adjs.reduce((a,x)=>a+num(x.qty)*num(x.cost),0);   // minus = stock lost or damaged
   const paidAtBill=bills.reduce((a,b)=>a+num(b.paid),0),recv=pays.reduce((a,p)=>a+num(p.amount),0)+bills.reduce((a,b)=>a+num(b.prevPaid),0),cashRef=rets.filter(r=>r.refund!=='Khata').reduce((a,r)=>a+num(r.amount),0);
-  return{bills,rets,exps,pays,sales,disc,retAmt,netSales,cogs,gross,exp,net:gross-exp,udhaar:bills.reduce((a,b)=>a+billDue(b),0),recv,cash:paidAtBill+recv-cashRef};
+  return{bills,rets,exps,pays,sales,disc,retAmt,netSales,cogs,gross,exp,adj,net:gross-exp+adj,udhaar:bills.reduce((a,b)=>a+billDue(b),0),recv,cash:paidAtBill+recv-cashRef};
 }
 function period(){
   const p=$('rpPeriod').value,t=S.today,[Y,M]=t.split('-').map(Number);
@@ -910,7 +1018,7 @@ function renderReports(){
   $('rpNet').textContent=rs(c.net);$('rpNet').classList.toggle('neg',c.net<0);
   $('rpCash').textContent=rs(c.cash);$('rpUd').textContent=rs(c.udhaar);$('rpRecv').textContent='received back '+rs(c.recv);
   const row=(l,v,cls)=>`<tr class="${cls||''}"><td>${l}</td><td class="n">${rs(v)}</td></tr>`;
-  $('rpPL').innerHTML=row('Sales (after discount)',c.sales)+row('Returns',-c.retAmt)+row('<b>Net sales</b>',c.netSales)+row('Cost of items sold',-c.cogs)+row('<b>Gross profit</b>',c.gross)+row('Expenses',-c.exp)+row('Net profit',c.net,'tot')+`<tr><td class="note" colspan="2">Discounts given: ${rs(c.disc)}</td></tr>`;
+  $('rpPL').innerHTML=row('Sales (after discount)',c.sales)+row('Returns',-c.retAmt)+row('<b>Net sales</b>',c.netSales)+row('Cost of items sold',-c.cogs)+row('<b>Gross profit</b>',c.gross)+row('Expenses',-c.exp)+(c.adj?row(c.adj<0?'Stock lost / damaged':'Stock found',c.adj):'')+row('Net profit',c.net,'tot')+`<tr><td class="note" colspan="2">Discounts given: ${rs(c.disc)}</td></tr>`;
   const tp={};
   c.bills.forEach(b=>(b.items||[]).forEach(it=>{const x=tp[it.sku]=tp[it.sku]||{name:it.name,q:0,s:0,p:0};x.q+=num(it.qty)*fac(it);x.s+=num(it.qty)*num(it.rate);x.p+=num(it.qty)*(num(it.rate)-num(it.cost))}));
   c.rets.forEach(r=>{const x=tp[r.sku]=tp[r.sku]||{name:r.name,q:0,s:0,p:0};x.q-=num(r.qty)*fac(r);x.s-=num(r.amount);x.p-=num(r.qty)*(num(r.rate)-num(r.cost))});
@@ -994,6 +1102,7 @@ function updateTotals(){
   $('payAll').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);
   $('prevPayRow').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);if(document.activeElement!==$('bPrevPaid'))$('bPrevPaid').value=t.prevPaid?fmt(t.prevPaid):'0';$('bPrevPaid').placeholder='0';
   $('paidLbl').textContent=hasPrev&&draft.prevOn?'Paid For Current Bill (Rs)':'Paid Now (Rs)';
+  $('bMethod').value=draft.payMethod||'Cash';
   if(document.activeElement!==$('bPaid'))$('bPaid').value=draft.paid===null?'0':fmt(t.paid);
   $('bPaid').placeholder='0';
   $('udRow').hidden=Math.abs(t.due)<=0.5;$('udLbl').textContent=t.due<0?'Advance Left':draft.customerId?'Balance Due (Khata)':'Udhaar On Current Bill';$('sUdhaar').textContent=rs(Math.abs(t.due));
@@ -1012,6 +1121,7 @@ $('bCust').addEventListener('input',e=>{draft.customer=e.target.value;const c=cu
 $('bDate').addEventListener('change',e=>{draft.date=e.target.value||localToday();saveDraft()});
 $('bDisc').addEventListener('input',e=>{draft.discount=Math.max(0,num(e.target.value));saveDraft();updateTotals()});
 $('bPaid').addEventListener('input',e=>{draft.paid=e.target.value===''?null:Math.max(0,num(e.target.value));saveDraft();updateTotals()});
+$('bMethod').addEventListener('change',e=>{draft.payMethod=e.target.value;saveDraft()});
 $('payFull').addEventListener('click',()=>{draft.paid='full';saveDraft();updateTotals()});
 $('payAll').addEventListener('click',()=>{draft.paid='full';draft.prevPaid=Math.max(0,draftTotals().prev);saveDraft();updateTotals()});
 $('bPrevPaid').addEventListener('input',e=>{draft.prevPaid=Math.max(0,num(e.target.value));saveDraft();updateTotals()});
@@ -1038,7 +1148,7 @@ $('bSave').addEventListener('click',async()=>{
   if(!draft.items.length){flash('Add at least one item first.',true);return}
   const t=draftTotals();if(t.billDue>0&&!draft.customerId){flash('For udhaar, choose or add a saved customer first.',true);return}
   const btn=$('bSave');btn.disabled=true;btn.textContent='Saving…';
-  const payload={no:draft.editNo||0,customerId:draft.customerId,customer:draft.customer,type:draft.type,date:draft.date,discount:draft.discount,paid:t.paid,prev:draft.customerId&&draft.prevOn?t.prevAll:null,prevPaid:t.prevPaid,items:draft.items.map(it=>({sku:it.sku,qty:it.qty,rate:it.rate,cost:it.cost||0,unit:it.unit||'',factor:fac(it)}))};
+  const payload={no:draft.editNo||0,customerId:draft.customerId,customer:draft.customer,type:draft.type,date:draft.date,discount:draft.discount,paid:t.paid,prev:draft.customerId&&draft.prevOn?t.prevAll:null,prevPaid:t.prevPaid,payMethod:draft.payMethod||'Cash',items:draft.items.map(it=>({sku:it.sku,qty:it.qty,rate:it.rate,cost:it.cost||0,unit:it.unit||'',factor:fac(it)}))};
   const bill=await write('saveBill',[payload],null);
   btn.disabled=false;btn.textContent='Save bill';
   if(bill&&bill.no){flash('Bill #'+bill.no+(draft.editNo?' updated.':' saved.')+(bill.status==='Pending'?' It will go into the khata after an admin approves it.':''));draft=newDraft(draft.editNo?'Retail':draft.type);saveDraft();
@@ -1067,7 +1177,29 @@ const prodList=q=>[...S.products].filter(p=>!q||p.name.toLowerCase().includes(q)
 const prodRow=()=>p=>`<span><b>${esc(p.name)}</b><small>${esc(p.sku)}</small></span>`;
 picker($('bProd'),$('bSug'),prodList,prodRow(p=>rateFor(p,draft.type)),p=>{$('bProd').value=p.name+' ('+p.sku+')';fillUnitSel(p);$('bQty').focus();$('bQty').select()},
   v=>{const p=byBarcode(v);if(p&&p.barcode&&p.barcode.toLowerCase()===v.toLowerCase()){beep(true);$('bProd').value='';addItem(p,Math.max(1,Math.round(num($('bQty').value))));$('bQty').value=1;return true}return false});
-picker($('siProd'),$('siSug'),prodList,prodRow(p=>num(p.purchase)),p=>{$('siProd').value=p.name+' ('+p.sku+')';$('siPrice').value=num(p.purchase);$('siQty').focus()});
+/* Stock In: the unit it came in (Pcs or the pack), price of that unit, supplier and what was paid */
+const unitBuy=(p,u)=>{const pu=(p.units||[]).find(x=>ucf(x.name).toLowerCase()===String(u.name).toLowerCase());return u.factor===1?num(p.purchase):(pu&&num(pu.purchase)>0?num(pu.purchase):r2(num(p.purchase)*u.factor))};
+function siFill(p,keepPrice){const sel=$('siUnit');if(!p){sel.innerHTML='<option value="">Pcs</option>';siCalc();return}
+  const l=unitsOf(p),cur=sel.value;sel.innerHTML=l.map(u=>`<option value="${esc(u.name)}">${esc(ucf(u.name))}${u.factor!==1?' ('+u.factor+' '+esc(baseUnit(p))+')':''}</option>`).join('');
+  sel.value=l.some(u=>u.name===cur)?cur:(l[1]?l[1].name:l[0].name);   // a product with a pack usually comes in that pack
+  if(!keepPrice)$('siPrice').value=unitBuy(p,unitOf(p,sel.value))||'';siCalc()}
+function siCalc(){const p=findP($('siProd').value),u=p?unitOf(p,$('siUnit').value):null,q=num($('siQty').value),pr=num($('siPrice').value),amt=q*pr;
+  $('siPriceL').textContent=u?'Purchase price (1 '+ucf(u.name)+')':'Purchase price (Rs)';
+  $('siAmt').textContent=amt>0?'Total '+rs(amt)+(u&&u.factor>1?' · '+(q*u.factor)+' '+baseUnit(p)+' into stock':''):'';
+  const sp=siSupId&&S.suppliers.find(x=>x.id===siSupId);$('siPaidL').hidden=!sp;
+  const due=sp?Math.max(0,amt-num($('siPaid').value)):0;$('siDue').textContent=sp&&amt>0?(due>0?rs(due)+' added to '+sp.name+"'s khata":'Paid in full'):'';
+  const old=p&&u?unitBuy(p,u):0;$('siUpdL').hidden=!(p&&pr>0&&Math.abs(old-pr)>=0.01);
+  if(p&&u)$('siUpdT').textContent='Update purchase price: '+rs(old)+' → '+rs(pr)+' per '+ucf(u.name)}
+let siSupId='';
+picker($('siProd'),$('siSug'),prodList,prodRow(),p=>{$('siProd').value=p.name+' ('+p.sku+')';siFill(p);$('siQty').focus()});
+$('siProd').addEventListener('input',()=>siFill(findP($('siProd').value)));
+$('siUnit').addEventListener('change',()=>siFill(findP($('siProd').value)));
+['siQty','siPrice','siPaid'].forEach(id=>$(id).addEventListener('input',siCalc));
+picker($('siSup'),$('siSupSug'),q=>S.suppliers.filter(x=>!q||x.name.toLowerCase().includes(q)||String(x.phone).includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,30),
+  x=>`<span><b>${esc(x.name)}</b><small>${esc(x.phone||'no phone')}</small></span>`,x=>{siSupId=x.id;$('siSup').value=x.name;$('siPaid').value=0;siCalc()});
+$('siSup').addEventListener('input',()=>{siSupId='';siCalc()});
+/* Stock In / Adjust switch */
+$('siMode').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(!m)return;for(const b of $('siMode').children)b.setAttribute('aria-pressed',b.dataset.m===m);$('siForm').hidden=m!=='in';$('adjForm').hidden=m!=='adj'});
 picker($('bCust'),$('bCustSug'),q=>{const bal=balances();const l=S.customers.filter(c=>!q||c.name.toLowerCase().includes(q)||String(c.phone).includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,30).map(c=>({c,bal:bal[c.id]}));
     const typed=$('bCust').value.trim();if(typed&&!S.customers.some(c=>c.name.toLowerCase()===typed.toLowerCase()))l.push({add:typed});l.push({walk:1});return l},
   x=>x.c?`<span><b>${esc(x.c.name)}</b><small>${esc(x.c.phone||'no phone')} · ${esc(x.c.type)}${approved(x.c)?'':' · Waiting'}</small></span><span class="pr ${x.bal>0.5?'neg':''}">${x.bal>0.5?rs(x.bal):''}</span>`:x.add?`<span><b>+ Add “${esc(x.add)}” as new customer</b><small>Save name and phone for khata</small></span>`:`<span><b>Walk-in customer</b><small>No name, cash only</small></span>`,
@@ -1090,6 +1222,7 @@ const rt=(s,l)=>(l||RL)==='ur'?(RC_UR[s]??s):s;
 const UF="'Noto Nastaliq Urdu',Inter,Arial,sans-serif";
 /* the money lines shown under every bill (screen, print, image, text) */
 function billMoney(b,l){
+  const pm=b.payMethod&&b.payMethod!=='Cash'&&(num(b.paid)||num(b.prevPaid))?' ('+b.payMethod+')':'';
   const has=!!b.customerId&&b.prev!==null&&b.prev!==undefined&&b.prev!=='';   // previous pending was put on this bill
   const pv=has?num(b.prev):0,extra=Math.max(0,num(b.paid)-num(b.total));
   const billPaid=Math.min(num(b.paid),num(b.total)),prevPaid=num(b.prevPaid)+extra;
@@ -1101,12 +1234,12 @@ function billMoney(b,l){
     L.push([rt('Current Bill',l),rs(b.total),'big']);
     L.push([rt(pv<0?'Previous Pending (Advance)':'Previous Pending',l),rs(pv)]);
     L.push([rt('Total Bill',l),rs(num(b.total)+pv),'bold']);
-    L.push([rt('Paid For Current Bill',l),rs(billPaid)]);
+    L.push([rt('Paid For Current Bill',l)+pm,rs(billPaid)]);
     if(prevPaid)L.push([rt('Received For Previous',l),rs(prevPaid)]);
     if(due<-0.5)L.push([rt('Advance Left',l),rs(-due)]);else L.push([rt('Balance Due',l),rs(due),due>0.5?'due':'bold']);
   }else{
     L.push([rt('Total',l),rs(b.total),'big']);
-    L.push([rt('Paid',l),rs(billPaid)]);
+    L.push([rt('Paid',l)+pm,rs(billPaid)]);
     if(due>0.5)L.push([rt('Balance Due',l),rs(due),'due']);
   }
   return L;
@@ -1201,7 +1334,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-rej]');if(
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-appr]');if(!a)return;e.preventDefault();e.stopPropagation();a.disabled=true;a.textContent='…';await write('approveBill',[isLocalId(a.dataset.appr)?a.dataset.appr:num(a.dataset.appr)],'Bill #'+a.dataset.appr+' approved. Khata updated.')},true);
 $('invDel').addEventListener('click',e=>{if(!invCur)return;const no=invCur.no;confirm2(e.target,'Delete bill',async()=>{if(await write('deleteBill',[no],'Bill #'+no+' deleted. Its stock is back.'))$('dInv').close()})});
 $('invEdit').addEventListener('click',()=>{if(!invCur)return;const b=invCur;
-  draft={...newDraft(b.type),editNo:b.no,customerId:b.customerId||'',customer:b.customer==='Walk-in customer'&&!b.customerId?'':b.customer,date:b.date,discount:num(b.discount),prevOn:(b.prev!==null&&b.prev!==undefined&&b.prev!=='')||!b.customerId,prevPaid:num(b.prevPaid)+Math.max(0,num(b.paid)-num(b.total)),paid:num(b.paid)>=num(b.total)?'full':num(b.paid),
+  draft={...newDraft(b.type),payMethod:b.payMethod||'Cash',editNo:b.no,customerId:b.customerId||'',customer:b.customer==='Walk-in customer'&&!b.customerId?'':b.customer,date:b.date,discount:num(b.discount),prevOn:(b.prev!==null&&b.prev!==undefined&&b.prev!=='')||!b.customerId,prevPaid:num(b.prevPaid)+Math.max(0,num(b.paid)-num(b.total)),paid:num(b.paid)>=num(b.total)?'full':num(b.paid),
     items:(b.items||[]).map(it=>({sku:it.sku,name:it.name,qty:num(it.qty),rate:num(it.rate),cost:num(it.cost),unit:it.unit||'',factor:fac(it),manual:true}))};
   saveDraft();$('dInv').close();route('bill');renderDraft()});
 
@@ -1269,6 +1402,112 @@ $('payForm').addEventListener('submit',async e=>{e.preventDefault();const amt=nu
   const pr=await write('addPayment',[{customerId:cvId,amount:amt,method:$('pyMethod').value,date:$('pyDate').value,note:$('pyNote').value.trim()}],null);if(pr){const msg=payMsg(pr,amt);flash(msg);$('pyAmt').value='';$('pyNote').value='';$('payForm').hidden=true;$('cvMsg').textContent=msg}else $('cvMsg').textContent=''});
 $('cvLedger').addEventListener('click',e=>{const id=e.target.dataset.delpay;if(id)confirm2(e.target,'Delete',()=>write('deletePayment',[id],'Payment deleted.'))});
 ['cSearch','cFilter'].forEach(id=>$(id).addEventListener('input',()=>renderCustomers(balances())));
+
+/* ---------- suppliers: what the shop owes ---------- */
+/* to pay = old balance + stock bought on credit − payments */
+function supBalances(){const m={};for(const x of S.suppliers)m[x.id]=num(x.opening);
+  for(const s of S.stockin)if(s.supplierId in m)m[s.supplierId]+=num(s.qty)*num(s.price)-num(s.paid);
+  for(const p of S.supplierPayments)if(p.supplierId in m)m[p.supplierId]-=num(p.amount);return m}
+function renderSuppliers(){const bal=supBalances(),q=$('supSearch').value.trim().toLowerCase(),mo=S.today.slice(0,7);
+  const due=S.suppliers.filter(x=>bal[x.id]>0.5);$('supTotal').textContent=rs(due.reduce((a,x)=>a+bal[x.id],0));$('supTotalN').textContent=due.length+' supplier'+(due.length===1?'':'s');
+  $('supPaidM').textContent=rs(S.supplierPayments.filter(p=>String(p.date).startsWith(mo)).reduce((a,p)=>a+num(p.amount),0)+S.stockin.filter(s=>s.supplierId&&String(s.date).startsWith(mo)).reduce((a,s)=>a+num(s.paid),0));
+  const list=S.suppliers.filter(x=>!q||x.name.toLowerCase().includes(q)||String(x.phone).includes(q)).sort((a,b)=>bal[b.id]-bal[a.id]||a.name.localeCompare(b.name));
+  $('supBody').innerHTML=list.length?list.map(x=>{const v=bal[x.id];return`<tr><td><b style="font-weight:600">${esc(x.name)}</b></td><td>${esc(x.phone)}</td><td class="n ${v>0.5?'neg':v<-0.5?'pos':''}" style="font-weight:600">${v<-0.5?'Advance '+rs(-v):rs(v)}</td><td class="n"><button class="btn sm" data-sup="${esc(x.id)}">Open khata</button></td></tr>`}).join(''):`<tr><td colspan="4" class="empty">${S.loaded?(S.suppliers.length?'No supplier matches.':'No suppliers yet. Add the people you buy stock from.'):'Loading…'}</td></tr>`}
+$('supSearch').addEventListener('input',renderSuppliers);
+let supEditing=null,svId=null;
+function openSup(x){supEditing=x?x.id:null;$('dSupT').textContent=x?'Edit supplier':'Add supplier';$('spErr').textContent='';
+  $('spName').value=x?.name||'';$('spPhone').value=x?.phone||'';$('spOpen').value=x?.opening??0;$('spNote').value=x?.note||'';$('dSup').showModal();$('dSup').scrollTop=0;if(!x)$('spName').focus()}
+$('supAdd').addEventListener('click',()=>openSup(null));
+$('supForm').addEventListener('submit',async e=>{e.preventDefault();$('spErr').textContent='Saving…';
+  const r=await write('saveSupplier',[{id:supEditing||'',name:$('spName').value.trim(),phone:$('spPhone').value.trim(),opening:num($('spOpen').value),note:$('spNote').value.trim()}],'Supplier saved.');
+  if(r){$('dSup').close();S.suppliers=S.suppliers.filter(x=>x.id!==r.id).concat([r]);render();if(supEditing)openSupView(r.id)}else $('spErr').textContent=''});
+function openSupView(id){svId=id;$('svPayForm').hidden=true;$('svDate').value=localToday();$('svAmt').value='';$('svNote').value='';resetConfirm($('svDel'),'Delete');renderSupView();if(!$('dSView').open){$('dSView').showModal();$('dSView').scrollTop=0}}
+function renderSupView(){const x=S.suppliers.find(v=>v.id===svId);if(!x){$('dSView').close();return}
+  const pm=Object.fromEntries(S.products.map(p=>[p.sku,p])),bal=supBalances()[x.id];
+  $('svName').textContent=x.name;$('svInfo').textContent=[x.phone||'No phone',x.note].filter(Boolean).join(' · ');
+  $('svBal').textContent=bal<-0.5?'Advance '+rs(-bal):rs(bal);$('svBal').className='bal '+(bal>0.5?'neg':bal<-0.5?'pos':'');
+  const E=[];if(num(x.opening))E.push({d:'',at:0,t:'Old balance',dr:num(x.opening),cr:0});
+  for(const s of S.stockin.filter(v=>v.supplierId===x.id)){const amt=num(s.qty)*num(s.price);
+    E.push({d:s.date,at:s.at,t:esc(num(s.qty)+' '+ucf(s.unit||'Pcs')+' '+(pm[s.sku]?.name||s.sku)),dr:amt,cr:0});if(num(s.paid))E.push({d:s.date,at:s.at+1,t:'Paid with stock in',dr:0,cr:num(s.paid)})}
+  for(const p of S.supplierPayments.filter(v=>v.supplierId===x.id))E.push({d:p.date,at:p.at,t:'Payment ('+esc(p.method)+')'+(p.note?' · '+esc(p.note):''),dr:0,cr:num(p.amount),pid:p.id});
+  E.sort((a,b)=>String(a.d).localeCompare(b.d)||a.at-b.at);let run=0;
+  const rows=E.map(e=>{run+=e.dr-e.cr;return`<tr><td>${esc(nice(e.d))||'—'}</td><td>${e.t}${e.pid&&isAdmin()?` <button class="btn sm del" data-delspay="${esc(e.pid)}">Delete</button>`:''}</td><td class="n">${e.dr?rs(e.dr):''}</td><td class="n">${e.cr?rs(e.cr):''}</td><td class="n" style="font-weight:600">${rs(run)}</td></tr>`});
+  $('svLedger').innerHTML=rows.length?rows.reverse().join(''):'<tr><td colspan="5" class="empty">No entries yet.</td></tr>'}
+$('svPay').addEventListener('click',()=>{$('svPayForm').hidden=false;$('svPayForm').scrollIntoView({block:'nearest'});$('svAmt').focus()});
+$('svPayForm').addEventListener('submit',async e=>{e.preventDefault();const amt=num($('svAmt').value);if(amt<=0)return;
+  if(await write('addSupplierPayment',[{supplierId:svId,amount:amt,method:$('svMethod').value,date:$('svDate').value,note:$('svNote').value.trim()}],'Payment of '+rs(amt)+' saved.')){$('svAmt').value='';$('svNote').value='';$('svPayForm').hidden=true}});
+$('svLedger').addEventListener('click',e=>{const id=e.target.dataset.delspay;if(id)confirm2(e.target,'Delete',()=>write('deleteSupplierPayment',[id],'Payment deleted.'))});
+$('svEdit').addEventListener('click',()=>{const x=S.suppliers.find(v=>v.id===svId);if(x){$('dSView').close();openSup(x)}});
+$('svDel').addEventListener('click',e=>confirm2(e.target,'Delete',async()=>{if(await write('deleteSupplier',[svId],'Supplier deleted.'))$('dSView').close()}));
+document.addEventListener('click',e=>{const a=e.target.closest('[data-sup]');if(!a)return;e.preventDefault();openSupView(a.dataset.sup)});
+
+/* ---------- cash closing (galla) ----------
+   expected cash = opening + cash that came in today − cash that went out today. Only cash: JazzCash / Easypaisa / Bank are not in the galla. */
+const isCash=m=>!m||m==='Cash';
+function cashDay(d){const on=x=>x.date===d;
+  const IN=[['Bills paid in cash',S.bills.filter(b=>on(b)&&isCash(b.payMethod)).reduce((a,b)=>a+num(b.paid)+num(b.prevPaid),0)],
+            ['Khata payments in cash',S.payments.filter(p=>on(p)&&isCash(p.method)).reduce((a,p)=>a+num(p.amount),0)]];
+  const OUT=[['Expenses',S.expenses.filter(on).reduce((a,x)=>a+num(x.amount),0)],
+             ['Cash given back (returns)',S.returns.filter(r=>on(r)&&r.refund!=='Khata').reduce((a,r)=>a+num(r.amount),0)],
+             ['Paid for stock in',S.stockin.filter(on).reduce((a,x)=>a+num(x.paid),0)],
+             ['Paid to suppliers in cash',S.supplierPayments.filter(p=>on(p)&&isCash(p.method)).reduce((a,p)=>a+num(p.amount),0)]];
+  return{IN,OUT,cin:IN.reduce((a,x)=>a+x[1],0),cout:OUT.reduce((a,x)=>a+x[1],0)}}
+let clLoaded='';
+function renderCash(){if(!$('clDate').value)$('clDate').value=S.today;const d=$('clDate').value;
+  if(clLoaded!==d){clLoaded=d;const saved=S.closings.find(c=>c.date===d),prev=[...S.closings].filter(c=>c.date<d).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    $('clOpen').value=saved?saved.opening:(prev?prev.counted:0);$('clOpenHint').textContent=saved?'Saved by '+saved.by:prev?'From the closing of '+plainDate(prev.date):'';
+    $('clCount').value=saved?saved.counted:'';$('clNote').value=saved?saved.note:''}
+  clCalc();
+  const L=[...S.closings].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60);
+  $('clBody').innerHTML=L.length?L.map(c=>`<tr><td><a href="#" class="lnk" data-cl="${esc(c.date)}">${esc(nice(c.date))}</a></td><td class="n">${rs(c.expected)}</td><td class="n">${rs(c.counted)}</td><td class="n ${c.diff<-0.5?'neg':c.diff>0.5?'pos':''}" style="font-weight:600">${Math.abs(c.diff)<0.5?'OK':(c.diff<0?'Short ':'Extra ')+rs(Math.abs(c.diff))}</td><td>${esc(c.by)}</td><td class="n">${isAdmin()?`<button class="btn sm del" data-delcl="${esc(c.date)}">Delete</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">No closings yet.</td></tr>'}
+function clCalc(){const d=$('clDate').value,c=cashDay(d),open=num($('clOpen').value),exp=open+c.cin-c.cout,row=(l,v,st)=>`<tr${st?` style="${st}"`:''}><td>${l}</td><td class="n">${rs(v)}</td></tr>`;
+  $('clRows').innerHTML=row('Opening cash',open)+c.IN.map(x=>row('+ '+x[0],x[1])).join('')+c.OUT.map(x=>row('− '+x[0],x[1])).join('')+row('<b>Cash that should be in galla</b>',exp,'font-weight:700;font-size:15px');
+  const cnt=$('clCount').value,diff=num(cnt)-exp;
+  $('clDiff').textContent=cnt===''?'':Math.abs(diff)<0.5?'✓ Galla is correct.':(diff<0?'Short by '+rs(-diff):'Extra '+rs(diff));$('clDiff').className=cnt!==''&&Math.abs(diff)>=0.5?(diff<0?'neg':'pos'):'pos';
+  return{exp,c}}
+$('clDate').addEventListener('change',renderCash);['clOpen','clCount'].forEach(id=>$(id).addEventListener('input',clCalc));
+$('clForm').addEventListener('submit',async e=>{e.preventDefault();if($('clCount').value===''){flash('Count the cash and write it first.',true);$('clCount').focus();return}
+  const{exp,c}=clCalc();
+  if(await write('saveClosing',[{date:$('clDate').value,opening:num($('clOpen').value),cashIn:c.cin,cashOut:c.cout,expected:exp,counted:num($('clCount').value),note:$('clNote').value.trim()}],'Cash closing saved.'))clLoaded=''});
+$('clBody').addEventListener('click',e=>{const d=e.target.dataset.cl,x=e.target.dataset.delcl;if(d){e.preventDefault();$('clDate').value=d;renderCash();scrollTo(0,0)}
+  if(x)confirm2(e.target,'Delete',()=>write('deleteClosing',[x],'Closing deleted.'))});
+
+/* ---------- history (admins) ---------- */
+let HIST=[];
+async function loadHistory(){if(!isAdmin()){$('hiBody').innerHTML='';return}
+  if(!S.online){$('hiBody').innerHTML='<tr><td colspan="4" class="empty">History needs internet.</td></tr>';return}
+  $('hiBody').innerHTML='<tr><td colspan="4" class="empty">Loading…</td></tr>';
+  try{HIST=await call('getLog',S.token);renderHistory()}catch(e){$('hiBody').innerHTML=`<tr><td colspan="4" class="empty">${esc(e.message||e)}</td></tr>`}}
+function renderHistory(){const q=$('hiSearch').value.trim().toLowerCase(),t=$('hiType').value;
+  const L=HIST.filter(h=>(!q||(h.by+' '+h.action+' '+h.detail).toLowerCase().includes(q))&&(!t||(h.action+' '+h.detail).includes(t)));
+  $('hiBody').innerHTML=L.length?L.slice(0,400).map(h=>`<tr><td>${esc(new Date(h.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</td><td>${esc(h.by)}</td><td><span class="pill ${/^Deleted/.test(h.action)?'low':/^Approved/.test(h.action)?'ok':'pend'}">${esc(h.action)}</span></td><td>${esc(h.detail)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Nothing here yet. Edits, deletes and approvals made from now on are listed here.</td></tr>'}
+$('hiLoad').addEventListener('click',loadHistory);['hiSearch','hiType'].forEach(id=>$(id).addEventListener('input',renderHistory));
+
+/* ---------- full khata as an image, to send to the customer ---------- */
+function custEntries(c){const E=[];if(num(c.opening))E.push({d:'',at:0,t:'Old udhaar',dr:num(c.opening),cr:0});
+  S.bills.filter(b=>approved(b)&&b.customerId===c.id).forEach(b=>{E.push({d:b.date,at:b.at,t:'Bill #'+b.no,dr:num(b.total),cr:0});if(num(b.paid))E.push({d:b.date,at:b.at+1,t:'Paid at bill #'+b.no,dr:0,cr:num(b.paid)});if(num(b.prevPaid))E.push({d:b.date,at:b.at+2,t:'Paid for previous (bill #'+b.no+')',dr:0,cr:num(b.prevPaid)})});
+  S.payments.filter(p=>approved(p)&&p.customerId===c.id).forEach(p=>E.push({d:p.date,at:p.at,t:'Payment ('+p.method+')',dr:0,cr:num(p.amount)}));
+  returnGroups().filter(r=>approved(r)&&r.customerId===c.id&&r.refund==='Khata').forEach(r=>E.push({d:r.date,at:r.at,t:'Return on bill #'+r.billNo,dr:0,cr:r.amount}));
+  E.sort((a,b)=>String(a.d).localeCompare(b.d)||a.at-b.at);let run=0;for(const x of E){run+=x.dr-x.cr;x.bal=run}return E}
+async function statementBlob(c){try{await document.fonts.ready}catch(e){}
+  const E=custEntries(c),bal=E.length?E[E.length-1].bal:0,W=600,pad=28,F='Inter, Arial, sans-serif',st=S.store;
+  const H=150+70+28+E.length*28+50;const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.scale(2,2);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#ffd23f';x.fillRect(0,0,W,96);x.fillStyle='#1d1d1f';x.textBaseline='top';
+  x.font='600 26px Outfit, Arial, sans-serif';x.fillText(st.name||'Stationery Store',pad,22);x.font='14px '+F;x.fillStyle='#3a3a3f';x.fillText([st.address,st.phone].filter(Boolean).join('  ·  '),pad,60);
+  let y=114;x.fillStyle='#1d1d1f';x.font='700 18px '+F;x.fillText('Khata: '+c.name,pad,y);x.font='13px '+F;x.fillStyle='#66666b';x.textAlign='right';x.fillText(plainDate(S.today),W-pad,y+3);x.textAlign='left';
+  y+=28;x.fillText(c.phone||'',pad,y);y+=30;
+  const cols=[[pad,'left','Date'],[pad+92,'left','Detail'],[W-pad-180,'right','+ Udhaar'],[W-pad-90,'right','− Paid'],[W-pad,'right','Balance']];
+  x.font='600 12px '+F;x.fillStyle='#77777c';for(const[cx,al,t]of cols){x.textAlign=al;x.fillText(t,cx,y)}y+=20;x.strokeStyle='#ddd';x.beginPath();x.moveTo(pad,y);x.lineTo(W-pad,y);x.stroke();y+=8;
+  x.font='13px '+F;for(const e of E){x.fillStyle='#1d1d1f';x.textAlign='left';x.fillText(e.d?plainDate(e.d).replace(/ \d{4}$/,''):'—',pad,y);
+    let t=e.t;while(x.measureText(t).width>W-pad*2-92-200&&t.length>4)t=t.slice(0,-2);x.fillText(t===e.t?t:t+'…',pad+92,y);
+    x.textAlign='right';x.fillStyle='#b0123a';x.fillText(e.dr?rs(e.dr):'',W-pad-180,y);x.fillStyle='#14663f';x.fillText(e.cr?rs(e.cr):'',W-pad-90,y);x.fillStyle='#1d1d1f';x.font='600 13px '+F;x.fillText(rs(e.bal),W-pad,y);x.font='13px '+F;y+=28}
+  x.textAlign='left';y+=6;x.fillStyle='#1d1d1f';x.fillRect(pad,y,W-pad*2,2);y+=14;x.font='700 20px '+F;x.fillText(bal<-0.5?'Advance':'Balance to pay',pad,y);x.textAlign='right';x.fillStyle=bal>0.5?'#b0123a':'#14663f';x.fillText(rs(Math.abs(bal)),W-pad,y);x.textAlign='left';
+  return await new Promise(r=>cv.toBlob(r,'image/png'))}
+$('cvShare').addEventListener('click',async()=>{const c=custById(cvId);if(!c)return;$('cvMsg').textContent='Making khata image…';
+  try{const blob=await statementBlob(c),name='Khata-'+c.name.replace(/[^A-Za-z0-9 ]/g,'').trim().replace(/ +/g,'-')+'.png',file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Khata '+c.name});$('cvMsg').textContent='';return}
+    saveBlob(blob,name);$('cvMsg').textContent='Khata image saved to your Downloads. Attach it in WhatsApp.'}
+  catch(e){$('cvMsg').textContent=e&&e.name==='AbortError'?'':'Could not make the image.'}});
 
 /* ---------- payments page ---------- */
 const payMsg=(r,amt)=>r&&r.status==='Pending'?'Payment of '+rs(amt)+' saved. It will go into the khata after an admin approves it.':'Payment of '+rs(amt)+' saved.';
@@ -1352,13 +1591,14 @@ function localBill(pl,offNo){const type=pl.type==='Wholesale'?'Wholesale':'Retai
   const paid=pl.paid===null||pl.paid===undefined||pl.paid===''?total:Math.min(total+Math.max(0,prev||0),Math.max(0,num(pl.paid)));
   const prevPaid=pl.customerId?Math.min(Math.max(0,prev||0),Math.max(0,num(pl.prevPaid))):0;const c=custById(pl.customerId);
   return{no:offNo,offNo,date:pl.date||localToday(),customer:c?c.name:(String(pl.customer||'').trim()||'Walk-in customer'),customerId:pl.customerId||'',type,items,subtotal,discount,total,paid,prev,prevPaid,
-    at:Date.now(),by:S.admin,status:isAdmin()?'Approved':'Pending',approvedBy:isAdmin()?S.admin:'',_local:true}}
+    payMethod:pl.payMethod||'Cash',at:Date.now(),by:S.admin,status:isAdmin()?'Approved':'Pending',approvedBy:isAdmin()?S.admin:'',_local:true}}
 function localItem(fn,a,cid,old){const st=isAdmin()?'Approved':'Pending',at=old?old.at:Date.now();
   if(fn==='saveBill')return localBill(a[0],old?old.no:a[0].offNo);
   if(fn==='addPayment'){const p=a[0];return{id:'L'+cid,date:p.date||localToday(),customerId:p.customerId,amount:num(p.amount),method:p.method||'Cash',note:p.note||'',at,by:S.admin,status:st,_local:true}}
   if(fn==='saveCustomer'){const c=a[0];return{id:old?old.id:'L'+cid,name:c.name,phone:c.phone||'',type:c.type==='Wholesale'?'Wholesale':'Retail',opening:num(c.opening),note:c.note||'',at,status:st,by:S.admin,_local:true}}
   if(fn==='addExpense'){const x=a[0];return{id:'L'+cid,date:x.date||localToday(),category:x.category||'Other',amount:num(x.amount),note:x.note||'',at,_local:true}}
-  if(fn==='addStockIn'){const x=a[0];return{id:'L'+cid,date:x.date||localToday(),sku:x.sku,qty:Math.round(num(x.qty)),price:num(x.price),note:x.note||'',at,_local:true}}}
+  if(fn==='addStockIn'){const x=a[0],p=S.products.find(v=>v.sku===x.sku),u=p?unitOf(p,x.unit):{name:x.unit||'',factor:1},amt=Math.round(num(x.qty))*num(x.price);
+    return{id:'L'+cid,date:x.date||localToday(),sku:x.sku,qty:Math.round(num(x.qty)),price:num(x.price),note:x.note||'',unit:u.name,factor:u.factor,supplierId:x.supplierId||'',paid:x.supplierId?Math.min(amt,Math.max(0,num(x.paid))):amt,by:S.admin,at,_local:true}}}
 /* saved-on-phone items are shown together with the data from Google */
 function applyLocal(){for(const o of OB){const k=QUEUE_FNS[o.fn];if(!k||!o.local)continue;const key=k==='bills'?'no':'id';
   S[k]=S[k].filter(x=>String(x[key])!==String(o.local[key])).concat([o.local])}}
@@ -1418,7 +1658,7 @@ async function flush(){
   if(sent)flash(sent+' saved item(s) sent to the Google Sheet.');
   netStatus();return sent}
 
-function setData(d){for(const k of['products','stockin','bills','customers','payments','returns','expenses'])S[k]=d[k]||[];S.store=d.store||S.store;S.today=d.today||localToday()}
+function setData(d){for(const k of['products','stockin','bills','customers','payments','returns','expenses','suppliers','supplierPayments','adjustments','closings'])S[k]=d[k]||[];S.store=d.store||S.store;S.today=d.today||localToday()}
 async function fromCache(){try{const c=await IDB.get('data');if(c&&c.d&&!S.loaded){setData(c.d);S.today=localToday();S.dataAt=c.at;S.loaded=true;S.cache=true;applyLocal();render()}}catch(e){}netStatus()}
 let loading=false;
 async function load(){
@@ -1591,12 +1831,26 @@ $('pBody').addEventListener('click',e=>{const ed=e.target.dataset.edit,dp=e.targ
 $('pCsv').addEventListener('click',()=>{const sm=stockMap();const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const csv=['SKU,Product,Category,Unit,Barcode,Stock,Retail,Wholesale,Purchase,Reorder level,Stock value,Other units',...S.products.map(p=>[p.sku,p.name,p.category,baseUnit(p),p.barcode,sm[p.sku],num(p.sale),num(p.wholesale),num(p.purchase),num(p.reorder),Math.max(0,sm[p.sku])*num(p.purchase),(p.units||[]).map(u=>{const x=unitOf(p,u.name);return '1 '+u.name+' = '+x.factor+' '+baseUnit(p)+' (retail '+unitRetail(p,x)+(unitWhole(p,x)?', wholesale '+unitWhole(p,x):'')+')'}).join('; ')].map(q).join(','))].join('\n');
   try{saveBlob(new Blob(['﻿'+csv],{type:'text/csv'}),'products-'+S.today+'.csv')}catch(e){flash('Download was blocked by the browser.',true)}});
-$('siDate').value=localToday();
+$('siDate').value=localToday();$('adjDate').value=localToday();
 $('siForm').addEventListener('submit',async e=>{e.preventDefault();const p=findP($('siProd').value);if(!p){flash('Product not found. Pick it from the list.',true);return}
-  const d={sku:p.sku,qty:Math.round(num($('siQty').value)),price:$('siPrice').value===''?num(p.purchase):num($('siPrice').value),date:$('siDate').value||localToday(),note:$('siNote').value.trim()};
+  const u=unitOf(p,$('siUnit').value);
+  const d={sku:p.sku,qty:Math.round(num($('siQty').value)),unit:u.name,price:$('siPrice').value===''?unitBuy(p,u):num($('siPrice').value),date:$('siDate').value||localToday(),note:$('siNote').value.trim(),
+    supplierId:siSupId,paid:num($('siPaid').value),updatePrice:!$('siUpdL').hidden&&$('siUpd').checked};
   if(d.qty<=0){flash('Enter a quantity.',true);return}
-  if(await write('addStockIn',[d],`Added ${d.qty} × ${p.name}.`)){$('siProd').value='';$('siQty').value='';$('siPrice').value='';$('siNote').value=''}});
-$('siBody').addEventListener('click',e=>{const id=e.target.dataset.delsi;if(id)confirm2(e.target,'Delete',()=>write('deleteStockIn',[id],'Entry deleted.'))});
+  if(await write('addStockIn',[d],`Added ${d.qty} ${ucf(u.name)} × ${p.name}.`)){$('siProd').value='';$('siQty').value='';$('siPrice').value='';$('siNote').value='';$('siPaid').value=0;$('siUpd').checked=true;siFill(null)}});
+$('siBody').addEventListener('click',e=>{const id=e.target.dataset.delsi,ad=e.target.dataset.deladj;
+  if(id)confirm2(e.target,'Delete',()=>write('deleteStockIn',[id],'Entry deleted.'));
+  if(ad)confirm2(e.target,'Delete',()=>write('deleteAdjust',[ad],'Entry deleted.'))});
+/* stock adjust: damaged, lost, count correction (in pieces) */
+let adjDirV=-1;
+picker($('adjProd'),$('adjSug'),prodList,prodRow(),p=>{$('adjProd').value=p.name+' ('+p.sku+')';adjInfo();$('adjQty').focus()});
+$('adjDir').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.d;if(!d)return;adjDirV=Number(d);for(const b of $('adjDir').children)b.setAttribute('aria-pressed',b.dataset.d===d);adjInfo()});
+function adjInfo(){const p=findP($('adjProd').value),q=num($('adjQty').value);$('adjQtyL').textContent='Quantity ('+(p?baseUnit(p):'Pcs')+')';
+  $('adjInfo').textContent=p?'In stock now: '+(stockMap()[p.sku]??0)+' '+baseUnit(p)+(q>0?' → after: '+((stockMap()[p.sku]??0)+adjDirV*q)+(adjDirV<0?' · loss '+rs(q*num(p.purchase)):''):''):''}
+['adjProd','adjQty'].forEach(id=>$(id).addEventListener('input',adjInfo));
+$('adjForm').addEventListener('submit',async e=>{e.preventDefault();const p=findP($('adjProd').value);if(!p){flash('Product not found. Pick it from the list.',true);return}
+  const q=Math.round(num($('adjQty').value));if(q<=0){flash('Enter a quantity.',true);return}
+  if(await write('addAdjust',[{sku:p.sku,qty:adjDirV*q,reason:$('adjReason').value,date:$('adjDate').value||localToday(),note:$('adjNote').value.trim()}],'Stock adjusted.')){$('adjProd').value='';$('adjQty').value='';$('adjNote').value='';adjInfo()}});
 ['blSearch','blType','blStat','blDate'].forEach(id=>$(id).addEventListener('input',renderBills));
 $('exDate').value=localToday();
 $('exForm').addEventListener('submit',async e=>{e.preventDefault();const d={date:$('exDate').value,category:$('exCat').value.trim(),amount:num($('exAmt').value),note:$('exNote').value.trim()};
@@ -1649,7 +1903,7 @@ const UR_WORDS={
 'Product saved.':'پروڈکٹ محفوظ ہو گئی۔','Product deleted.':'پروڈکٹ حذف ہو گئی۔','Customer saved.':'کسٹمر محفوظ ہو گیا۔','Customer deleted.':'کسٹمر حذف ہو گیا۔','Payment deleted.':'ادائیگی حذف ہو گئی۔','Entry deleted.':'اندراج حذف ہو گیا۔','Return deleted.':'واپسی حذف ہو گئی۔','Expense deleted.':'خرچہ حذف ہو گیا۔','Shop details saved.':'دکان کی تفصیل محفوظ ہو گئی۔',
 'Add at least one item first.':'پہلے کم از کم ایک چیز شامل کریں۔','Product not found. Pick it from the list.':'پروڈکٹ نہیں ملی۔ فہرست سے منتخب کریں۔','Enter how many to return.':'لکھیں کتنی واپس کرنی ہیں۔','Choose the customer from the list.':'فہرست سے کسٹمر منتخب کریں۔','Please log in as admin first.':'پہلے لاگ ان کریں۔','Your login expired. Tap Login again.':'لاگ ان ختم ہو گیا۔ دوبارہ لاگ ان کریں۔',
 'Only an admin can do this.':'یہ کام صرف ایڈمن کر سکتا ہے۔','Wrong PIN.':'غلط پن۔','No internet connection.':'انٹرنیٹ کنکشن نہیں۔','Could not reach Google. Try again.':'گوگل سے رابطہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔',
-'It will go into the khata after an admin approves it.':'ایڈمن کی منظوری کے بعد یہ کھاتے میں شامل ہوگا۔','Thank You For Shopping With Us!':'خریداری کا شکریہ!','Manual':'خود لکھیں','This phone':'یہ فون','not set':'ابھی طے نہیں',"Offline login works only with the PIN of this phone's owner:":'آف لائن لاگ ان صرف اس فون کے مالک کے پن سے ہوتا ہے:','The first person who logs in on this phone with internet becomes its owner. Others can still log in here when there is internet.':'جو شخص اس فون پر پہلی بار انٹرنیٹ کے ساتھ لاگ ان کرے وہ اس کا مالک بنتا ہے۔ باقی لوگ انٹرنیٹ ہو تو یہاں لاگ ان کر سکتے ہیں۔','Change phone owner':'فون کا مالک بدلیں','Done. The next person who logs in on this phone with internet becomes its owner.':'ہو گیا۔ اگلا شخص جو انٹرنیٹ کے ساتھ اس فون پر لاگ ان کرے گا وہ مالک بنے گا۔','No internet. Log in once with internet first; that person becomes the owner of this phone.':'انٹرنیٹ نہیں۔ پہلے ایک بار انٹرنیٹ کے ساتھ لاگ ان کریں؛ وہی اس فون کا مالک بنے گا۔','This is saved on the phone and not sent yet. Do this after it reaches the Google Sheet.':'یہ فون میں محفوظ ہے اور ابھی بھیجا نہیں گیا۔ گوگل شیٹ میں پہنچنے کے بعد یہ کام کریں۔','This needs internet. New bills, payments, customers, expenses and stock-in can be saved offline.':'اس کے لیے انٹرنیٹ چاہیے۔ نیا بل، ادائیگی، کسٹمر، خرچہ اور اسٹاک آمد آف لائن محفوظ ہو سکتے ہیں۔','More than 1 day old. Connect to internet.':'ایک دن سے پرانا ڈیٹا۔ انٹرنیٹ چلائیں۔','Retry':'دوبارہ','Remove':'ہٹائیں','No internet, and no data saved on this phone yet. Open the app once with internet.':'انٹرنیٹ نہیں اور اس فون میں ابھی ڈیٹا محفوظ نہیں۔ ایک بار انٹرنیٹ کے ساتھ ایپ کھولیں۔','This customer has saved bills or payments that are not sent yet.':'اس کسٹمر کے کچھ بل یا ادائیگیاں ابھی بھیجی نہیں گئیں۔','Purchase':'خریداری','Profit %':'منافع %','Sale price':'فروخت کی قیمت','Pcs in 1 pack':'1 پیک میں عدد','Retail %':'ریٹیل %','Wholesale %':'ہول سیل %','Retail % (other)':'ریٹیل % (دوسرا)','Wholesale % (other)':'ہول سیل % (دوسرا)','No pack (single piece)':'کوئی پیک نہیں (ایک عدد)','Enter the product name.':'پروڈکٹ کا نام لکھیں۔','Enter the retail sale price.':'ریٹیل قیمت لکھیں۔','Tap to choose':'منتخب کرنے کے لیے ٹیپ کریں','Made by users. They count in khata, stock and reports after an admin approves them.':'یوزرز کی بنائی گئی چیزیں۔ ایڈمن کی منظوری کے بعد یہ کھاتے، اسٹاک اور رپورٹس میں شامل ہوں گی۔','New customer':'نیا کسٹمر','Approve customer':'کسٹمر منظور کریں','Deleted.':'حذف ہو گیا۔','Customer approved.':'کسٹمر منظور ہو گیا۔','Payment approved. Khata updated.':'ادائیگی منظور ہو گئی۔ کھاتہ اپ ڈیٹ ہو گیا۔','Return approved. Stock and khata updated.':'واپسی منظور ہو گئی۔ اسٹاک اور کھاتہ اپ ڈیٹ ہو گئے۔','Customer saved. It will be added after an admin approves it.':'کسٹمر محفوظ ہو گیا۔ ایڈمن کی منظوری کے بعد شامل ہوگا۔','Return saved. It will count after an admin approves it.':'واپسی محفوظ ہو گئی۔ ایڈمن کی منظوری کے بعد شامل ہوگی۔','Customer waiting for admin approval':'کسٹمر ایڈمن کی منظوری کے انتظار میں','Other %':'دوسرا %','Single unit price':'ایک عدد کی قیمت','Packs':'پیک','Units':'یونٹ','New name':'نیا نام','Save':'محفوظ کریں','Saved.':'محفوظ ہو گیا۔','Name':'نام','Keep at least one name.':'کم از کم ایک نام رکھیں۔','Write how many units are in 1 pack.':'لکھیں 1 پیک میں کتنے عدد ہیں۔','Pack and unit cannot be the same.':'پیک اور یونٹ ایک جیسے نہیں ہو سکتے۔','Purchase price (Rs)':'قیمت خرید (روپے)','Retail price (Rs)':'ریٹیل قیمت (روپے)','Wholesale price (Rs)':'ہول سیل قیمت (روپے)','Pending':'زیر التوا','Waiting':'انتظار',
+'It will go into the khata after an admin approves it.':'ایڈمن کی منظوری کے بعد یہ کھاتے میں شامل ہوگا۔','Thank You For Shopping With Us!':'خریداری کا شکریہ!','Manual':'خود لکھیں',"Adjust (Damage / Loss)":"ایڈجسٹ (ٹوٹا / گم)","Supplier (optional)":"سپلائر (اختیاری)","Paid now (Rs)":"ابھی ادا (روپے)","Change":"تبدیلی","− Less":"− کم","+ More":"+ زیادہ","Reason":"وجہ","Damaged":"ٹوٹا / خراب","Lost":"گم","Count correction":"گنتی کی درستی","Used in shop":"دکان میں استعمال","Save adjust":"محفوظ کریں","Suppliers":"سپلائرز","Add supplier":"سپلائر شامل کریں","Total to pay suppliers":"سپلائرز کو کل دینا","Paid to suppliers this month":"اس مہینے سپلائرز کو ادا","To pay":"دینا ہے","Supplier / note":"سپلائر / نوٹ","Cash closing":"گلہ بند کرنا","Cash Closing":"گلہ","Cash":"نقد","Count the galla at the end of the day":"دن کے آخر میں گلہ گنیں","Opening cash (Rs)":"صبح کا نقد (روپے)","Cash counted in galla (Rs)":"گلے میں گنا ہوا نقد (روپے)","Save closing":"محفوظ کریں","Past closings":"پچھلے حساب","Expected":"ہونا چاہیے","Counted":"گنا","Difference":"فرق","By":"کس نے","History":"ریکارڈ","Refresh":"تازہ کریں","Who edited, deleted or approved what. Only admins can see this.":"کس نے کیا بدلا، حذف یا منظور کیا۔ صرف ایڈمن دیکھ سکتے ہیں۔","Search name, bill no., product":"نام، بل نمبر، پروڈکٹ تلاش کریں","All changes":"تمام تبدیلیاں","Deletes":"حذف","Edits":"تبدیلیاں","Approvals":"منظوریاں","Price changes":"قیمت کی تبدیلی","Stock adjust":"اسٹاک ایڈجسٹ","When":"کب","What":"کیا","Edit supplier":"سپلائر میں تبدیلی","Old balance to pay (Rs)":"پرانا بقایا جو دینا ہے (روپے)","What the shop already owed this supplier before using the app.":"ایپ سے پہلے اس سپلائر کا جو دینا تھا۔","Save supplier":"سپلائر محفوظ کریں","Pay supplier":"سپلائر کو ادائیگی","Amount paid (Rs)":"ادا کی گئی رقم (روپے)","Supplier khata":"سپلائر کھاتہ","Bought +":"خریدا +","Share full khata (image)":"پورا کھاتہ بھیجیں (تصویر)","Paid by":"ادائیگی","Opening cash":"صبح کا نقد","Cash that should be in galla":"گلے میں جتنا ہونا چاہیے","Bills paid in cash":"بلوں کا نقد","Khata payments in cash":"کھاتے کی نقد ادائیگیاں","Cash given back (returns)":"واپسی پر نقد دیا","Paid for stock in":"مال کی خریداری پر ادا","Paid to suppliers in cash":"سپلائرز کو نقد دیا","Stock lost / damaged":"گم / خراب مال","Stock found":"ملا ہوا مال","Supplier saved.":"سپلائر محفوظ ہو گیا۔","Supplier deleted.":"سپلائر حذف ہو گیا۔","Stock adjusted.":"اسٹاک ایڈجسٹ ہو گیا۔","Cash closing saved.":"گلے کا حساب محفوظ ہو گیا۔","Closing deleted.":"حساب حذف ہو گیا۔","✓ Galla is correct.":"✓ گلہ پورا ہے۔","Count the cash and write it first.":"پہلے نقد گن کر لکھیں۔","Old balance":"پرانا بقایا","Paid with stock in":"مال کے ساتھ ادا","No suppliers yet. Add the people you buy stock from.":"ابھی کوئی سپلائر نہیں۔ جن سے مال لیتے ہیں انہیں شامل کریں۔","No supplier matches.":"کوئی سپلائر نہیں ملا۔","No closings yet.":"ابھی کوئی حساب نہیں۔","History needs internet.":"ریکارڈ کے لیے انٹرنیٹ چاہیے۔","Nothing here yet. Edits, deletes and approvals made from now on are listed here.":"ابھی کچھ نہیں۔ اب سے تبدیلیاں، حذف اور منظوریاں یہاں آئیں گی۔","Making khata image…":"کھاتے کی تصویر بن رہی ہے…","Khata image saved to your Downloads. Attach it in WhatsApp.":"کھاتے کی تصویر ڈاؤن لوڈز میں محفوظ ہو گئی۔ واٹس ایپ میں لگائیں۔","Paid in full":"پورا ادا","Entry deleted.":"اندراج حذف ہو گیا۔","Payment deleted.":"ادائیگی حذف ہو گئی۔",'This phone':'یہ فون','not set':'ابھی طے نہیں',"Offline login works only with the PIN of this phone's owner:":'آف لائن لاگ ان صرف اس فون کے مالک کے پن سے ہوتا ہے:','The first person who logs in on this phone with internet becomes its owner. Others can still log in here when there is internet.':'جو شخص اس فون پر پہلی بار انٹرنیٹ کے ساتھ لاگ ان کرے وہ اس کا مالک بنتا ہے۔ باقی لوگ انٹرنیٹ ہو تو یہاں لاگ ان کر سکتے ہیں۔','Change phone owner':'فون کا مالک بدلیں','Done. The next person who logs in on this phone with internet becomes its owner.':'ہو گیا۔ اگلا شخص جو انٹرنیٹ کے ساتھ اس فون پر لاگ ان کرے گا وہ مالک بنے گا۔','No internet. Log in once with internet first; that person becomes the owner of this phone.':'انٹرنیٹ نہیں۔ پہلے ایک بار انٹرنیٹ کے ساتھ لاگ ان کریں؛ وہی اس فون کا مالک بنے گا۔','This is saved on the phone and not sent yet. Do this after it reaches the Google Sheet.':'یہ فون میں محفوظ ہے اور ابھی بھیجا نہیں گیا۔ گوگل شیٹ میں پہنچنے کے بعد یہ کام کریں۔','This needs internet. New bills, payments, customers, expenses and stock-in can be saved offline.':'اس کے لیے انٹرنیٹ چاہیے۔ نیا بل، ادائیگی، کسٹمر، خرچہ اور اسٹاک آمد آف لائن محفوظ ہو سکتے ہیں۔','More than 1 day old. Connect to internet.':'ایک دن سے پرانا ڈیٹا۔ انٹرنیٹ چلائیں۔','Retry':'دوبارہ','Remove':'ہٹائیں','No internet, and no data saved on this phone yet. Open the app once with internet.':'انٹرنیٹ نہیں اور اس فون میں ابھی ڈیٹا محفوظ نہیں۔ ایک بار انٹرنیٹ کے ساتھ ایپ کھولیں۔','This customer has saved bills or payments that are not sent yet.':'اس کسٹمر کے کچھ بل یا ادائیگیاں ابھی بھیجی نہیں گئیں۔','Purchase':'خریداری','Profit %':'منافع %','Sale price':'فروخت کی قیمت','Pcs in 1 pack':'1 پیک میں عدد','Retail %':'ریٹیل %','Wholesale %':'ہول سیل %','Retail % (other)':'ریٹیل % (دوسرا)','Wholesale % (other)':'ہول سیل % (دوسرا)','No pack (single piece)':'کوئی پیک نہیں (ایک عدد)','Enter the product name.':'پروڈکٹ کا نام لکھیں۔','Enter the retail sale price.':'ریٹیل قیمت لکھیں۔','Tap to choose':'منتخب کرنے کے لیے ٹیپ کریں','Made by users. They count in khata, stock and reports after an admin approves them.':'یوزرز کی بنائی گئی چیزیں۔ ایڈمن کی منظوری کے بعد یہ کھاتے، اسٹاک اور رپورٹس میں شامل ہوں گی۔','New customer':'نیا کسٹمر','Approve customer':'کسٹمر منظور کریں','Deleted.':'حذف ہو گیا۔','Customer approved.':'کسٹمر منظور ہو گیا۔','Payment approved. Khata updated.':'ادائیگی منظور ہو گئی۔ کھاتہ اپ ڈیٹ ہو گیا۔','Return approved. Stock and khata updated.':'واپسی منظور ہو گئی۔ اسٹاک اور کھاتہ اپ ڈیٹ ہو گئے۔','Customer saved. It will be added after an admin approves it.':'کسٹمر محفوظ ہو گیا۔ ایڈمن کی منظوری کے بعد شامل ہوگا۔','Return saved. It will count after an admin approves it.':'واپسی محفوظ ہو گئی۔ ایڈمن کی منظوری کے بعد شامل ہوگی۔','Customer waiting for admin approval':'کسٹمر ایڈمن کی منظوری کے انتظار میں','Other %':'دوسرا %','Single unit price':'ایک عدد کی قیمت','Packs':'پیک','Units':'یونٹ','New name':'نیا نام','Save':'محفوظ کریں','Saved.':'محفوظ ہو گیا۔','Name':'نام','Keep at least one name.':'کم از کم ایک نام رکھیں۔','Write how many units are in 1 pack.':'لکھیں 1 پیک میں کتنے عدد ہیں۔','Pack and unit cannot be the same.':'پیک اور یونٹ ایک جیسے نہیں ہو سکتے۔','Purchase price (Rs)':'قیمت خرید (روپے)','Retail price (Rs)':'ریٹیل قیمت (روپے)','Wholesale price (Rs)':'ہول سیل قیمت (روپے)','Pending':'زیر التوا','Waiting':'انتظار',
 'Piece unit (smallest)':'عدد کا یونٹ (سب سے چھوٹا)','Purchase price per piece (Rs)':'فی عدد قیمت خرید (روپے)','Retail price per piece (Rs)':'فی عدد ریٹیل قیمت (روپے)','Wholesale price per piece (Rs)':'فی عدد ہول سیل قیمت (روپے)','Pack units (dozen, dabbi, box…)':'پیک یونٹ (درجن، ڈبی، ڈبہ…)','+ Add Pack (Dozen / Dabbi / Box)':'+ پیک شامل کریں (درجن / ڈبی / ڈبہ)','Pack':'پیک','Pcs in it':'اس میں عدد','No pack':'کوئی پیک نہیں','Other…':'دوسرا…','Pack name':'پیک کا نام','Dozen':'درجن','Dabbi':'ڈبی','Box':'ڈبہ','Remove':'ہٹائیں','Pack name':'پیک کا نام','Pieces in 1 pack':'1 پیک میں عدد','Retail price per pack (Rs)':'فی پیک ریٹیل قیمت (روپے)','Wholesale price per pack (Rs)':'فی پیک ہول سیل قیمت (روپے)','dozen, dabbi, box…':'درجن، ڈبی، ڈبہ…',
 'Write how many pieces are in 1 pack. The pack price fills in by itself from the piece price; you can change it. If you type the pack price first, the piece price is worked out.':'لکھیں 1 پیک میں کتنے عدد ہیں۔ پیک کی قیمت فی عدد قیمت سے خود لگ جائے گی، آپ بدل سکتے ہیں۔ اگر پہلے پیک کی قیمت لکھیں تو فی عدد قیمت خود نکل آئے گی۔','✕ Remove':'✕ ہٹائیں','Auto':'خودکار','dozen, box, dabbi…':'درجن، ڈبہ، ڈبی…',
 'Stock is counted in the main unit. Example: 1 dozen = 12 pcs. Leave a price empty to use main price × quantity.':'اسٹاک بنیادی یونٹ میں گنا جاتا ہے۔ مثال: 1 درجن = 12 عدد۔ قیمت خالی چھوڑیں تو بنیادی قیمت × تعداد لگے گی۔',
@@ -1673,7 +1927,11 @@ const UR_PAT=[
  [/^Return on bill #(\d+)$/,m=>'بل #'+m[1]+' کی واپسی'],[/^With Bill #(\d+)$/,m=>'بل #'+m[1]+' کے ساتھ'],[/^Return items · Bill #(\d+)$/,m=>'اشیاء واپس · بل #'+m[1]],
  [/^Payment \((.+?)\)( · (.*))?$/,m=>'ادائیگی ('+(tw(m[1])||m[1])+')'+(m[3]?' · '+m[3]:'')],
  [/^Return amount: (.+)$/,m=>'واپسی کی رقم: '+m[1]],[/^Total: (.+)$/,m=>'کل: '+m[1]],[/^Current balance: (.+)$/,m=>'موجودہ بقایا: '+m[1]],[/^received back (.+)$/i,m=>'واپس وصول '+m[1]],
- [/^(Retail|Wholesale) · 1 (.+)$/,m=>(m[1]==='Retail'?'ریٹیل':'ہول سیل')+' · 1 '+m[2]],[/^Purchase price \(1 (.+)\)$/,m=>'قیمت خرید (1 '+m[1]+')'],[/^(Opening stock|Reorder level) \((.+)\)$/,m=>(m[1]==='Opening stock'?'ابتدائی اسٹاک':'ری آرڈر لیول')+' ('+m[2]+')'],[/^This barcode is already on (.+)\.$/,m=>'یہ بارکوڈ پہلے سے '+m[1]+' پر ہے۔'],[/^Offline · data from (.+)$/,m=>'آف لائن · ڈیٹا '+m[1]+' تک کا'],[/^(\d+) waiting to send(…|\. They go by themselves when internet is back\.)$/,m=>m[1]+' بھیجنا باقی'+(m[2]==='…'?'…':'۔ انٹرنیٹ آتے ہی خود چلے جائیں گے۔')],[/^(\d+) not sent · Log in again to send them\.$/,m=>m[1]+' نہیں گئے · بھیجنے کے لیے دوبارہ لاگ ان کریں۔'],[/^(\d+) not sent · (.+)$/,m=>m[1]+' نہیں گئے · '+m[2]],[/^(\d+) saved item\(s\) sent to the Google Sheet\.$/,m=>m[1]+' محفوظ چیزیں گوگل شیٹ میں بھیج دی گئیں۔'],[/^Offline (.+)$/,m=>'آف لائن '+m[1]],[/^Profit: (.+) Each$/,m=>'منافع: '+m[1]+' فی عدد'],[/^(.+?) · stock (-?\d+)(.*)$/,m=>m[1]+' · اسٹاک '+m[2]+m[3]],[/^Only (-?\d+)(.*) in stock$/,m=>'اسٹاک میں صرف '+m[1]+m[2]],[/^Contains \((.+)\)$/,m=>'اس میں ('+m[1]+')'],
+ [/^(Retail|Wholesale) · 1 (.+)$/,m=>(m[1]==='Retail'?'ریٹیل':'ہول سیل')+' · 1 '+m[2]],[/^Purchase price \(1 (.+)\)$/,m=>'قیمت خرید (1 '+m[1]+')'],[/^(Opening stock|Reorder level) \((.+)\)$/,m=>(m[1]==='Opening stock'?'ابتدائی اسٹاک':'ری آرڈر لیول')+' ('+m[2]+')'],[/^This barcode is already on (.+)\.$/,m=>'یہ بارکوڈ پہلے سے '+m[1]+' پر ہے۔'],[/^Offline · data from (.+)$/,m=>'آف لائن · ڈیٹا '+m[1]+' تک کا'],[/^(\d+) waiting to send(…|\. They go by themselves when internet is back\.)$/,m=>m[1]+' بھیجنا باقی'+(m[2]==='…'?'…':'۔ انٹرنیٹ آتے ہی خود چلے جائیں گے۔')],[/^(\d+) not sent · Log in again to send them\.$/,m=>m[1]+' نہیں گئے · بھیجنے کے لیے دوبارہ لاگ ان کریں۔'],[/^(\d+) not sent · (.+)$/,m=>m[1]+' نہیں گئے · '+m[2]],[/^(\d+) saved item\(s\) sent to the Google Sheet\.$/,m=>m[1]+' محفوظ چیزیں گوگل شیٹ میں بھیج دی گئیں۔'],[/^Offline (.+)$/,m=>'آف لائن '+m[1]],[/^Short by (.+)$/,m=>'کم: '+m[1]],[/^Extra (Rs .+)$/,m=>'زیادہ: '+m[1]],[/^Short (Rs .+)$/,m=>'کم '+m[1]],[/^Due (Rs .+)$/,m=>'باقی '+m[1]],[/^(\d+) suppliers?$/,m=>m[1]+' سپلائر'],
+ [/^Total (Rs [\d,]+)( · (\d+) (.+) into stock)?$/,m=>'کل '+m[1]+(m[2]?' · '+m[3]+' '+m[4]+' اسٹاک میں':'')],[/^(Rs [\d,]+) added to (.+)'s khata$/,m=>m[1]+' '+m[2]+' کے کھاتے میں'],
+ [/^Update purchase price: (Rs [\d,]+) → (Rs [\d,]+) per (.+)$/,m=>'قیمت خرید بدلیں: '+m[1]+' ← '+m[2]+' فی '+m[3]],[/^Quantity \((.+)\)$/,m=>'تعداد ('+m[1]+')'],
+ [/^In stock now: (.+)$/,m=>'ابھی اسٹاک: '+m[1]],[/^From the closing of (.+)$/,m=>m[1]+' کے حساب سے'],[/^Saved by (.+)$/,m=>'محفوظ کیا: '+m[1]],[/^Added (\d+) (\S+) × (.+)\.$/,m=>m[1]+' '+m[2]+' × '+m[3]+' شامل ہو گیا۔'],
+ [/^([+−]) (.+)$/,m=>{const t=tw(m[2]);return t?m[1]+' '+t:null}],[/^Profit: (.+) Each$/,m=>'منافع: '+m[1]+' فی عدد'],[/^(.+?) · stock (-?\d+)(.*)$/,m=>m[1]+' · اسٹاک '+m[2]+m[3]],[/^Only (-?\d+)(.*) in stock$/,m=>'اسٹاک میں صرف '+m[1]+m[2]],[/^Contains \((.+)\)$/,m=>'اس میں ('+m[1]+')'],
  [/^\+ Add “(.+)” as new customer$/,m=>'+ “'+m[1]+'” کو نیا کسٹمر بنائیں'],[/^Save name and phone for khata$/,()=>'کھاتے کے لیے نام اور فون محفوظ کریں'],[/^\+ Add “(.+)”$/,m=>'+ “'+m[1]+'” شامل کریں'],
  [/^(\d+)% over purchase$/,m=>'قیمت خرید پر '+m[1]+'%'],[/^\+ Add Previous Pending \($/,()=>'+ پچھلا بقایا شامل کریں ('],
  [/^Could not save: (.+)$/,m=>'محفوظ نہیں ہو سکا: '+(tw(m[1])||m[1])],[/^Could not load data: (.+)$/,m=>'ڈیٹا لوڈ نہیں ہو سکا: '+(tw(m[1])||m[1])],
@@ -1689,6 +1947,7 @@ let LANG=lsGet('ss-lang')==='ur'?'ur':'en';
 const ORIG=new WeakMap(),SKIP='SCRIPT,STYLE,TEXTAREA,svg,#invBody,#printArea,.sug small:not(.x),#storeName,#cvName';
 function trNode(n){if(n.parentElement&&n.parentElement.closest('script,style,textarea,#printArea,#storeName,#cvName,#invBody,#rcLang,.no-tr'))return;
   const cur=n.data;let orig=ORIG.get(n);if(orig==null||(cur!==orig&&cur!==toUrdu(orig)))orig=cur;
+  const pe=n.parentElement;if(pe&&pe.tagName==='OPTION'&&!pe.hasAttribute('value'))pe.setAttribute('value',orig.trim());   // a dropdown keeps its English value; only the words on screen change
   if(LANG==='ur'){const u=toUrdu(orig);if(u!=null){ORIG.set(n,orig);const lead=orig.match(/^\s*/)[0],tail=orig.match(/\s*$/)[0];const v=lead+u+tail;if(n.data!==v)n.data=v}}
   else if(ORIG.has(n)&&n.data!==orig)n.data=orig}
 function trAttr(el){for(const a of['placeholder','aria-label','title','data-l']){if(!el.hasAttribute(a))continue;const k='data-en-'+a;
