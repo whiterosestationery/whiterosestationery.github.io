@@ -80,6 +80,10 @@ nav svg,nav .sm,nav a.more{display:none}
 .note{font-size:13px;color:var(--mute)}
 .banner{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--panel);font-size:14px}
 .banner:empty{display:none}
+.netbar{margin:12px 0 0;padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:600;display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;background:light-dark(#eef2f7,#1f2530);color:var(--ink)}
+.netbar.warn{background:light-dark(#fff1c2,#3a3216);color:light-dark(#8a5a00,#ffd23f)}
+.netbar.bad{background:light-dark(#fde4e8,#3d1820);color:var(--pink)}
+.netbar button{font:inherit;font-size:12px;min-height:28px;padding:0 10px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 </style>
 <header>
   <div class="wrap top"><h1 id="storeName">Stationery Store</h1><div class="seg langseg" id="langSeg" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="ur" aria-pressed="false" lang="ur">اردو</button></div><span id="role" class="role view">View only</span><button class="btn sm" id="loginBtn" type="button" style="background:#1d1d1f;color:#ffd23f;border-color:#1d1d1f">Login</button></div>
@@ -157,6 +161,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 </style>
 <main class="wrap">
+  <div id="netBar" class="netbar" hidden></div>
   <div id="banner" class="banner"></div>
 
   <!-- DASHBOARD -->
@@ -687,12 +692,15 @@ const nice=s=>{if(!s)return'';const[y,m,d]=String(s).split('-').map(Number);if(!
 const plainDate=s=>nice(s).replace(/[\u2066\u2069]/g,'');
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
-async function call(action,...args){
+async function call(action,...args){return rawCall({action,args})}
+/* e.net = true means Google could not be reached (no internet); such saves wait on the phone */
+async function rawCall(body){
   if(!/^https:\/\/script\.google\.com\//.test(APP_URL))throw new Error('App link is not set. Put your /exec link in index.html');
+  const netErr=m=>{const e=new Error(m);e.net=true;return e};
   let r;
-  try{r=await fetch(APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,args}),redirect:'follow',credentials:'omit'})}
-  catch(e){throw new Error(navigator.onLine?'Could not reach Google. Try again.':'No internet connection.')}
-  let j;try{j=await r.json()}catch(e){throw new Error('Unexpected reply from Google. Check that the deployment access is "Anyone".')}
+  try{r=await fetch(APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow',credentials:'omit'})}
+  catch(e){throw netErr(navigator.onLine?'Could not reach Google. Try again.':'No internet connection.')}
+  let j;try{j=await r.json()}catch(e){throw netErr('Unexpected reply from Google. Check that the deployment access is "Anyone".')}
   if(!j.ok)throw new Error(j.error||'Request failed');
   return j.data;
 }
@@ -735,6 +743,7 @@ const rateFor=(p,type,unit)=>{const u=unitOf(p,unit);return type==='Wholesale'&&
 const fac=it=>num(it.factor)>0?num(it.factor):1;
 const qtyU=it=>num(it.qty)+(it.unit?' '+ucf(it.unit):'');
 const nextBillNo=()=>S.bills.reduce((m,b)=>Math.max(m,num(b.no)),1000)+1;
+const billKey=b=>b._local?1e12+num(String(b.no).replace(/\D/g,'')):num(b.no);   // bills saved on the phone (not sent yet) come first
 const custById=id=>S.customers.find(c=>c.id===id);
 const billDue=b=>Math.max(0,num(b.total)-num(b.paid));
 function balances(){
@@ -796,7 +805,7 @@ function render(){
   $('kReorder').textContent=low.length;
   const L=S.loaded?'':'Loading…';
   $('dReorder').innerHTML=low.length?low.map(p=>`<tr><td>${esc(p.name)}</td><td class="n neg" style="font-weight:600">${sm[p.sku]}</td><td class="n">${num(p.reorder)}</td></tr>`).join(''):`<tr><td colspan="3" class="empty">${L||'Everything is in stock.'}</td></tr>`;
-  const pend=S.bills.filter(b=>!approved(b)).sort((a,b)=>num(a.no)-num(b.no));
+  const pend=S.bills.filter(b=>!approved(b)).sort((a,b)=>billKey(a)-billKey(b));
   const P2=[...S.customers.filter(c=>!approved(c)).map(c=>({k:'customer',id:c.id,t:'New customer',by:c.by,cid:c.id,amt:num(c.opening)})),
     ...S.payments.filter(p=>!approved(p)).map(p=>({k:'payment',id:p.id,t:'Payment ('+p.method+')',by:p.by,cid:p.customerId,amt:num(p.amount)})),
     ...returnGroups().filter(r=>!approved(r)).map(r=>({k:'return',id:r.id,t:'Return · Bill #'+r.billNo,by:r.by,cid:r.customerId,amt:r.amount,bill:r.billNo}))];
@@ -804,7 +813,7 @@ function render(){
   $('dPend2').innerHTML=P2.map(x=>`<tr><td>${x.bill?`<a href="#" class="lnk" data-inv="${esc(x.bill)}">${esc(x.t)}</a>`:esc(x.t)}</td><td>${esc(x.by)}</td><td>${x.cid?`<a href="#" class="lnk" data-cust="${esc(x.cid)}">${esc(custById(x.cid)?.name||'—')}</a>`:'—'}</td><td class="n" style="font-weight:600">${x.amt?rs(x.amt):''}</td><td class="n"><button class="btn sm pri admin-only" data-apr="${x.k}:${esc(x.id)}">Approve</button> ${canDel({status:'Pending',by:x.by})?`<button class="btn sm del" data-rej="${x.k}:${esc(x.id)}">Delete</button>`:''}</td></tr>`).join('');
   $('pendCard').hidden=!pend.length&&!P2.length;$('dPend').closest('.scroll').hidden=!pend.length;
   $('dPend').innerHTML=pend.map(b=>`<tr><td><a href="#" class="lnk" data-inv="${esc(b.no)}">#${esc(b.no)}</a></td><td>${esc(b.by)}</td><td>${esc(b.customer)}</td><td class="n" style="font-weight:600">${rs(b.total)}</td><td class="n"><button class="btn sm" data-inv="${esc(b.no)}">View</button> <button class="btn sm pri admin-only" data-appr="${esc(b.no)}">Approve</button></td></tr>`).join('');
-  const lb=[...S.bills].sort((a,b)=>num(b.no)-num(a.no)).slice(0,6);
+  const lb=[...S.bills].sort((a,b)=>billKey(b)-billKey(a)).slice(0,6);
   $('dBills').innerHTML=lb.length?lb.map(b=>`<tr><td><a href="#" class="lnk" data-inv="${esc(b.no)}">#${esc(b.no)}</a></td><td>${esc(b.customer)} ${billDue(b)>0?'<span class="pill low">Udhaar</span>':''}</td><td class="n">${rs(b.total)}</td></tr>`).join(''):`<tr><td colspan="3" class="empty">${L||'No bills yet.'}</td></tr>`;
   const topDue=[...due].sort((a,b)=>bal[b.id]-bal[a.id]).slice(0,6);
   $('dUdhaar').innerHTML=topDue.length?topDue.map(c=>`<tr><td><a href="#" class="lnk" data-cust="${esc(c.id)}">${esc(c.name)}</a></td><td class="n neg" style="font-weight:600">${rs(bal[c.id])}</td></tr>`).join(''):`<tr><td colspan="2" class="empty">${L||'No udhaar. 👍'}</td></tr>`;
@@ -828,7 +837,7 @@ function renderStockIn(){
 }
 function renderBills(){
   const q=$('blSearch').value.trim().toLowerCase(),ty=$('blType').value,stt=$('blStat').value,dt=$('blDate').value;
-  const list=[...S.bills].sort((a,b)=>num(b.no)-num(a.no)).filter(b=>(!q||String(b.no).includes(q)||String(b.customer).toLowerCase().includes(q))&&(!ty||b.type===ty)&&(!dt||b.date===dt)&&(!stt||(stt==='pending'?!approved(b):approved(b)&&(stt==='udhaar')===(billDue(b)>0))));
+  const list=[...S.bills].sort((a,b)=>billKey(b)-billKey(a)).filter(b=>(!q||String(b.no).toLowerCase().includes(q)||String(b.offNo||'').toLowerCase().includes(q)||String(b.customer).toLowerCase().includes(q))&&(!ty||b.type===ty)&&(!dt||b.date===dt)&&(!stt||(stt==='pending'?!approved(b):approved(b)&&(stt==='udhaar')===(billDue(b)>0))));
   $('blSum').textContent=list.length?`${list.length} bills · ${rs(list.reduce((a,b)=>a+num(b.total),0))}`:'';
   $('blBody').innerHTML=list.length?list.slice(0,500).map(b=>{const d=billDue(b);return`<tr><td><b>#${esc(b.no)}</b></td><td>${esc(nice(b.date))}</td><td>${esc(b.customer)} <span class="pill ${b.type==='Wholesale'?'ws':'rt'}">${esc(b.type)}</span></td><td>${!approved(b)?`<span class="pill pend">Waiting · ${esc(b.by)}</span> `:''}${d>0?`<span class="pill low">Udhaar ${rs(d)}</span>`:'<span class="pill ok">Paid</span>'}</td><td class="n">${(b.items||[]).length}</td><td class="n" style="font-weight:600">${rs(b.total)}</td><td class="n"><button class="btn sm" data-inv="${esc(b.no)}">View</button></td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No bills found.':'Loading…'}</td></tr>`;
 }
@@ -951,7 +960,7 @@ function draftTotals(){const sub=draft.items.reduce((a,it)=>a+num(it.qty)*num(it
   return{sub,total,prevAll,prev,grand,paid,prevPaid,due:grand-paid-prevPaid,billDue:Math.max(0,total-paid)}}
 function renderDraft(sm){
   sm=sm||stockMap();
-  $('nextNo').textContent=draft.editNo?draft.editNo:(S.loaded?nextBillNo():'—');
+  $('nextNo').textContent=draft.editNo?draft.editNo:(!S.online?peekOffNo():S.loaded?nextBillNo():'—');
   $('billTitle').textContent=draft.editNo?'Edit bill':'New bill';
   $('editBar').hidden=!draft.editNo;$('editLbl').textContent='Editing bill #'+draft.editNo;
   if(document.activeElement!==$('bCust'))$('bCust').value=draft.customer;
@@ -1103,7 +1112,7 @@ function invHTML(b,l){
   const rows=items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.name)}</td><td class="n">${num(it.qty)}</td><td class="u">${esc(ucf(it.unit||''))}</td><td class="n">${rs(it.rate)}</td><td class="n">${rs(num(it.qty)*num(it.rate))}</td></tr>`).join('');
   const L=(lb,v,s)=>`<div style="display:flex;justify-content:space-between;${s||''}"><span>${lb}</span><span style="font-family:Inter,Arial,sans-serif">${v}</span></div>`;
   return `<div dir="${ur?'rtl':'ltr'}" lang="${l}" style="${ff}">
-  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div dir="ltr" style="text-align:${start}"><div style="font:700 22px Outfit,Arial,sans-serif">${esc(st.name||'Stationery Store')}</div><div style="font-size:13px;color:#66666b">${esc(st.address)}${st.address&&st.phone?' · ':''}${esc(st.phone)}</div></div><div style="text-align:${end};font-size:14px"><b>${ur?'بل نمبر '+esc(b.no):'Bill #'+esc(b.no)}</b><br>${esc(nice(b.date))}</div></div>
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div dir="ltr" style="text-align:${start}"><div style="font:700 22px Outfit,Arial,sans-serif">${esc(st.name||'Stationery Store')}</div><div style="font-size:13px;color:#66666b">${esc(st.address)}${st.address&&st.phone?' · ':''}${esc(st.phone)}</div></div><div style="text-align:${end};font-size:14px"><b>${ur?'بل نمبر '+esc(b.no):'Bill #'+esc(b.no)}</b>${b.offNo&&String(b.offNo)!==String(b.no)?`<br><span style="font-size:11px;color:#66666b">Offline ${esc(b.offNo)}</span>`:''}<br>${esc(nice(b.date))}</div></div>
   <div style="font-size:14px;margin-bottom:10px">${T('Customer')}: <b>${esc(cust)}</b> (${T(b.type)})</div>
   <table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:${start}">#</th><th style="text-align:${start}">${T('Product')}</th><th style="text-align:${end}">${T('Qty')}</th><th style="text-align:${start}">${T('Unit')}</th><th style="text-align:${end}">${T('Rate')}</th><th style="text-align:${end}">${T('Amount')}</th></tr></thead><tbody>${rows.replace(/class="n"/g,`style="text-align:${end};white-space:nowrap"`).replace(/class="u"/g,`style="text-align:${start};white-space:nowrap"`)}</tbody></table>
   <div style="margin-top:12px;margin-${start==='left'?'left':'right'}:auto;max-width:300px;font-size:15px">
@@ -1183,7 +1192,7 @@ const APR_MSG={payment:'Payment approved. Khata updated.',return:'Return approve
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-apr]');if(!a)return;e.preventDefault();e.stopPropagation();const[k,id]=a.dataset.apr.split(':');a.disabled=true;a.textContent='…';await write('approveItem',[k,id],APR_MSG[k])},true);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rej]');if(!a)return;e.preventDefault();e.stopPropagation();const[k,id]=a.dataset.rej.split(':');
   confirm2(a,'Delete',()=>write({payment:'deletePayment',return:'deleteReturn',customer:'deleteCustomer'}[k],[id],'Deleted.'))},true);
-document.addEventListener('click',async e=>{const a=e.target.closest('[data-appr]');if(!a)return;e.preventDefault();e.stopPropagation();a.disabled=true;a.textContent='…';await write('approveBill',[num(a.dataset.appr)],'Bill #'+a.dataset.appr+' approved. Khata updated.')},true);
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-appr]');if(!a)return;e.preventDefault();e.stopPropagation();a.disabled=true;a.textContent='…';await write('approveBill',[isLocalId(a.dataset.appr)?a.dataset.appr:num(a.dataset.appr)],'Bill #'+a.dataset.appr+' approved. Khata updated.')},true);
 $('invDel').addEventListener('click',e=>{if(!invCur)return;const no=invCur.no;confirm2(e.target,'Delete bill',async()=>{if(await write('deleteBill',[no],'Bill #'+no+' deleted. Its stock is back.'))$('dInv').close()})});
 $('invEdit').addEventListener('click',()=>{if(!invCur)return;const b=invCur;
   draft={...newDraft(b.type),editNo:b.no,customerId:b.customerId||'',customer:b.customer==='Walk-in customer'&&!b.customerId?'':b.customer,date:b.date,discount:num(b.discount),prevOn:(b.prev!==null&&b.prev!==undefined&&b.prev!=='')||!b.customerId,prevPaid:num(b.prevPaid)+Math.max(0,num(b.paid)-num(b.total)),paid:num(b.paid)>=num(b.total)?'full':num(b.paid),
@@ -1192,7 +1201,7 @@ $('invEdit').addEventListener('click',()=>{if(!invCur)return;const b=invCur;
 
 /* ---------- returns ---------- */
 let retBill=null,retModeV='Cash';
-$('invRet').addEventListener('click',()=>{if(!invCur)return;const b=retBill=invCur;
+$('invRet').addEventListener('click',()=>{if(!invCur)return;if(invCur._local){flash(NOT_SENT,true);return}const b=retBill=invCur;
   const sold={};(b.items||[]).forEach(it=>{const k=it.sku+'|'+String(it.unit||'').toLowerCase();const x=sold[k]=sold[k]||{sku:it.sku,unit:it.unit||'',name:it.name,q:0,rate:num(it.rate)};x.q+=num(it.qty)});
   S.returns.filter(r=>r.billNo===b.no).forEach(r=>{const k=r.sku+'|'+String(r.unit||'').toLowerCase();if(sold[k])sold[k].q-=num(r.qty)});
   const l=Object.values(sold);
@@ -1303,29 +1312,145 @@ function confirm2(btn,label,fn){if(btn.dataset.armed){btn.dataset.armed='';fn()}
 function setRole(){const a=!!S.token;document.body.classList.toggle('ro',!a);document.body.classList.toggle('user',a&&S.role!=='Admin');$('billRO').hidden=a;
   $('role').textContent=a?((S.role==='Admin'?'Admin: ':'User: ')+(S.admin||'')):'View only';$('role').className='role'+(a?'':' view');$('loginBtn').textContent=a?'Logout':'Login'}
 function dropLogin(){lsSet(draftKey(),null);draft=newDraft();for(const id of['bProd','bCust','pmCust','siProd'])$(id).value='';$('bQty').value=1;S.token=null;S.admin='';S.role='Admin';lsSet('ss-token',null);lsSet('ss-admin',null);lsSet('ss-role',null);setRole();render()}
+/* ================= offline =================
+   Data: the last copy from Google is kept on the phone (IndexedDB), so the app opens and shows everything without internet.
+   Saves: new bills, payments, customers, expenses and stock-in made without internet are kept in an "outbox" on the phone,
+   shown at once, and sent to the Google Sheet by themselves (in the same order) when internet is back.
+   Each save carries its own id (cid), so the Sheet never writes the same save twice. */
+const IDB={db:null,
+  open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('ss-db',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
+const QUEUE_FNS={saveBill:'bills',addPayment:'payments',saveCustomer:'customers',addExpense:'expenses',addStockIn:'stockin'};
+const NOT_SENT='This is saved on the phone and not sent yet. Do this after it reaches the Google Sheet.';
+const NEED_NET='This needs internet. New bills, payments, customers, expenses and stock-in can be saved offline.';
+let OB=[];try{OB=JSON.parse(lsGet('ss-outbox')||'[]')}catch(e){OB=[]}
+const saveOB=()=>{try{localStorage.setItem('ss-outbox',JSON.stringify(OB))}catch(e){flash('Phone storage is full. Connect to internet to send saved items.',true)}};
+const DEV=lsGet('ss-dev')||(()=>{const d=Math.random().toString(36).slice(2,8);lsSet('ss-dev',d);return d})();
+const newCid=()=>DEV+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+const offPrefix=()=>(String(S.admin||'X').trim()[0]||'X').toUpperCase();
+const peekOffNo=()=>offPrefix()+'-'+(num(lsGet('ss-offn'))+1);
+const takeOffNo=()=>{const n=num(lsGet('ss-offn'))+1;lsSet('ss-offn',String(n));return offPrefix()+'-'+n};
+S.online=true;S.dataAt=0;
+const isLocalId=v=>OB.some(o=>o.local&&(String(o.local.id)===String(v)||String(o.local.no)===String(v)));
+const opOf=v=>OB.find(o=>o.local&&(String(o.local.id)===String(v)||String(o.local.no)===String(v)));
+
+/* what the Sheet will save, worked out on the phone (same rules as Code.gs) */
+function localBill(pl,offNo){const type=pl.type==='Wholesale'?'Wholesale':'Retail';
+  const items=(pl.items||[]).map(it=>{const p=S.products.find(x=>x.sku===it.sku);const u=p?unitOf(p,it.unit):{name:it.unit||'',factor:fac(it)};
+    const pu=p&&(p.units||[]).find(x=>ucf(x.name).toLowerCase()===String(u.name).toLowerCase());
+    const cost=num(it.cost)>0?num(it.cost):(pu&&num(pu.purchase)>0?num(pu.purchase):num(p?.purchase)*u.factor);
+    return{sku:it.sku,name:p?p.name:it.sku,qty:Math.max(1,Math.round(num(it.qty))),rate:num(it.rate)>0?num(it.rate):(p?rateFor(p,type,u.name):0),cost,unit:u.name,factor:u.factor}});
+  const subtotal=items.reduce((a,it)=>a+it.qty*it.rate,0),discount=Math.min(subtotal,Math.max(0,num(pl.discount))),total=subtotal-discount;
+  const hasPrev=!!pl.customerId&&pl.prev!==null&&pl.prev!==undefined&&pl.prev!=='',prev=hasPrev?num(pl.prev):null;
+  const paid=pl.paid===null||pl.paid===undefined||pl.paid===''?total:Math.min(total+Math.max(0,prev||0),Math.max(0,num(pl.paid)));
+  const prevPaid=pl.customerId?Math.min(Math.max(0,prev||0),Math.max(0,num(pl.prevPaid))):0;const c=custById(pl.customerId);
+  return{no:offNo,offNo,date:pl.date||localToday(),customer:c?c.name:(String(pl.customer||'').trim()||'Walk-in customer'),customerId:pl.customerId||'',type,items,subtotal,discount,total,paid,prev,prevPaid,
+    at:Date.now(),by:S.admin,status:isAdmin()?'Approved':'Pending',approvedBy:isAdmin()?S.admin:'',_local:true}}
+function localItem(fn,a,cid,old){const st=isAdmin()?'Approved':'Pending',at=old?old.at:Date.now();
+  if(fn==='saveBill')return localBill(a[0],old?old.no:a[0].offNo);
+  if(fn==='addPayment'){const p=a[0];return{id:'L'+cid,date:p.date||localToday(),customerId:p.customerId,amount:num(p.amount),method:p.method||'Cash',note:p.note||'',at,by:S.admin,status:st,_local:true}}
+  if(fn==='saveCustomer'){const c=a[0];return{id:old?old.id:'L'+cid,name:c.name,phone:c.phone||'',type:c.type==='Wholesale'?'Wholesale':'Retail',opening:num(c.opening),note:c.note||'',at,status:st,by:S.admin,_local:true}}
+  if(fn==='addExpense'){const x=a[0];return{id:'L'+cid,date:x.date||localToday(),category:x.category||'Other',amount:num(x.amount),note:x.note||'',at,_local:true}}
+  if(fn==='addStockIn'){const x=a[0];return{id:'L'+cid,date:x.date||localToday(),sku:x.sku,qty:Math.round(num(x.qty)),price:num(x.price),note:x.note||'',at,_local:true}}}
+/* saved-on-phone items are shown together with the data from Google */
+function applyLocal(){for(const o of OB){const k=QUEUE_FNS[o.fn];if(!k||!o.local)continue;const key=k==='bills'?'no':'id';
+  S[k]=S[k].filter(x=>String(x[key])!==String(o.local[key])).concat([o.local])}}
+/* a customer made offline gets its real id when it reaches the Sheet: later saved items are pointed to it */
+function remap(o,r){
+  if(o.fn==='saveCustomer'&&r&&r.id&&o.local&&r.id!==o.local.id){const from=o.local.id,to=r.id;
+    for(const x of OB){const a=x.args[0];if(a&&a.customerId===from)a.customerId=to;if(x.local&&x.local.customerId===from)x.local.customerId=to}
+    if(draft.customerId===from){draft.customerId=to;saveDraft()}if(cvId===from)cvId=to;if(pmCustId===from)pmCustId=to;
+    S.customers=S.customers.filter(c=>c.id!==from)}
+  if(o.fn==='saveBill'&&r&&r.no&&invCur&&String(invCur.no)===String(o.local.no))invCur=r;
+  if(o.fn==='saveBill')S.bills=S.bills.filter(b=>String(b.no)!==String(o.local.no));
+  const k=QUEUE_FNS[o.fn];if(k&&k!=='bills'&&k!=='customers')S[k]=S[k].filter(x=>x.id!==o.local.id)}
+
+/* changing or deleting something that is still on the phone only changes the outbox */
+function localChange(fn,args){
+  const v=args[0],id=[v&&typeof v==='object'?(fn==='saveBill'?v.no:v.id):v,...args.slice(1)].find(x=>x&&typeof x!=='object'&&isLocalId(x));
+  if(!id)return undefined;
+  const o=opOf(id);
+  if(fn==='saveBill'||fn==='saveCustomer'){if(o.fn!==fn)return undefined;
+    const a=[{...v,no:0,id:'',offNo:o.local.offNo}];if(fn==='saveCustomer'&&o.local.id)a[0].id='';
+    o.args=a;o.local=localItem(fn,a,o.cid,o.local);o.err=null;saveOB();applyLocal();render();netStatus();return o.local}
+  if(['deleteBill','deletePayment','deleteExpense','deleteStockIn','deleteCustomer'].includes(fn)){
+    if(fn==='deleteCustomer'&&OB.some(x=>x!==o&&x.args[0]&&x.args[0].customerId===o.local.id)){flash('This customer has saved bills or payments that are not sent yet.',true);return null}
+    OB=OB.filter(x=>x!==o);saveOB();const k=QUEUE_FNS[o.fn],key=k==='bills'?'no':'id';S[k]=S[k].filter(x=>String(x[key])!==String(id));render();netStatus();return true}
+  flash(NOT_SENT,true);return null}
+
 async function write(fn,args,okMsg){
   if(!S.token){flash('Please log in as admin first.',true);return null}
+  const lc=localChange(fn,args);if(lc!==undefined){if(lc&&okMsg)flash(okMsg);return lc}
+  const v=args[0],isNew=QUEUE_FNS[fn]&&!(fn==='saveBill'&&num(v&&v.no))&&!(fn==='saveCustomer'&&v&&v.id);
+  if(isNew){
+    const cid=newCid(),a=JSON.parse(JSON.stringify(args));
+    /* keep on the phone: the bill gets its offline number (S-1) only now */
+    const keep=()=>{if(fn==='saveBill')a[0].offNo=takeOffNo();const o={cid,fn,args:a,local:localItem(fn,a,cid),at:Date.now(),err:null};
+      OB.push(o);saveOB();applyLocal();render();if(okMsg)flash(okMsg);netStatus();return o.local};
+    // offline, or older saves still waiting: keep it on the phone (in order) and send later
+    if(!S.online||OB.length){const l=keep();load();return l}
+    try{const r=await rawCall({action:fn,args:[S.token,...a],cid});if(okMsg)flash(okMsg);load();return r??true}
+    catch(e){if(e.net){S.online=false;return keep()}return writeErr(e)}}
+  if(!S.online){flash(NEED_NET,true);return null}
   try{const r=await call(fn,S.token,...args);if(okMsg)flash(okMsg);load();return r??true}
-  catch(e){const m=String(e&&e.message||e);
-    if(m.includes('LOGIN_EXPIRED')){dropLogin();flash('Your login expired. Tap Login again.',true)}
-    else flash('Could not save: '+m,true);return null}}
+  catch(e){if(e.net){S.online=false;netStatus();flash(NEED_NET,true);return null}return writeErr(e)}}
+function writeErr(e){const m=String(e&&e.message||e);
+  if(m.includes('LOGIN_EXPIRED')){dropLogin();flash('Your login expired. Tap Login again.',true)}
+  else flash('Could not save: '+m,true);return null}
+
+/* send the outbox, oldest first. Stops at the first item the Sheet refuses, so nothing is sent out of order. */
+let flushing=false;
+async function flush(){
+  if(flushing||!OB.length||!S.token)return 0;flushing=true;let sent=0;
+  try{while(OB.length){const o=OB[0];if(o.err)break;
+    try{const r=await rawCall({action:o.fn,args:[S.token,...o.args],cid:o.cid});OB.shift();remap(o,r);saveOB();sent++;S.online=true}
+    catch(e){if(e.net){S.online=false;break}
+      const m=String(e&&e.message||e);if(m.includes('LOGIN_EXPIRED')){S.needLogin=true;S.token=null;lsSet('ss-token',null);setRole();break}   // show Login; the unsent items and the open bill stay on the phone
+      o.err=m;saveOB();break}}}
+  finally{flushing=false}
+  if(sent)flash(sent+' saved item(s) sent to the Google Sheet.');
+  netStatus();return sent}
+
+function setData(d){for(const k of['products','stockin','bills','customers','payments','returns','expenses'])S[k]=d[k]||[];S.store=d.store||S.store;S.today=d.today||localToday()}
+async function fromCache(){try{const c=await IDB.get('data');if(c&&c.d&&!S.loaded){setData(c.d);S.today=localToday();S.dataAt=c.at;S.loaded=true;S.cache=true;applyLocal();render()}}catch(e){}netStatus()}
 let loading=false;
 async function load(){
   if(loading)return;loading=true;
-  try{const d=await call('getData');for(const k of['products','stockin','bills','customers','payments','returns','expenses'])S[k]=d[k]||[];S.store=d.store||S.store;S.today=d.today||localToday();S.loaded=true;
-    if($('banner').dataset.err){$('banner').dataset.err='';flash('')}render()}
-  catch(e){$('banner').dataset.err='1';flash('Could not load data: '+(e&&e.message||e)+' Retrying…',true)}
-  finally{loading=false}
+  try{if(S.token&&OB.length&&!S.needLogin)await flush();
+    const d=await call('getData');setData(d);S.loaded=true;S.online=true;S.cache=false;S.dataAt=Date.now();
+    IDB.set('data',{d,at:S.dataAt}).catch(()=>{});
+    applyLocal();if($('banner').dataset.err){$('banner').dataset.err='';flash('')}render()}
+  catch(e){
+    if(e.net){S.online=false;if(!S.loaded)await fromCache();
+      if(!S.loaded){$('banner').dataset.err='1';flash('No internet, and no data saved on this phone yet. Open the app once with internet.',true)}
+      else{S.today=localToday();render()}}
+    else{$('banner').dataset.err='1';flash('Could not load data: '+(e&&e.message||e)+' Retrying…',true)}}
+  finally{loading=false;netStatus()}
 }
+const whenStr=t=>t?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—';
+function netStatus(){const b=$('netBar');if(!b)return;const n=OB.length,parts=[];let cls='';
+  if(!S.online&&S.loaded){cls='warn';parts.push('<span>Offline · data from '+esc(whenStr(S.dataAt))+'</span>');if(S.dataAt&&Date.now()-S.dataAt>864e5){cls='bad';parts.push('<span>More than 1 day old. Connect to internet.</span>')}}
+  if(n){const f=OB.find(o=>o.err);
+    if(f){cls='bad';parts.push('<span>'+n+' not sent · '+esc(f.err)+'</span><button type="button" data-ob="retry">Retry</button><button type="button" data-ob="drop">Remove</button>')}
+    else if(S.needLogin){cls='bad';parts.push('<span>'+n+' not sent · Log in again to send them.</span>')}
+    else parts.push('<span>'+n+' waiting to send'+(S.online?'…':'. They go by themselves when internet is back.')+'</span>')}
+  b.hidden=!parts.length;b.className='netbar '+cls;b.innerHTML=parts.join('')}
+$('netBar').addEventListener('click',e=>{const a=e.target.closest('[data-ob]');if(!a||!OB.length)return;const f=OB.find(o=>o.err);if(!f)return;
+  if(a.dataset.ob==='retry'){f.err=null;saveOB();load()}
+  else confirm2(a,'Remove',()=>{OB=OB.filter(o=>o!==f);saveOB();const k=QUEUE_FNS[f.fn],key=k==='bills'?'no':'id';S[k]=S[k].filter(x=>String(x[key])!==String(f.local[key]));render();netStatus()})});
+addEventListener('online',()=>{S.online=true;load()});
+addEventListener('offline',()=>{S.online=false;netStatus()});
 setInterval(()=>{if(document.visibilityState==='visible')load()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
 
 /* ---------- other events ---------- */
 $('loginBtn').addEventListener('click',async()=>{
-  if(S.token){const t=S.token;dropLogin();flash('Logged out.');try{await call('logout',t)}catch(e){}return}
+  if(S.token){if(OB.length&&!$('loginBtn').dataset.armed){$('loginBtn').dataset.armed='1';flash(OB.length+' saved item(s) are not sent yet. Tap Logout again to log out anyway; they will be sent after the next login.',true);setTimeout(()=>{$('loginBtn').dataset.armed=''},5000);return}
+    $('loginBtn').dataset.armed='';const t=S.token;dropLogin();flash('Logged out.');try{await call('logout',t)}catch(e){}return}
   $('lPin').value='';$('lErr').textContent='';$('dLogin').showModal();$('lPin').focus()});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('lErr').textContent='Checking…';
-  try{const r=await call('login',$('lPin').value);S.token=r.token;S.admin=r.name;S.role=r.role||'Admin';lsSet('ss-token',r.token);lsSet('ss-admin',r.name);lsSet('ss-role',S.role);loadDraft();setRole();render();$('dLogin').close();flash('Welcome, '+r.name+'.')}
+  try{const r=await call('login',$('lPin').value);S.token=r.token;S.admin=r.name;S.role=r.role||'Admin';lsSet('ss-token',r.token);lsSet('ss-admin',r.name);lsSet('ss-role',S.role);S.needLogin=false;loadDraft();setRole();render();$('dLogin').close();flash('Welcome, '+r.name+'.');load()}
   catch(err){$('lErr').textContent=String(err&&err.message||err)}});
 document.addEventListener('click',e=>{const n=e.target.closest('[data-inv]');if(n){e.preventDefault();if($('dCView').open)$('dCView').close();if($('dInv').open&&$('dPrev').open)$('dInv').close();openInv(n.dataset.inv);return}
   const c=e.target.closest('[data-cust]');if(c){e.preventDefault();openCustView(c.dataset.cust);return}
@@ -1498,7 +1623,7 @@ const UR_WORDS={
 'Product saved.':'پروڈکٹ محفوظ ہو گئی۔','Product deleted.':'پروڈکٹ حذف ہو گئی۔','Customer saved.':'کسٹمر محفوظ ہو گیا۔','Customer deleted.':'کسٹمر حذف ہو گیا۔','Payment deleted.':'ادائیگی حذف ہو گئی۔','Entry deleted.':'اندراج حذف ہو گیا۔','Return deleted.':'واپسی حذف ہو گئی۔','Expense deleted.':'خرچہ حذف ہو گیا۔','Shop details saved.':'دکان کی تفصیل محفوظ ہو گئی۔',
 'Add at least one item first.':'پہلے کم از کم ایک چیز شامل کریں۔','Product not found. Pick it from the list.':'پروڈکٹ نہیں ملی۔ فہرست سے منتخب کریں۔','Enter how many to return.':'لکھیں کتنی واپس کرنی ہیں۔','Choose the customer from the list.':'فہرست سے کسٹمر منتخب کریں۔','Please log in as admin first.':'پہلے لاگ ان کریں۔','Your login expired. Tap Login again.':'لاگ ان ختم ہو گیا۔ دوبارہ لاگ ان کریں۔',
 'Only an admin can do this.':'یہ کام صرف ایڈمن کر سکتا ہے۔','Wrong PIN.':'غلط پن۔','No internet connection.':'انٹرنیٹ کنکشن نہیں۔','Could not reach Google. Try again.':'گوگل سے رابطہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔',
-'It will go into the khata after an admin approves it.':'ایڈمن کی منظوری کے بعد یہ کھاتے میں شامل ہوگا۔','Thank You For Shopping With Us!':'خریداری کا شکریہ!','Manual':'خود لکھیں','Purchase':'خریداری','Profit %':'منافع %','Sale price':'فروخت کی قیمت','Pcs in 1 pack':'1 پیک میں عدد','Retail %':'ریٹیل %','Wholesale %':'ہول سیل %','Retail % (other)':'ریٹیل % (دوسرا)','Wholesale % (other)':'ہول سیل % (دوسرا)','No pack (single piece)':'کوئی پیک نہیں (ایک عدد)','Enter the product name.':'پروڈکٹ کا نام لکھیں۔','Enter the retail sale price.':'ریٹیل قیمت لکھیں۔','Tap to choose':'منتخب کرنے کے لیے ٹیپ کریں','Made by users. They count in khata, stock and reports after an admin approves them.':'یوزرز کی بنائی گئی چیزیں۔ ایڈمن کی منظوری کے بعد یہ کھاتے، اسٹاک اور رپورٹس میں شامل ہوں گی۔','New customer':'نیا کسٹمر','Approve customer':'کسٹمر منظور کریں','Deleted.':'حذف ہو گیا۔','Customer approved.':'کسٹمر منظور ہو گیا۔','Payment approved. Khata updated.':'ادائیگی منظور ہو گئی۔ کھاتہ اپ ڈیٹ ہو گیا۔','Return approved. Stock and khata updated.':'واپسی منظور ہو گئی۔ اسٹاک اور کھاتہ اپ ڈیٹ ہو گئے۔','Customer saved. It will be added after an admin approves it.':'کسٹمر محفوظ ہو گیا۔ ایڈمن کی منظوری کے بعد شامل ہوگا۔','Return saved. It will count after an admin approves it.':'واپسی محفوظ ہو گئی۔ ایڈمن کی منظوری کے بعد شامل ہوگی۔','Customer waiting for admin approval':'کسٹمر ایڈمن کی منظوری کے انتظار میں','Other %':'دوسرا %','Single unit price':'ایک عدد کی قیمت','Packs':'پیک','Units':'یونٹ','New name':'نیا نام','Save':'محفوظ کریں','Saved.':'محفوظ ہو گیا۔','Name':'نام','Keep at least one name.':'کم از کم ایک نام رکھیں۔','Write how many units are in 1 pack.':'لکھیں 1 پیک میں کتنے عدد ہیں۔','Pack and unit cannot be the same.':'پیک اور یونٹ ایک جیسے نہیں ہو سکتے۔','Purchase price (Rs)':'قیمت خرید (روپے)','Retail price (Rs)':'ریٹیل قیمت (روپے)','Wholesale price (Rs)':'ہول سیل قیمت (روپے)','Pending':'زیر التوا','Waiting':'انتظار',
+'It will go into the khata after an admin approves it.':'ایڈمن کی منظوری کے بعد یہ کھاتے میں شامل ہوگا۔','Thank You For Shopping With Us!':'خریداری کا شکریہ!','Manual':'خود لکھیں','This is saved on the phone and not sent yet. Do this after it reaches the Google Sheet.':'یہ فون میں محفوظ ہے اور ابھی بھیجا نہیں گیا۔ گوگل شیٹ میں پہنچنے کے بعد یہ کام کریں۔','This needs internet. New bills, payments, customers, expenses and stock-in can be saved offline.':'اس کے لیے انٹرنیٹ چاہیے۔ نیا بل، ادائیگی، کسٹمر، خرچہ اور اسٹاک آمد آف لائن محفوظ ہو سکتے ہیں۔','More than 1 day old. Connect to internet.':'ایک دن سے پرانا ڈیٹا۔ انٹرنیٹ چلائیں۔','Retry':'دوبارہ','Remove':'ہٹائیں','No internet, and no data saved on this phone yet. Open the app once with internet.':'انٹرنیٹ نہیں اور اس فون میں ابھی ڈیٹا محفوظ نہیں۔ ایک بار انٹرنیٹ کے ساتھ ایپ کھولیں۔','This customer has saved bills or payments that are not sent yet.':'اس کسٹمر کے کچھ بل یا ادائیگیاں ابھی بھیجی نہیں گئیں۔','Purchase':'خریداری','Profit %':'منافع %','Sale price':'فروخت کی قیمت','Pcs in 1 pack':'1 پیک میں عدد','Retail %':'ریٹیل %','Wholesale %':'ہول سیل %','Retail % (other)':'ریٹیل % (دوسرا)','Wholesale % (other)':'ہول سیل % (دوسرا)','No pack (single piece)':'کوئی پیک نہیں (ایک عدد)','Enter the product name.':'پروڈکٹ کا نام لکھیں۔','Enter the retail sale price.':'ریٹیل قیمت لکھیں۔','Tap to choose':'منتخب کرنے کے لیے ٹیپ کریں','Made by users. They count in khata, stock and reports after an admin approves them.':'یوزرز کی بنائی گئی چیزیں۔ ایڈمن کی منظوری کے بعد یہ کھاتے، اسٹاک اور رپورٹس میں شامل ہوں گی۔','New customer':'نیا کسٹمر','Approve customer':'کسٹمر منظور کریں','Deleted.':'حذف ہو گیا۔','Customer approved.':'کسٹمر منظور ہو گیا۔','Payment approved. Khata updated.':'ادائیگی منظور ہو گئی۔ کھاتہ اپ ڈیٹ ہو گیا۔','Return approved. Stock and khata updated.':'واپسی منظور ہو گئی۔ اسٹاک اور کھاتہ اپ ڈیٹ ہو گئے۔','Customer saved. It will be added after an admin approves it.':'کسٹمر محفوظ ہو گیا۔ ایڈمن کی منظوری کے بعد شامل ہوگا۔','Return saved. It will count after an admin approves it.':'واپسی محفوظ ہو گئی۔ ایڈمن کی منظوری کے بعد شامل ہوگی۔','Customer waiting for admin approval':'کسٹمر ایڈمن کی منظوری کے انتظار میں','Other %':'دوسرا %','Single unit price':'ایک عدد کی قیمت','Packs':'پیک','Units':'یونٹ','New name':'نیا نام','Save':'محفوظ کریں','Saved.':'محفوظ ہو گیا۔','Name':'نام','Keep at least one name.':'کم از کم ایک نام رکھیں۔','Write how many units are in 1 pack.':'لکھیں 1 پیک میں کتنے عدد ہیں۔','Pack and unit cannot be the same.':'پیک اور یونٹ ایک جیسے نہیں ہو سکتے۔','Purchase price (Rs)':'قیمت خرید (روپے)','Retail price (Rs)':'ریٹیل قیمت (روپے)','Wholesale price (Rs)':'ہول سیل قیمت (روپے)','Pending':'زیر التوا','Waiting':'انتظار',
 'Piece unit (smallest)':'عدد کا یونٹ (سب سے چھوٹا)','Purchase price per piece (Rs)':'فی عدد قیمت خرید (روپے)','Retail price per piece (Rs)':'فی عدد ریٹیل قیمت (روپے)','Wholesale price per piece (Rs)':'فی عدد ہول سیل قیمت (روپے)','Pack units (dozen, dabbi, box…)':'پیک یونٹ (درجن، ڈبی، ڈبہ…)','+ Add Pack (Dozen / Dabbi / Box)':'+ پیک شامل کریں (درجن / ڈبی / ڈبہ)','Pack':'پیک','Pcs in it':'اس میں عدد','No pack':'کوئی پیک نہیں','Other…':'دوسرا…','Pack name':'پیک کا نام','Dozen':'درجن','Dabbi':'ڈبی','Box':'ڈبہ','Remove':'ہٹائیں','Pack name':'پیک کا نام','Pieces in 1 pack':'1 پیک میں عدد','Retail price per pack (Rs)':'فی پیک ریٹیل قیمت (روپے)','Wholesale price per pack (Rs)':'فی پیک ہول سیل قیمت (روپے)','dozen, dabbi, box…':'درجن، ڈبی، ڈبہ…',
 'Write how many pieces are in 1 pack. The pack price fills in by itself from the piece price; you can change it. If you type the pack price first, the piece price is worked out.':'لکھیں 1 پیک میں کتنے عدد ہیں۔ پیک کی قیمت فی عدد قیمت سے خود لگ جائے گی، آپ بدل سکتے ہیں۔ اگر پہلے پیک کی قیمت لکھیں تو فی عدد قیمت خود نکل آئے گی۔','✕ Remove':'✕ ہٹائیں','Auto':'خودکار','dozen, box, dabbi…':'درجن، ڈبہ، ڈبی…',
 'Stock is counted in the main unit. Example: 1 dozen = 12 pcs. Leave a price empty to use main price × quantity.':'اسٹاک بنیادی یونٹ میں گنا جاتا ہے۔ مثال: 1 درجن = 12 عدد۔ قیمت خالی چھوڑیں تو بنیادی قیمت × تعداد لگے گی۔',
@@ -1522,7 +1647,7 @@ const UR_PAT=[
  [/^Return on bill #(\d+)$/,m=>'بل #'+m[1]+' کی واپسی'],[/^With Bill #(\d+)$/,m=>'بل #'+m[1]+' کے ساتھ'],[/^Return items · Bill #(\d+)$/,m=>'اشیاء واپس · بل #'+m[1]],
  [/^Payment \((.+?)\)( · (.*))?$/,m=>'ادائیگی ('+(tw(m[1])||m[1])+')'+(m[3]?' · '+m[3]:'')],
  [/^Return amount: (.+)$/,m=>'واپسی کی رقم: '+m[1]],[/^Total: (.+)$/,m=>'کل: '+m[1]],[/^Current balance: (.+)$/,m=>'موجودہ بقایا: '+m[1]],[/^received back (.+)$/i,m=>'واپس وصول '+m[1]],
- [/^(Retail|Wholesale) · 1 (.+)$/,m=>(m[1]==='Retail'?'ریٹیل':'ہول سیل')+' · 1 '+m[2]],[/^Purchase price \(1 (.+)\)$/,m=>'قیمت خرید (1 '+m[1]+')'],[/^(Opening stock|Reorder level) \((.+)\)$/,m=>(m[1]==='Opening stock'?'ابتدائی اسٹاک':'ری آرڈر لیول')+' ('+m[2]+')'],[/^This barcode is already on (.+)\.$/,m=>'یہ بارکوڈ پہلے سے '+m[1]+' پر ہے۔'],[/^Profit: (.+) Each$/,m=>'منافع: '+m[1]+' فی عدد'],[/^(.+?) · stock (-?\d+)(.*)$/,m=>m[1]+' · اسٹاک '+m[2]+m[3]],[/^Only (-?\d+)(.*) in stock$/,m=>'اسٹاک میں صرف '+m[1]+m[2]],[/^Contains \((.+)\)$/,m=>'اس میں ('+m[1]+')'],
+ [/^(Retail|Wholesale) · 1 (.+)$/,m=>(m[1]==='Retail'?'ریٹیل':'ہول سیل')+' · 1 '+m[2]],[/^Purchase price \(1 (.+)\)$/,m=>'قیمت خرید (1 '+m[1]+')'],[/^(Opening stock|Reorder level) \((.+)\)$/,m=>(m[1]==='Opening stock'?'ابتدائی اسٹاک':'ری آرڈر لیول')+' ('+m[2]+')'],[/^This barcode is already on (.+)\.$/,m=>'یہ بارکوڈ پہلے سے '+m[1]+' پر ہے۔'],[/^Offline · data from (.+)$/,m=>'آف لائن · ڈیٹا '+m[1]+' تک کا'],[/^(\d+) waiting to send(…|\. They go by themselves when internet is back\.)$/,m=>m[1]+' بھیجنا باقی'+(m[2]==='…'?'…':'۔ انٹرنیٹ آتے ہی خود چلے جائیں گے۔')],[/^(\d+) not sent · Log in again to send them\.$/,m=>m[1]+' نہیں گئے · بھیجنے کے لیے دوبارہ لاگ ان کریں۔'],[/^(\d+) not sent · (.+)$/,m=>m[1]+' نہیں گئے · '+m[2]],[/^(\d+) saved item\(s\) sent to the Google Sheet\.$/,m=>m[1]+' محفوظ چیزیں گوگل شیٹ میں بھیج دی گئیں۔'],[/^Offline (.+)$/,m=>'آف لائن '+m[1]],[/^Profit: (.+) Each$/,m=>'منافع: '+m[1]+' فی عدد'],[/^(.+?) · stock (-?\d+)(.*)$/,m=>m[1]+' · اسٹاک '+m[2]+m[3]],[/^Only (-?\d+)(.*) in stock$/,m=>'اسٹاک میں صرف '+m[1]+m[2]],[/^Contains \((.+)\)$/,m=>'اس میں ('+m[1]+')'],
  [/^\+ Add “(.+)” as new customer$/,m=>'+ “'+m[1]+'” کو نیا کسٹمر بنائیں'],[/^Save name and phone for khata$/,()=>'کھاتے کے لیے نام اور فون محفوظ کریں'],[/^\+ Add “(.+)”$/,m=>'+ “'+m[1]+'” شامل کریں'],
  [/^(\d+)% over purchase$/,m=>'قیمت خرید پر '+m[1]+'%'],[/^\+ Add Previous Pending \($/,()=>'+ پچھلا بقایا شامل کریں ('],
  [/^Could not save: (.+)$/,m=>'محفوظ نہیں ہو سکا: '+(tw(m[1])||m[1])],[/^Could not load data: (.+)$/,m=>'ڈیٹا لوڈ نہیں ہو سکا: '+(tw(m[1])||m[1])],
@@ -1563,7 +1688,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!capOk(t))return;cons
 document.addEventListener('focusin',e=>{if(capOk(e.target)&&!e.target.hasAttribute('autocapitalize'))e.target.setAttribute('autocapitalize','words')});
 
 /* ---------- start ---------- */
-setRole();route(location.hash.slice(1));render();if(LANG==='ur')setLang('ur');load();
+setRole();route(location.hash.slice(1));render();if(LANG==='ur')setLang('ur');if(!navigator.onLine)S.online=false;fromCache().finally(load);
 }
 </script>
 </body>
