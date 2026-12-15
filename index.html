@@ -192,6 +192,24 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   .addrow{display:grid;grid-template-columns:minmax(0,1fr) 80px 130px auto;gap:10px;align-items:end;margin:14px 0}
   .addrow.nu{grid-template-columns:minmax(0,1fr) 80px auto}
   .qu{display:inline-flex;gap:6px;align-items:center;justify-content:flex-end}
+  /* − qty + stepper (bill lines and the Add row) */
+  .stp{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden;flex:none}
+  .stp>button{width:30px;border:0;background:var(--panel);font:inherit;font-size:17px;font-weight:700;line-height:1;cursor:pointer;color:var(--ink);padding:0}
+  .stp>button:active{background:var(--yel)}
+  .stp>input,.stp>input.qty{border:0!important;border-radius:0!important;width:42px!important;min-height:36px;margin:0!important;text-align:center!important;padding:2px 0!important;box-shadow:none!important;-moz-appearance:textfield}
+  .stp>input::-webkit-outer-spin-button,.stp>input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  label .stp{display:flex;margin-top:4px}label .stp>input{flex:1;width:auto!important}
+  .addrow.art{grid-template-columns:90px 130px minmax(0,1fr) auto}
+  /* Stock page */
+  .stk{display:flex;flex-direction:column;gap:8px}
+  .stk .it{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border-radius:12px;padding:10px 12px;border-inline-start:4px solid var(--green)}
+  .stk .it.low{border-inline-start-color:#e8930c}.stk .it.out{border-inline-start-color:var(--pink)}
+  .stk .nm{min-width:0}.stk .nm b{display:block;font-weight:600;font-size:14px;color:var(--ink)!important}.stk .nm small{color:var(--mute);font-size:11.5px}
+  .stk .q{text-align:right;white-space:nowrap}.stk .q b{display:block;font-size:16px}.stk .q small{font-size:11px;color:var(--mute)}
+  .stk .it.out .q b{color:var(--pink)}.stk .it.low .q b{color:light-dark(#b86e00,#ffb347)}.stkk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .stkk button{background:var(--panel);border:0;border-radius:12px;padding:8px 6px;text-align:center;font:inherit;color:var(--ink);cursor:pointer}
+  .stkk b{display:block;font-size:20px;line-height:1.2}.stkk span{font-size:11.5px;color:var(--mute)}
+  .stkk .ok b{color:var(--green)}.stkk .low b{color:light-dark(#b86e00,#ffb347)}.stkk .out b{color:var(--pink)}
   select.unit{width:auto;min-height:38px;padding:4px 6px;max-width:110px}
   .qty,.rate{width:80px;min-height:38px;padding:4px 8px;text-align:right}
   .sum{background:var(--yel);color:#1d1d1f;border-radius:16px;padding:18px;position:sticky;top:12px}
@@ -216,7 +234,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   #v-bill #totLbl{font-size:14px}
   .editbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:light-dark(#efe7ff,#2c2342);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:600}
   @media(max-width:600px){
-    .addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.addrow.nu{grid-template-columns:minmax(0,1fr) auto}.addrow .pick{grid-column:1/-1}.sum{position:static}
+    .addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.addrow.art{grid-template-columns:minmax(0,.8fr) 118px minmax(0,1fr) auto}.addrow.nu{grid-template-columns:minmax(0,1fr) auto}.addrow .pick{grid-column:1/-1}.sum{position:static}
     #billTable thead{display:none}
     #billTable tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"nm nm am" "qt rt rm";align-items:center;gap:8px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
     #billTable td{border:0;padding:0}
@@ -239,9 +257,10 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
           <div class="full"><label>Customer type</label><div class="seg" style="margin-top:4px" id="bType"><button type="button" data-t="Retail" aria-pressed="true">Retail</button><button type="button" data-t="Wholesale" aria-pressed="false">Wholesale</button></div></div>
         </div>
         <p class="note" id="bCustInfo" style="margin:8px 0 0"></p>
-        <form id="addForm" class="addrow">
+        <form id="addForm" class="addrow art">
           <div class="pick"><label>Product (name, SKU or barcode)<span class="inrow"><input id="bProd" autocomplete="off" placeholder="Tap to search, e.g. pen" enterkeyhint="search"><button class="btn" type="button" id="bScan" title="Scan barcode" aria-label="Scan barcode" style="margin-top:4px">Scan</button><button class="btn" type="button" id="bMic" title="Speak items" aria-label="Speak items" style="margin-top:4px;padding:0 12px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span></label><div class="sug" id="bSug" hidden></div></div>
-          <label>Qty<input id="bQty" type="number" min="1" value="1" inputmode="numeric"></label>
+          <label>Art No<input id="bArt" autocomplete="off" placeholder="Art No"></label>
+          <label>Qty<span class="stp"><button type="button" id="bQm" aria-label="Less">−</button><input id="bQty" type="number" min="1" value="1" inputmode="numeric"><button type="button" id="bQp" aria-label="More">+</button></span></label>
           <label>Unit<select id="bUnit"><option value="">Pcs</option></select></label>
           <button class="btn pri" type="submit">Add</button>
         </form>
@@ -311,6 +330,18 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
     <div class="h2row"><h2>Products</h2><div class="tools" style="margin:0"><button class="btn admin-only pri" id="pAdd">Add product</button><button class="btn" id="pCsv">Download CSV</button></div></div>
     <div class="tools"><input id="pSearch" placeholder="Search name, SKU or barcode" type="search"><select id="pCat"><option value="">All categories</option></select><select id="pStat"><option value="">All</option><option value="low">Reorder only</option></select></div>
     <div class="scroll"><table class="stack"><thead><tr><th>SKU</th><th>Product</th><th>Category</th><th class="n">Stock</th><th>Status</th><th class="n">Retail</th><th class="n">Wholesale</th><th class="n">Purchase</th><th class="n">Value</th><th class="admin-only"></th></tr></thead><tbody id="pBody"></tbody></table></div>
+  </section>
+
+  <!-- STOCK: how much of each product is in the shop -->
+  <section class="view" id="v-stock">
+    <div class="h2row"><h2>Stock</h2><span class="note" id="stkCount"></span></div>
+    <div class="stkk">
+      <button type="button" class="ok" data-f=""><b id="stkOk">0</b><span>In stock</span></button>
+      <button type="button" class="low" data-f="low"><b id="stkLow">0</b><span>Low (reorder)</span></button>
+      <button type="button" class="out" data-f="out"><b id="stkOut">0</b><span>Out of stock</span></button>
+    </div>
+    <div class="tools"><input id="stkSearch" type="search" placeholder="Search name, SKU or Art No"><select id="stkStat"><option value="">All</option><option value="low">Low + out</option><option value="out">Out of stock</option></select></div>
+    <div class="stk" id="stkBody"></div>
   </section>
 
   <!-- STOCK IN -->
@@ -564,8 +595,9 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
       <label>Other names (optional)<input id="fAka" autocomplete="off" placeholder="e.g. rubber, mitane wala"><span class="note">What customers also call it. Comma between names. Used by search and voice.</span></label>
       <div class="g2">
         <label>SKU<input id="fSku" required autocomplete="off"></label>
-        <div class="pick"><label>Category<input id="fCat" autocomplete="off" placeholder="Tap to choose"></label><div class="sug" id="fCatSug" hidden></div></div>
+        <label>Art No<input id="fArt" autocomplete="off" placeholder="e.g. 804"></label>
       </div>
+      <div class="pick"><label>Category<input id="fCat" autocomplete="off" placeholder="Tap to choose"></label><div class="sug" id="fCatSug" hidden></div></div>
     </section>
     <section class="pcard">
       <h4>Purchase</h4>
@@ -691,7 +723,7 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
         </div>
         <button class="btn sm" type="button" id="svLineAdd" style="justify-self:start">+ Add to list</button>
         <div class="scroll"><table><tbody id="svLines"></tbody></table></div>
-        <label class="chk"><input id="svUpd" type="checkbox" checked> <span>Update purchase prices of these products</span></label>
+        <label class="chk"><input id="svUpd" type="checkbox" checked> <span>Update purchase prices (average with old stock)</span></label>
       </div>
       <label id="svLumpBox" hidden>Bill amount (Rs)<input id="svLump" type="number" min="1" step="any" inputmode="decimal"></label>
       <div class="g2">
@@ -929,6 +961,7 @@ const NAV=[
  ['customers','Khata','Khata',1,'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M17 11h5M19.5 8.5v5"/>'],
  ['payments','Payments','Payments',0,'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9v.01M18 15v.01"/>'],
  ['products','Products','Products',0,'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>'],
+ ['stock','Stock','Stock',0,'<path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M7 17h10"/>'],
  ['stock-in','Stock In','Stock In',0,'<path d="M12 3v11M7 9l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>'],
  ['returns','Returns','Returns',0,'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'],
  ['expenses','Expenses','Expenses',0,'<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/>'],
@@ -990,7 +1023,7 @@ function render(){
   const act=document.activeElement;if(![$('sfName'),$('sfPhone'),$('sfAddr')].includes(act)){$('sfName').value=S.store.name||'';$('sfPhone').value=S.store.phone||'';$('sfAddr').value=S.store.address||''}
   $('lastBk').textContent=S.store.lastBackup||'not yet';
   $('phOwner').textContent=lsGet('ss-phone-owner')||'not set';
-  renderProducts(sm);renderStockIn();renderBills();renderCustomers(bal);renderReturns();renderExpenses();renderPayments();renderDraft(sm);renderSuppliers();renderCash();
+  renderProducts(sm);renderStock(sm);renderStockIn();renderBills();renderCustomers(bal);renderReturns();renderExpenses();renderPayments();renderDraft(sm);renderSuppliers();renderCash();
   if($('dSView').open&&svId)renderSupView();
   if(cur==='reports')renderReports();
   if($('dCView').open&&cvId)renderCustView();
@@ -1000,6 +1033,19 @@ function renderProducts(sm){
   const list=[...S.products].sort((a,b)=>a.sku.localeCompare(b.sku)).filter(p=>(!q||p.sku.toLowerCase().includes(q)||String(p.name).toLowerCase().includes(q)||String(p.barcode).toLowerCase().includes(q))&&(!c||p.category===c)&&(!st||sm[p.sku]<=num(p.reorder)));
   $('pBody').innerHTML=list.length?list.map(p=>{const s=sm[p.sku],l=s<=num(p.reorder);return`<tr><td>${esc(p.sku)}</td><td><b style="font-weight:600">${esc(p.name)}</b> <span class="note">/ ${esc(baseUnit(p))}</span>${(p.units||[]).map(u=>`<br><span class="note">1 ${esc(ucf(u.name))} = ${num(u.factor)} ${esc(baseUnit(p))} · ${rs(unitRetail(p,unitOf(p,u.name)))}${unitWhole(p,unitOf(p,u.name))?' / '+rs(unitWhole(p,unitOf(p,u.name))):''}</span>`).join('')}</td><td>${esc(p.category)}</td><td class="n" style="font-weight:600">${s} <span class="note">${esc(baseUnit(p))}</span></td><td><span class="pill ${l?'low':'ok'}">${l?'Reorder':'OK'}</span></td><td class="n">${rs(p.sale)}</td><td class="n">${num(p.wholesale)?rs(p.wholesale):'—'}</td><td class="n">${rs(p.purchase)}</td><td class="n">${rs(Math.max(0,s)*num(p.purchase))}</td><td class="admin-only n"><button class="btn sm" data-edit="${esc(p.sku)}">Edit</button> <button class="btn sm del" data-delp="${esc(p.sku)}">Delete</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${S.loaded?(S.products.length?'No product matches.':'No products yet. Add your first product.'):'Loading…'}</td></tr>`;
 }
+function renderStock(sm){sm=sm||stockMap();const q=$('stkSearch').value.trim().toLowerCase(),f=$('stkStat').value;
+  const st=p=>{const s=num(sm[p.sku]);return s<=0?'out':s<=num(p.reorder)?'low':'ok'};let ok=0,lo=0,out=0;
+  for(const p of S.products){const k=st(p);if(k==='ok')ok++;else if(k==='low')lo++;else out++}
+  $('stkOk').textContent=ok;$('stkLow').textContent=lo;$('stkOut').textContent=out;$('stkCount').textContent=S.products.length+' products';
+  const list=S.products.filter(p=>(!q||p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q)||String(p.artNo||'').toLowerCase().includes(q)||String(p.aliases||'').includes(q))&&(!f||(f==='out'?st(p)==='out':st(p)!=='ok')))
+    .sort((a,b)=>({out:0,low:1,ok:2}[st(a)]-{out:0,low:1,ok:2}[st(b)])||a.name.localeCompare(b.name));
+  $('stkBody').innerHTML=list.length?list.map(p=>{const s=num(sm[p.sku]),k=st(p),bu=esc(baseUnit(p));
+    const pk=(p.units||[]).map(u=>({n:ucf(u.name),f:num(u.factor)})).filter(u=>u.f>1).sort((a,b)=>b.f-a.f)[0];
+    const brk=pk&&s>=pk.f?`= ${Math.floor(s/pk.f)} ${esc(pk.n)}${s%pk.f?' + '+(s%pk.f)+' '+bu:''}`:'';
+    return`<div class="it ${k==='ok'?'':k}"><div class="nm"><b>${esc(p.name)}</b><small>${esc(p.sku)}${p.artNo?' · Art '+esc(p.artNo):''}${k==='low'?' · Reorder at '+num(p.reorder):''}</small></div><div class="q"><b dir="ltr">${s} <small>${bu}</small></b><small dir="ltr">${k==='out'?'Out of stock':brk}</small></div></div>`}).join('')
+    :`<p class="empty note" style="text-align:center;padding:20px">${S.loaded?(S.products.length?'No product matches.':'No products yet.'):'Loading…'}</p>`}
+['stkSearch','stkStat'].forEach(id=>$(id).addEventListener('input',()=>renderStock()));
+$('v-stock').querySelector('.stkk').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;$('stkStat').value=b.dataset.f==='low'?'low':b.dataset.f;renderStock()});
 function renderStockIn(){
   const pm=Object.fromEntries(S.products.map(p=>[p.sku,p])),sup=id=>S.suppliers.find(x=>x.id===id);
   const L=[...S.stockin.map(x=>({...x,k:'in'})),...S.adjustments.map(x=>({...x,k:'adj'}))].sort((a,b)=>String(b.date).localeCompare(a.date)||num(b.at)-num(a.at)).slice(0,300);
@@ -1148,7 +1194,7 @@ function renderDraft(sm){
   if(!(ae&&(ae.classList.contains('qty')||ae.classList.contains('rate'))))
   $('bItems').innerHTML=draft.items.length?draft.items.map((it,i)=>{const avail=(sm[it.sku]??0)+(editOld[it.sku]||0);const over=sm[it.sku]!==undefined&&used[it.sku]>avail;const P=S.products.find(x=>x.sku===it.sku);const ul=P?unitsOf(P).map(u=>u.name):[];if(it.unit&&!ul.some(n=>n.toLowerCase()===String(it.unit).toLowerCase()))ul.push(it.unit);
     const usel=ul.length>=1?`<select class="unit" data-ui="${i}" aria-label="Unit">${ul.map(n=>`<option value="${esc(n)}"${n.toLowerCase()===String(it.unit||'').toLowerCase()?' selected':''}>${esc(ucf(n))}</option>`).join('')}</select>`:`<span class="note">${esc(ucf(it.unit||ul[0]||''))}</span>`;
-    return`<tr><td>${i+1}</td><td>${esc(it.name)}${over?`<span class="over">Only ${avail} ${esc(P?baseUnit(P):'')} in stock</span>`:''}</td><td class="n"><span class="qu"><input class="qty" type="number" min="1" value="${num(it.qty)}" data-qi="${i}" aria-label="Quantity">${usel}</span></td><td class="n"><input class="rate" type="number" min="0" step="any" value="${fmt(it.rate)}" data-ri="${i}" aria-label="Rate"></td><td class="n" style="font-weight:600">${rs(num(it.qty)*num(it.rate))}</td><td class="n"><button class="btn sm del" data-rm="${i}" aria-label="Remove">✕</button></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">Add items above. Rates fill in by themselves; you can change a rate if needed.</td></tr>';
+    return`<tr><td>${i+1}</td><td>${esc(it.name)}${over?`<span class="over">Only ${avail} ${esc(P?baseUnit(P):'')} in stock</span>`:''}</td><td class="n"><span class="qu"><span class="stp"><button type="button" data-qm="${i}" aria-label="Less">−</button><input class="qty" type="number" min="1" value="${num(it.qty)}" data-qi="${i}" aria-label="Quantity"><button type="button" data-qp="${i}" aria-label="More">+</button></span>${usel}</span></td><td class="n"><input class="rate" type="number" min="0" step="any" value="${fmt(it.rate)}" data-ri="${i}" aria-label="Rate"></td><td class="n" style="font-weight:600">${rs(num(it.qty)*num(it.rate))}</td><td class="n"><button class="btn sm del" data-rm="${i}" aria-label="Remove">✕</button></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">Add items above. Rates fill in by themselves; you can change a rate if needed.</td></tr>';
   updateTotals();
 }
 function updateTotals(){
@@ -1304,8 +1350,8 @@ $('payNone').addEventListener('click',()=>{draft.paid=0;draft.prevPaid=0;saveDra
 $('bType').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;draft.type=t;for(const it of draft.items){if(it.manual)continue;const p=S.products.find(x=>x.sku===it.sku);if(p)it.rate=rateFor(p,t,it.unit)}fillUnitSel(findP($('bProd').value));saveDraft();renderDraft()});
 $('addForm').addEventListener('submit',e=>{e.preventDefault();const p=findP($('bProd').value);const q=Math.max(1,Math.round(num($('bQty').value)));
   if(!p){flash('Product not found. Pick it from the list.',true);return}
-  const un=$('bUnit').value;$('bProd').value='';$('bQty').value=1;fillUnitSel(null);addItem(p,q,un)});
-$('bProd').addEventListener('input',()=>fillUnitSel(findP($('bProd').value)));
+  const un=$('bUnit').value;$('bProd').value='';$('bArt').value='';$('bQty').value=1;fillUnitSel(null);addItem(p,q,un)});
+$('bProd').addEventListener('input',()=>{const p=findP($('bProd').value);fillUnitSel(p);$('bArt').value=p?p.artNo||'':''});
 $('bItems').addEventListener('input',e=>{const qi=e.target.dataset.qi,ri=e.target.dataset.ri;
   if(qi!==undefined)draft.items[qi].qty=Math.max(1,Math.round(num(e.target.value)));
   else if(ri!==undefined){draft.items[ri].rate=Math.max(0,num(e.target.value));draft.items[ri].manual=true}else return;
@@ -1314,7 +1360,16 @@ $('bItems').addEventListener('change',e=>{const ui=e.target.dataset.ui;
   if(ui!==undefined){const it=draft.items[ui],p=S.products.find(x=>x.sku===it.sku);if(!p)return;const u=unitOf(p,e.target.value);
     it.unit=u.name;it.factor=u.factor;it.rate=rateFor(p,draft.type,u.name);it.manual=false;it.cost=0;saveDraft();renderDraft();return}
   if(e.target.dataset.qi!==undefined||e.target.dataset.ri!==undefined){e.target.blur();renderDraft()}});
-$('bItems').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i===undefined)return;draft.items.splice(Number(i),1);saveDraft();renderDraft()});
+$('bItems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.qp!==undefined||d.qm!==undefined){const it=draft.items[Number(d.qp??d.qm)];if(!it)return;it.qty=Math.max(1,Math.round(num(it.qty))+(d.qp!==undefined?1:-1));saveDraft();renderDraft();return}
+  if(d.rm===undefined)return;draft.items.splice(Number(d.rm),1);saveDraft();renderDraft()});
+/* − / + next to Qty in the Add row */
+$('bQm').addEventListener('click',()=>{$('bQty').value=Math.max(1,Math.round(num($('bQty').value))-1)});
+$('bQp').addEventListener('click',()=>{$('bQty').value=Math.max(1,Math.round(num($('bQty').value))+1)});
+/* Art No: choosing a product fills it; typing it fills the product */
+const byArt=v=>{v=String(v||'').trim().toLowerCase();return v?S.products.find(p=>String(p.artNo||'').trim().toLowerCase()===v):null};
+$('bArt').addEventListener('input',()=>{const p=byArt($('bArt').value);if(p){$('bProd').value=p.name+' ('+p.sku+')';fillUnitSel(p)}else if(findP($('bProd').value)){$('bProd').value='';fillUnitSel(null)}});
+$('bArt').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const p=byArt($('bArt').value);if(p){$('bQty').focus();$('bQty').select()}else if($('bArt').value.trim())flash('No product has this Art No.',true)});
 $('bClear').addEventListener('click',()=>{draft=newDraft();saveDraft();renderDraft()});
 $('editCancel').addEventListener('click',()=>{draft=newDraft();saveDraft();renderDraft();route('bills')});
 $('bSave').addEventListener('click',async()=>{
@@ -1345,12 +1400,16 @@ function picker(inp,box,getList,rowHtml,onPick,onEnterExact){
   box.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)choose(Number(b.dataset.i))});
   inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,150));
 }
-const prodList=q=>[...S.products].filter(p=>!q||p.name.toLowerCase().includes(q)||String(p.aliases||'').includes(q)||p.sku.toLowerCase().includes(q)||String(p.category).toLowerCase().includes(q)||String(p.barcode).toLowerCase()===q).sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.localeCompare(b.name)).slice(0,30);
+const prodList=q=>[...S.products].filter(p=>!q||p.name.toLowerCase().includes(q)||String(p.aliases||'').includes(q)||p.sku.toLowerCase().includes(q)||String(p.artNo||'').toLowerCase().includes(q)||String(p.category).toLowerCase().includes(q)||String(p.barcode).toLowerCase()===q).sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.localeCompare(b.name)).slice(0,30);
 /* search list: just the product name and its code (STN-001); stock, units and price are not mixed in */
-const prodRow=()=>p=>`<span><b>${esc(p.name)}</b><small>${esc(p.sku)}</small></span>`;
-picker($('bProd'),$('bSug'),prodList,prodRow(p=>rateFor(p,draft.type)),p=>{$('bProd').value=p.name+' ('+p.sku+')';fillUnitSel(p);$('bQty').focus();$('bQty').select()},
+const prodRow=()=>p=>`<span><b>${esc(p.name)}</b><small>${esc(p.sku)}${p.artNo?' · Art '+esc(p.artNo):''}</small></span>`;
+/* Stock In list: also shows how much is in stock now */
+const prodRowStock=p=>{const s=num(stockMap()[p.sku]);return`<span><b>${esc(p.name)}</b><small>${esc(p.sku)}${p.artNo?' · Art '+esc(p.artNo):''} · <span style="color:${s<=0?'var(--pink)':s<=num(p.reorder)?'light-dark(#b86e00,#ffb347)':'var(--green)'}">In stock ${s} ${esc(baseUnit(p))}</span></small></span>`};
+picker($('bProd'),$('bSug'),prodList,prodRow(p=>rateFor(p,draft.type)),p=>{$('bProd').value=p.name+' ('+p.sku+')';$('bArt').value=p.artNo||'';fillUnitSel(p);$('bQty').focus();$('bQty').select()},
   v=>{const p=byBarcode(v);if(p&&p.barcode&&p.barcode.toLowerCase()===v.toLowerCase()){beep(true);$('bProd').value='';addItem(p,Math.max(1,Math.round(num($('bQty').value))));$('bQty').value=1;return true}return false});
 /* Stock In: the unit it came in (Pcs or the pack), price of that unit, supplier and what was paid */
+/* new purchase price of 1 piece = average of the stock already there and the new stock (same as the server) */
+const avgPiece=(p,newPiece,newPcs)=>{const st=Math.max(0,num(stockMap()[p.sku])),op=r2(num(p.purchase));return st>0&&op>0&&newPcs>0?r2((st*op+newPcs*newPiece)/(st+newPcs)):r2(newPiece)};
 const unitBuy=(p,u)=>{const pu=(p.units||[]).find(x=>ucf(x.name).toLowerCase()===String(u.name).toLowerCase());return u.factor===1?num(p.purchase):(pu&&num(pu.purchase)>0?num(pu.purchase):r2(num(p.purchase)*u.factor))};
 function siFill(p,keepPrice){const sel=$('siUnit');if(!p){sel.innerHTML='<option value="">Pcs</option>';siCalc();return}
   const l=unitsOf(p),cur=sel.value;sel.innerHTML=l.map(u=>`<option value="${esc(u.name)}">${esc(ucf(u.name))}${u.factor!==1?' ('+u.factor+' '+esc(baseUnit(p))+')':''}</option>`).join('');
@@ -1362,9 +1421,11 @@ function siCalc(){const p=findP($('siProd').value),u=p?unitOf(p,$('siUnit').valu
   const sp=siSupId&&S.suppliers.find(x=>x.id===siSupId);$('siPaidL').hidden=!sp;
   const due=sp?Math.max(0,amt-num($('siPaid').value)):0;$('siDue').textContent=sp&&amt>0?(due>0?rs(due)+' added to '+sp.name+"'s khata":'Paid in full'):'';
   const old=p&&u?unitBuy(p,u):0;$('siUpdL').hidden=!(p&&pr>0&&Math.abs(old-pr)>=0.01);
-  if(p&&u)$('siUpdT').textContent='Update purchase price: '+rs(old)+' → '+rs(pr)+' per '+ucf(u.name)}
+  if(p&&u){const nw=r2(avgPiece(p,pr/u.factor,q*u.factor)*u.factor),avg=Math.abs(nw-pr)>=0.01;
+    const r$=v=>'Rs '+(+r2(v)).toLocaleString('en-PK',{maximumFractionDigits:2});
+    $('siUpdT').textContent='Update purchase price: '+r$(old)+' → '+r$(nw)+' per '+ucf(u.name)+(avg?' (average)':'')}}
 let siSupId='';
-picker($('siProd'),$('siSug'),prodList,prodRow(),p=>{$('siProd').value=p.name+' ('+p.sku+')';siFill(p);$('siQty').focus()});
+picker($('siProd'),$('siSug'),prodList,prodRowStock,p=>{$('siProd').value=p.name+' ('+p.sku+')';siFill(p);$('siQty').focus()});
 $('siProd').addEventListener('input',()=>siFill(findP($('siProd').value)));
 $('siUnit').addEventListener('change',()=>siFill(findP($('siProd').value)));
 ['siQty','siPrice','siPaid'].forEach(id=>$(id).addEventListener('input',siCalc));
@@ -1951,7 +2012,7 @@ let extraUnits=[];   // packs beyond the first (older products) are kept as they
 const mPrice=(buy,p)=>{const v=buy*(1+p/100);return buy<10?r2(v):Math.round(v)};
 function openProd(p){editing=p?p.sku:null;$('dProdT').textContent=p?'Edit product':'Add product';$('fErr').textContent='';
   const sugg='STN-'+String(S.products.reduce((m,x)=>{const n=parseInt(String(x.sku).replace(/\D/g,''),10);return isFinite(n)?Math.max(m,n):m},0)+1).padStart(3,'0');
-  $('fSku').value=p?p.sku:sugg;$('fSku').readOnly=!!p;$('fName').value=p?.name||'';$('fAka').value=p?.aliases||'';$('fCat').value=p?.category||'';$('fBc').value=p?.barcode||'';
+  $('fSku').value=p?p.sku:sugg;$('fSku').readOnly=!!p;$('fName').value=p?.name||'';$('fAka').value=p?.aliases||'';$('fCat').value=p?.category||'';$('fBc').value=p?.barcode||'';$('fArt').value=p?.artNo||'';
   $('fOpen').value=p?.opening??0;$('fReo').value=p?.reorder??10;
   fillSel($('fUnit'),listOf('units'),p?baseUnit(p):'Pcs');
   const u=(p?.units||[])[0]||null,f=u?num(u.factor):0,packs=listOf('packs');extraUnits=(p?.units||[]).slice(1);
@@ -2039,8 +2100,10 @@ $('prodForm').addEventListener('submit',async e=>{e.preventDefault();
   if(!(num($('fSale').value)>0)){$('fErr').textContent='Enter the retail sale price.';$('fSale').focus();return}
   const bcv=$('fBc').value.trim(),clash=bcv&&S.products.find(x=>x.barcode===bcv&&x.sku!==sku);
   if(clash){$('fErr').textContent='This barcode is already on '+clash.name+'.';return}
+  const artv=$('fArt').value.trim(),aclash=artv&&S.products.find(x=>String(x.artNo||'').toLowerCase()===artv.toLowerCase()&&x.sku!==sku);
+  if(aclash){$('fErr').textContent='This Art No is already on '+aclash.name+'.';$('fArt').focus();return}
   let units;try{units=readUnits()}catch(err){$('fErr').textContent=err.message;return}
-  const doc={units,aliases:$('fAka').value.trim().toLowerCase(),sku,name:$('fName').value.trim(),category:$('fCat').value.trim(),unit:$('fUnit').value,sale:num($('fSale').value),wholesale:num($('fWs').value),purchase:num($('fBuy').value),opening:Math.round(num($('fOpen').value)),reorder:Math.round(num($('fReo').value)),barcode:$('fBc').value.trim()};
+  const doc={units,aliases:$('fAka').value.trim().toLowerCase(),sku,name:$('fName').value.trim(),category:$('fCat').value.trim(),unit:$('fUnit').value,sale:num($('fSale').value),wholesale:num($('fWs').value),purchase:num($('fBuy').value),opening:Math.round(num($('fOpen').value)),reorder:Math.round(num($('fReo').value)),barcode:$('fBc').value.trim(),artNo:$('fArt').value.trim()};
   $('fErr').textContent='Saving…';
   if(await write('saveProduct',[doc,!editing],'Product saved.'))$('dProd').close();else $('fErr').textContent=''});
 $('pBody').addEventListener('click',e=>{const ed=e.target.dataset.edit,dp=e.target.dataset.delp;
@@ -2128,9 +2191,12 @@ const UR_WORDS={
 'Stock is counted in the main unit. Example: 1 dozen = 12 pcs. Leave a price empty to use main price × quantity.':'اسٹاک بنیادی یونٹ میں گنا جاتا ہے۔ مثال: 1 درجن = 12 عدد۔ قیمت خالی چھوڑیں تو بنیادی قیمت × تعداد لگے گی۔',
 'Each extra unit needs a name and how many main units it contains.':'ہر یونٹ کا نام اور اس میں بنیادی یونٹ کی تعداد لکھیں۔','Unit names must be different.':'یونٹ کے نام الگ الگ ہونے چاہئیں۔'
 };
+Object.assign(UR_WORDS,{'In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
+ [/^Reorder at (\d+)$/,m=>m[1]+' پر دوبارہ منگوائیں'],[/^In stock (-?\d+) (.+)$/,m=>'اسٹاک میں '+m[1]+' '+(tw(m[2])||m[2])],
+ [/^This Art No is already on (.+)\.$/,m=>'یہ آرٹ نمبر پہلے سے '+m[1]+' پر ہے۔'],
  [/^(\d+) bills?$/i,m=>m[1]+' بل'],[/^(\d+) products?$/i,m=>m[1]+' پروڈکٹس'],[/^(\d+) customers?$/i,m=>m[1]+' کسٹمرز'],[/^(\d+) with udhaar$/i,m=>m[1]+' پر ادھار'],[/^(\d+) entries$/i,m=>m[1]+' اندراج'],
  [/^(\d+) payments?( · (\d+) waiting for approval)?$/i,m=>m[1]+' ادائیگیاں'+(m[3]?' · '+m[3]+' منظوری کے انتظار میں':'')],
  [/^(\d+) bills · (.+)$/i,m=>m[1]+' بل · '+m[2]],[/^(\d+) returns · (.+)$/i,m=>m[1]+' واپسیاں · '+m[2]],
@@ -2185,7 +2251,7 @@ document.addEventListener('focusin',e=>{const t=e.target;if(!(t instanceof HTMLI
 document.addEventListener('focusout',e=>{const t=e.target;if(t instanceof HTMLInputElement&&t.dataset.z){delete t.dataset.z;if(t.value==='')t.value='0'}});
 
 /* typed text: first letter of every word becomes capital (Ali Khan, Ball Pen). Codes, PINs, search and pick-lists are left as typed. */
-const NOCAP='#lPin,#fSku,#fBc,#bProd,#siProd,#bCust,#pmCust,[type=search]';
+const NOCAP='#lPin,#fSku,#fBc,#fArt,#bArt,#bProd,#siProd,#bCust,#pmCust,[type=search]';
 const capWords=v=>v.replace(/(^|[\s(\-\/])(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase());
 const capOk=t=>t instanceof HTMLInputElement&&(t.type==='text'||!t.getAttribute('type'))&&!t.matches(NOCAP);
 document.addEventListener('change',e=>{const t=e.target;if(!capOk(t))return;const v=capWords(t.value);if(v!==t.value){t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}))}},true);
