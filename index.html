@@ -87,7 +87,9 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink
 .netbar button{font:inherit;font-size:12px;min-height:28px;padding:0 10px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 </style>
 <header>
-  <div class="wrap top"><h1 id="storeName">Stationery Store</h1><div class="seg langseg" id="langSeg" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="ur" aria-pressed="false" lang="ur">اردو</button></div><span id="role" class="role view">View only</span><button class="btn sm" id="loginBtn" type="button">Login</button></div>
+  <div class="wrap top"><h1 id="storeName">Stationery Store</h1><button type="button" id="menuBtn" class="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="hMenu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="hmenu" id="hMenu" hidden><div class="hm-user"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><span id="role" class="role view">View only</span></div>
+  <div class="hm-row"><span class="hm-l">Language</span><div class="seg langseg" id="langSeg" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="ur" aria-pressed="false" lang="ur">اردو</button></div></div><button class="btn sm" id="loginBtn" type="button">Login</button></div></div>
   <div class="wrap"><nav id="nav"></nav></div>
 </header>
 
@@ -954,6 +956,23 @@ a.kpi{text-decoration:none;color:inherit}
 .bbar .btn{background:var(--accb);color:#fff;border:0;min-height:40px;padding:0 18px;border-radius:12px}
 @media(min-width:701px){.bbar{bottom:16px;max-width:520px;margin:0 auto}}
 :root[lang=ur] .dh-v,:root[lang=ur] .dh-r b,:root[lang=ur] .bbar b{font-family:Outfit,Inter,sans-serif}
+/* header menu (☰): language, who is logged in, login/logout */
+.top{position:relative;flex-wrap:nowrap!important}
+.top h1{flex:1 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menubtn{flex:none;width:42px;height:42px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}
+.menubtn:active,.menubtn[aria-expanded=true]{background:rgba(255,255,255,.3)}
+.hmenu{position:absolute;top:calc(100% - 4px);inset-inline-end:max(4vw,16px);z-index:80;width:min(260px,calc(100vw - 32px));background:var(--panel);color:var(--ink);border-radius:16px;box-shadow:0 12px 32px rgba(15,25,60,.22);padding:8px;display:flex;flex-direction:column;gap:4px}
+.hmenu[hidden]{display:none}
+.hm-user{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.hmenu .role,.hmenu .role.view{background:none!important;color:var(--ink)!important;padding:0;font-size:14px;font-weight:700}
+.hm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px}
+.hm-l{font-size:13px;color:var(--mute)}
+.hmenu .langseg{border-color:var(--line)!important}
+.hmenu .langseg button{color:var(--ink)!important}
+.hmenu .langseg button[aria-pressed=true]{background:var(--accb)!important;color:#fff!important}
+.hmenu #loginBtn{width:100%;margin-top:4px;min-height:40px;background:var(--acc2);color:var(--acc);border-color:transparent}
+.hmenu #loginBtn.out{background:light-dark(#fdecef,#3a1820);color:var(--pink)}
+@media(max-width:700px){.top h1{flex-basis:auto!important}}
 </style>
 <div id="printArea"></div>
 <textarea id="copyBuf" style="position:fixed;left:-9999px;top:0" aria-hidden="true"></textarea>
@@ -1458,6 +1477,14 @@ $('bItems').addEventListener('change',e=>{const ui=e.target.dataset.ui;
 $('bItems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.qp!==undefined||d.qm!==undefined){const it=draft.items[Number(d.qp??d.qm)];if(!it)return;it.qty=Math.max(1,Math.round(num(it.qty))+(d.qp!==undefined?1:-1));saveDraft();renderDraft();return}
   if(d.rm===undefined)return;draft.items.splice(Number(d.rm),1);saveDraft();renderDraft()});
+/* ☰ header menu */
+function menuOpen(o){$('hMenu').hidden=!o;$('menuBtn').setAttribute('aria-expanded',o?'true':'false')}
+$('menuBtn').addEventListener('click',e=>{e.stopPropagation();menuOpen($('hMenu').hidden)});
+document.addEventListener('click',e=>{if(!$('hMenu').hidden&&!e.target.closest('#hMenu,#menuBtn'))menuOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hMenu').hidden)menuOpen(false)});
+$('loginBtn').addEventListener('click',()=>menuOpen(false));
+$('langSeg').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>menuOpen(false),150)});
+addEventListener('hashchange',()=>menuOpen(false));
 /* phone: total bar at the bottom of the bill page; hides when the totals box is on screen */
 let sumSeen=false;
 function barShow(){const b=$('bBar');if(b)b.hidden=!(draft.items.length&&!sumSeen&&matchMedia('(max-width:860px)').matches)}
@@ -1935,7 +1962,7 @@ function flash(msg,bad){$('banner').textContent=msg;$('banner').style.color=bad?
 function resetConfirm(btn,label){btn.dataset.armed='';btn.textContent=label}
 function confirm2(btn,label,fn){if(btn.dataset.armed){btn.dataset.armed='';fn()}else{btn.dataset.armed='1';btn.textContent='Sure? Tap again';setTimeout(()=>{if(btn.isConnected&&btn.dataset.armed)resetConfirm(btn,label)},4000)}}
 function setRole(){const a=!!S.token;document.body.classList.toggle('ro',!a);document.body.classList.toggle('user',a&&S.role!=='Admin');$('billRO').hidden=a;
-  $('role').textContent=a?((S.role==='Admin'?'Admin: ':'User: ')+(S.admin||'')):'View only';$('role').className='role'+(a?'':' view');$('loginBtn').textContent=a?'Logout':'Login'}
+  $('role').textContent=a?((S.role==='Admin'?'Admin: ':'User: ')+(S.admin||'')):'View only';$('role').className='role'+(a?'':' view');$('loginBtn').textContent=a?'Logout':'Login';$('loginBtn').classList.toggle('out',!!a)}
 function dropLogin(){lsSet(draftKey(),null);draft=newDraft();for(const id of['bProd','bCust','pmCust','siProd'])$(id).value='';$('bQty').value=1;S.token=null;S.admin='';S.role='Admin';lsSet('ss-token',null);lsSet('ss-admin',null);lsSet('ss-role',null);setRole();render()}
 /* ================= offline =================
    Data: the last copy from Google is kept on the phone (IndexedDB), so the app opens and shows everything without internet.
@@ -2291,7 +2318,7 @@ const UR_WORDS={
 'Stock is counted in the main unit. Example: 1 dozen = 12 pcs. Leave a price empty to use main price × quantity.':'اسٹاک بنیادی یونٹ میں گنا جاتا ہے۔ مثال: 1 درجن = 12 عدد۔ قیمت خالی چھوڑیں تو بنیادی قیمت × تعداد لگے گی۔',
 'Each extra unit needs a name and how many main units it contains.':'ہر یونٹ کا نام اور اس میں بنیادی یونٹ کی تعداد لکھیں۔','Unit names must be different.':'یونٹ کے نام الگ الگ ہونے چاہئیں۔'
 };
-Object.assign(UR_WORDS,{'Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804'});
+Object.assign(UR_WORDS,{'Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
