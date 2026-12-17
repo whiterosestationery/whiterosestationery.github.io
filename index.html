@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Stationery Store</title>
+<title>White Rose</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1d4ed8">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Stationery">
+<meta name="apple-mobile-web-app-title" content="White Rose">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -87,7 +87,7 @@ label.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink
 .netbar button{font:inherit;font-size:12px;min-height:28px;padding:0 10px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 </style>
 <header>
-  <div class="wrap top"><h1 id="storeName">Stationery Store</h1><button type="button" id="menuBtn" class="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="hMenu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="wrap top"><h1 id="storeName">White Rose</h1><button type="button" id="menuBtn" class="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="hMenu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="hmenu" id="hMenu" hidden><div class="hm-user"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><span id="role" class="role view">View only</span></div>
   <div class="hm-row"><span class="hm-l">Language</span><div class="seg langseg" id="langSeg" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="ur" aria-pressed="false" lang="ur">اردو</button></div></div><button class="btn sm" id="loginBtn" type="button">Login</button></div></div>
   <div class="wrap"><nav id="nav"></nav></div>
@@ -213,7 +213,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   .stp>input,.stp>input.qty{border:0!important;border-radius:0!important;width:42px!important;min-height:36px;margin:0!important;text-align:center!important;padding:2px 0!important;box-shadow:none!important;-moz-appearance:textfield}
   .stp>input::-webkit-outer-spin-button,.stp>input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   label .stp{display:flex;margin-top:4px}label .stp>input{flex:1;width:auto!important}
-  .addrow.art{grid-template-columns:90px 130px minmax(0,1fr) auto}
+  .addrow.art{grid-template-columns:minmax(0,1fr) 110px 140px 120px auto}
   /* Stock page */
   .stk{display:flex;flex-direction:column;gap:8px}
   .stk .it{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border-radius:12px;padding:10px 12px;border-inline-start:4px solid var(--green)}
@@ -973,6 +973,21 @@ a.kpi{text-decoration:none;color:inherit}
 .hmenu #loginBtn{width:100%;margin-top:4px;min-height:40px;background:var(--acc2);color:var(--acc);border-color:transparent}
 .hmenu #loginBtn.out{background:light-dark(#fdecef,#3a1820);color:var(--pink)}
 @media(max-width:700px){.top h1{flex-basis:auto!important}}
+/* computer / tablet screens */
+@media(min-width:701px){
+  nav{flex-wrap:wrap;overflow:visible;gap:4px;padding-bottom:10px}
+  nav a{min-height:36px;padding:6px 12px;border-radius:10px;font-size:14.5px}
+  nav a:hover{background:rgba(255,255,255,.14)}
+  nav a[aria-current=page]{background:#fff;color:#1d4ed8}
+  main{padding-top:22px!important}
+  .addrow.art{grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr) auto}
+  .addrow.art .pick{grid-column:1/-1}
+  .dhero .dh-r{max-width:640px}
+}
+@media(min-width:900px){
+  .stk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .qa a{padding:14px 6px}
+}
 </style>
 <div id="printArea"></div>
 <textarea id="copyBuf" style="position:fixed;left:-9999px;top:0" aria-hidden="true"></textarea>
@@ -1010,7 +1025,7 @@ async function rawCall(body){
   return j.data;
 }
 
-const S={products:[],stockin:[],bills:[],customers:[],payments:[],returns:[],expenses:[],suppliers:[],supplierPayments:[],supplierBills:[],adjustments:[],closings:[],store:{name:'Stationery Store',phone:'',address:''},today:localToday(),loaded:false,token:lsGet('ss-token'),admin:lsGet('ss-admin')||'',role:lsGet('ss-role')||'Admin'};
+const S={products:[],stockin:[],bills:[],customers:[],payments:[],returns:[],expenses:[],suppliers:[],supplierPayments:[],supplierBills:[],adjustments:[],closings:[],store:{name:'White Rose',phone:'',address:''},today:localToday(),loaded:false,token:lsGet('ss-token'),admin:lsGet('ss-admin')||'',role:lsGet('ss-role')||'Admin'};
 const isAdmin=()=>!!S.token&&S.role==='Admin';
 const approved=b=>b.status!=='Pending';   // bills, payments, returns and customers made by users wait for an admin
 const mineWaiting=x=>!!S.token&&x.status==='Pending'&&x.by===S.admin;
@@ -1101,7 +1116,7 @@ addEventListener('hashchange',()=>route(location.hash.slice(1)));
 /* ---------- render ---------- */
 function render(){
   const sm=stockMap(),bal=balances(),t=S.today,mo=t.slice(0,7);
-  $('storeName').textContent=S.store.name||'Stationery Store';
+  $('storeName').textContent=S.store.name||'White Rose';
   $('todayLbl').textContent=nice(t);
   const tb=S.bills.filter(b=>approved(b)&&b.date===t),mb=S.bills.filter(b=>approved(b)&&String(b.date).startsWith(mo));
   const td=calc(t,t);
@@ -1612,7 +1627,7 @@ function invHTML(b,l){
   const rows=items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.name)}</td><td class="n">${num(it.qty)}</td><td class="u">${esc(ucf(it.unit||''))}</td><td class="n">${rs(it.rate)}</td><td class="n">${rs(num(it.qty)*num(it.rate))}</td></tr>`).join('');
   const L=(lb,v,s)=>`<div style="display:flex;justify-content:space-between;${s||''}"><span>${lb}</span><span style="font-family:Inter,Arial,sans-serif">${v}</span></div>`;
   return `<div dir="${ur?'rtl':'ltr'}" lang="${l}" style="${ff}">
-  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div dir="ltr" style="text-align:${start}"><div style="font:700 22px Outfit,Arial,sans-serif">${esc(st.name||'Stationery Store')}</div><div style="font-size:13px;color:#66666b">${esc(st.address)}${st.address&&st.phone?' · ':''}${esc(st.phone)}</div></div><div style="text-align:${end};font-size:14px"><b>${ur?'بل نمبر '+esc(b.no):'Bill #'+esc(b.no)}</b>${b.offNo&&String(b.offNo)!==String(b.no)?`<br><span style="font-size:11px;color:#66666b">Offline ${esc(b.offNo)}</span>`:''}<br>${esc(nice(b.date))}</div></div>
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div dir="ltr" style="text-align:${start}"><div style="font:700 22px Outfit,Arial,sans-serif">${esc(st.name||'White Rose')}</div><div style="font-size:13px;color:#66666b">${esc(st.address)}${st.address&&st.phone?' · ':''}${esc(st.phone)}</div></div><div style="text-align:${end};font-size:14px"><b>${ur?'بل نمبر '+esc(b.no):'Bill #'+esc(b.no)}</b>${b.offNo&&String(b.offNo)!==String(b.no)?`<br><span style="font-size:11px;color:#66666b">Offline ${esc(b.offNo)}</span>`:''}<br>${esc(nice(b.date))}</div></div>
   <div style="font-size:14px;margin-bottom:10px">${T('Customer')}: <b>${esc(cust)}</b> (${T(b.type)})</div>
   <table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:${start}">#</th><th style="text-align:${start}">${T('Product')}</th><th style="text-align:${end}">${T('Qty')}</th><th style="text-align:${start}">${T('Unit')}</th><th style="text-align:${end}">${T('Rate')}</th><th style="text-align:${end}">${T('Amount')}</th></tr></thead><tbody>${rows.replace(/class="n"/g,`style="text-align:${end};white-space:nowrap"`).replace(/class="u"/g,`style="text-align:${start};white-space:nowrap"`)}</tbody></table>
   <div style="margin-top:12px;margin-${start==='left'?'left':'right'}:auto;max-width:300px;font-size:15px">
@@ -1620,7 +1635,7 @@ function invHTML(b,l){
   ${retAmt?L(T('Returned Later'),'− '+rs(retAmt),'color:#66666b;font-size:13px'):''}</div>${b.by?`<div style="margin-top:12px;font-size:12px;color:${approved(b)?'#66666b':'#8a5a00'}">${T('Made By')} ${esc(b.by)}${approved(b)?(b.approvedBy&&b.approvedBy!==b.by?' · '+T('Approved By')+' '+esc(b.approvedBy):''):' · '+T('Waiting For Admin Approval')}</div>`:''}</div>`;
 }
 const invText=(b,l)=>{l=l||RL;const T=s=>rt(s,l),cust=b.customer==='Walk-in customer'?T('Walk-in customer'):b.customer;
-  return[`${S.store.name||'Stationery Store'}`,`${l==='ur'?'بل نمبر '+b.no:'Bill #'+b.no}  ${plainDate(b.date)}`,`${T('Customer')}: ${cust} (${T(b.type)})`,'',...(b.items||[]).map((it,i)=>`${i+1}. ${it.name}  ${qtyU(it)} x ${fmt(it.rate)} = ${fmt(it.qty*it.rate)}`),'',...billMoney(b,l).map(([lb,v])=>`${lb}: ${v}`),'',T('Thank You For Shopping With Us!')].join('\n')};
+  return[`${S.store.name||'White Rose'}`,`${l==='ur'?'بل نمبر '+b.no:'Bill #'+b.no}  ${plainDate(b.date)}`,`${T('Customer')}: ${cust} (${T(b.type)})`,'',...(b.items||[]).map((it,i)=>`${i+1}. ${it.name}  ${qtyU(it)} x ${fmt(it.rate)} = ${fmt(it.qty*it.rate)}`),'',...billMoney(b,l).map(([lb,v])=>`${lb}: ${v}`),'',T('Thank You For Shopping With Us!')].join('\n')};
 let invCur=null;
 /* profit of one bill: every item (sale − cost), minus the discount and anything returned later */
 function billProfit(b){const lines=(b.items||[]).map(it=>({name:it.name,qty:num(it.qty),unit:it.unit||'',sale:num(it.qty)*num(it.rate),cost:num(it.qty)*num(it.cost),profit:num(it.qty)*(num(it.rate)-num(it.cost))}));
@@ -1646,7 +1661,7 @@ async function receiptBlob(b,l){
   const meas=document.createElement('canvas').getContext('2d');
   const wrap=(t,font,max)=>{meas.font=font;const out=[];let line='';for(const w of String(t).split(/\s+/)){const tryL=line?line+' '+w:w;if(meas.measureText(tryL).width>max&&line){out.push(line);line=w}else line=tryL}if(line)out.push(line);return out.length?out:['']};
   const nameF='600 30px '+FT,itemF='16px '+F,colItem=190;
-  const nameL=wrap(st.name||'Stationery Store',nameF,W-pad*2);
+  const nameL=wrap(st.name||'White Rose',nameF,W-pad*2);
   const sub=[st.address,st.phone].filter(Boolean).join('  ·  ');
   const subL=sub?wrap(sub,'15px '+F,W-pad*2):[];
   const rows=items.map(it=>({it,lines:wrap(it.name,itemF,colItem)}));
@@ -1900,7 +1915,7 @@ async function statementBlob(c){try{await document.fonts.ready}catch(e){}
   const E=custEntries(c),bal=E.length?E[E.length-1].bal:0,W=600,pad=28,F='Inter, Arial, sans-serif',st=S.store;
   const H=150+70+28+E.length*28+50;const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.scale(2,2);
   x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#1d4ed8';x.fillRect(0,0,W,96);x.fillStyle='#ffffff';x.textBaseline='top';
-  x.font='600 26px Outfit, Arial, sans-serif';x.fillText(st.name||'Stationery Store',pad,22);x.font='14px '+F;x.fillStyle='#dbe4ff';x.fillText([st.address,st.phone].filter(Boolean).join('  ·  '),pad,60);
+  x.font='600 26px Outfit, Arial, sans-serif';x.fillText(st.name||'White Rose',pad,22);x.font='14px '+F;x.fillStyle='#dbe4ff';x.fillText([st.address,st.phone].filter(Boolean).join('  ·  '),pad,60);
   let y=114;x.fillStyle='#1d1d1f';x.font='700 18px '+F;x.fillText('Khata: '+c.name,pad,y);x.font='13px '+F;x.fillStyle='#66666b';x.textAlign='right';x.fillText(plainDate(S.today),W-pad,y+3);x.textAlign='left';
   y+=28;x.fillText(c.phone||'',pad,y);y+=30;
   const cols=[[pad,'left','Date'],[pad+92,'left','Detail'],[W-pad-180,'right','+ Udhaar'],[W-pad-90,'right','− Paid'],[W-pad,'right','Balance']];
