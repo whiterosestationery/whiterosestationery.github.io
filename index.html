@@ -271,15 +271,13 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
           <div class="full"><label>Customer type</label><div class="seg" style="margin-top:4px" id="bType"><button type="button" data-t="Retail" aria-pressed="true">Retail</button><button type="button" data-t="Wholesale" aria-pressed="false">Wholesale</button></div></div>
         </div>
         <p class="note" id="bCustInfo" style="margin:8px 0 0"></p>
-        <div class="bmode"><span class="note">Add items</span><div class="seg" id="bMode" role="group" aria-label="How to add items"><button type="button" data-m="tiles" aria-pressed="true">Tiles</button><button type="button" data-m="list" aria-pressed="false">List</button></div></div>
         <form id="addForm" class="addrow art">
-          <div class="pick"><label>Product (name, SKU or barcode)<span class="inrow"><input id="bProd" autocomplete="off" placeholder="Tap to search, e.g. pen" enterkeyhint="search"><button class="btn bclr" type="button" id="bClr" aria-label="Clear search" hidden>✕</button><button class="btn" type="button" id="bScan" title="Scan barcode" aria-label="Scan barcode" style="margin-top:4px">Scan</button><button class="btn" type="button" id="bMic" title="Speak items" aria-label="Speak items" style="margin-top:4px;padding:0 12px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span></label><div class="sug" id="bSug" hidden></div></div>
+          <div class="pick"><label>Product (name, SKU or barcode)<span class="inrow"><input id="bProd" autocomplete="off" placeholder="Tap to search, e.g. pen" enterkeyhint="search"><button class="btn" type="button" id="bScan" title="Scan barcode" aria-label="Scan barcode" style="margin-top:4px">Scan</button><button class="btn" type="button" id="bMic" title="Speak items" aria-label="Speak items" style="margin-top:4px;padding:0 12px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span></label><div class="sug" id="bSug" hidden></div></div>
           <label>Art No<input id="bArt" autocomplete="off" placeholder="Art No"></label>
           <label>Qty<span class="stp"><button type="button" id="bQm" aria-label="Less">−</button><input id="bQty" type="number" min="1" value="1" inputmode="numeric"><button type="button" id="bQp" aria-label="More">+</button></span></label>
           <label>Unit<select id="bUnit"><option value="">Pcs</option></select></label>
           <button class="btn pri" type="submit">Add</button>
         </form>
-        <div class="tiles" id="tiles"><div class="tl-h"><b id="tlTitle">Best sellers</b><button type="button" class="tl-ed" id="favEdit">✎ Change</button></div><div class="tl-box strip" id="tlBox"></div></div>
         <div class="scroll"><table id="billTable"><thead><tr><th>#</th><th>Product</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th><th></th></tr></thead><tbody id="bItems"></tbody></table></div>
       </div>
       <aside class="sum">
@@ -663,16 +661,6 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
   <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save</button></div>
 </form></dialog>
 
-<dialog id="dFav" class="sheet"><div>
-  <div class="shead"><h3>Best sellers</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
-  <div class="sbody">
-    <p class="note" style="margin:0">Tap ☆ to keep a product in the Best sellers row on New Bill. Products sold most in the last 30 days also show there by themselves.</p>
-    <input id="favQ" type="search" autocomplete="off" placeholder="Search name, SKU or Art No">
-    <div class="pcard" id="favList" style="padding:4px 12px"></div>
-  </div>
-  <div class="sfoot"><button class="btn pri" type="button" data-close style="width:100%">Done</button></div>
-</div></dialog>
-
 <dialog id="dInv" class="sheet"><div>
   <div class="shead"><h3>Receipt</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
   <div class="sbody">
@@ -968,35 +956,6 @@ a.kpi{text-decoration:none;color:inherit}
 .bbar .btn{background:var(--accb);color:#fff;border:0;min-height:40px;padding:0 18px;border-radius:12px}
 @media(min-width:701px){.bbar{bottom:16px;max-width:520px;margin:0 auto}}
 :root[lang=ur] .dh-v,:root[lang=ur] .dh-r b,:root[lang=ur] .bbar b{font-family:Outfit,Inter,sans-serif}
-/* New Bill tiles */
-.bmode{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 2px}
-.bmode .seg{flex:none;min-width:0}.bmode .seg button{padding:5px 12px;font-size:12.5px;min-height:32px;white-space:nowrap}.bmode .seg button[data-m=tiles]::before{content:'▦ '}.bmode .seg button[data-m=list]::before{content:'☰ '}
-#v-bill.tmode #addForm>label,#v-bill.tmode #addForm>button[type=submit]{display:none}
-#v-bill.tmode #bSug{display:none!important}
-#v-bill:not(.tmode) .tiles{display:none}
-.bclr{flex:none;width:40px;padding:0!important;margin-top:4px;color:var(--mute)}
-.tiles{margin:6px 0 10px}
-.tl-h{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:12px}
-.tl-h b{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-.tl-ed{border:0;background:none;color:var(--acc);font:600 12.5px Inter,sans-serif;cursor:pointer;padding:4px 2px}
-.tl-box.strip{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.tl-box.strip::-webkit-scrollbar{display:none}
-.tl-box.strip .tile{flex:none;width:104px;scroll-snap-align:start}
-.tl-box.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:min(46vh,420px);overflow-y:auto;padding:8px 2px 8px}
-.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:start;background:var(--panel);border:2px solid transparent;border-radius:14px;box-shadow:var(--sh);padding:8px;font:inherit;color:var(--ink);cursor:pointer;min-width:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.tile.sel{border-color:var(--acc)}
-.tile .ic{align-self:stretch;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;margin-bottom:5px}
-.tile b{font-size:12px;font-weight:600;line-height:1.25;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.tile small{font-size:10.5px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tile .pr{font-size:12px;font-weight:700;color:var(--acc)}.tile .pr em{font-style:normal;font-size:10px;color:var(--pink);font-weight:700}
-.tile .q{position:absolute;top:-7px;inset-inline-end:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:var(--accb);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid var(--page)}
-.tile.pop{animation:tpop .25s ease}@keyframes tpop{50%{transform:scale(.94)}}
-.c1{background:#e8efff;color:#1d4ed8}.c2{background:#fdecef;color:#d6304f}.c3{background:#e7f7ee;color:#0f9a5a}.c4{background:#fff3dc;color:#b86e00}.c5{background:#f1eaff;color:#6b3fd1}.c6{background:#e5f6fa;color:#0b7a93}
-.favr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.favr:last-child{border:0}
-.favr b{display:block;font-size:13.5px;font-weight:600}.favr small{font-size:11.5px;color:var(--mute)}
-.star{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:20px;color:var(--mute);cursor:pointer}
-.star.on{color:#e8a200;background:#fff6dc;border-color:#f3d27a}
-@media(prefers-reduced-motion:reduce){.tile.pop{animation:none}}
 /* header menu (☰): language, who is logged in, login/logout */
 .top{position:relative;flex-wrap:nowrap!important}
 .top h1{flex:1 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1348,7 +1307,7 @@ function draftTotals(){const sub=draft.items.reduce((a,it)=>a+num(it.qty)*num(it
   const paid=draft.paid==='full'?total:draft.paid===null?(draft.customerId?0:total):Math.min(total,Math.max(0,num(draft.paid)));
   const prevPaid=prev>0?Math.min(prev,Math.max(0,num(draft.prevPaid))):0;
   return{sub,total,prevAll,prev,grand,paid,prevPaid,due:grand-paid-prevPaid,billDue:Math.max(0,total-paid)}}
-function renderDraft(sm){if(typeof renderTiles==='function')setTimeout(renderTiles,0);
+function renderDraft(sm){
   sm=sm||stockMap();
   $('nextNo').textContent=draft.editNo?draft.editNo:(!S.online?peekOffNo():S.loaded?nextBillNo():'—');
   $('billTitle').textContent=draft.editNo?'Edit bill':'New bill';
@@ -1501,7 +1460,7 @@ $('vMic').addEventListener('click',()=>vOn?vStop():vStart());
 $('bMic').addEventListener('click',()=>{vFinal='';$('vText').value='';VROWS=[];vRender();$('vState').textContent='Tap the mic and speak';$('dVoice').showModal();$('dVoice').scrollTop=0;vStart()});
 $('dVoice').addEventListener('close',vStop);
 
-function addItem(p,q,unit,quiet){const u=unitOf(p,unit);const ex=draft.items.find(it=>it.sku===p.sku&&String(it.unit||baseUnit(p)).toLowerCase()===u.name.toLowerCase());if(ex)ex.qty=num(ex.qty)+q;else draft.items.push({sku:p.sku,name:p.name,qty:q,unit:u.name,factor:u.factor,rate:rateFor(p,draft.type,u.name)});saveDraft();renderDraft();if(!quiet)flash('Added '+q+' '+u.name+' × '+p.name+'.')}
+function addItem(p,q,unit){const u=unitOf(p,unit);const ex=draft.items.find(it=>it.sku===p.sku&&String(it.unit||baseUnit(p)).toLowerCase()===u.name.toLowerCase());if(ex)ex.qty=num(ex.qty)+q;else draft.items.push({sku:p.sku,name:p.name,qty:q,unit:u.name,factor:u.factor,rate:rateFor(p,draft.type,u.name)});saveDraft();renderDraft();flash('Added '+q+' '+u.name+' × '+p.name+'.')}
 /* the Unit box next to Qty: lists the chosen product's units with their price for this bill type */
 function fillUnitSel(p){const sel=$('bUnit'),keep=sel.value;if(!p){sel.innerHTML='<option value="">Pcs</option>';return}
   const l=unitsOf(p);sel.innerHTML=l.map(u=>`<option value="${esc(u.name)}">${esc(ucf(u.name))}</option>`).join('');
@@ -1533,43 +1492,6 @@ $('bItems').addEventListener('change',e=>{const ui=e.target.dataset.ui;
 $('bItems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.qp!==undefined||d.qm!==undefined){const it=draft.items[Number(d.qp??d.qm)];if(!it)return;it.qty=Math.max(1,Math.round(num(it.qty))+(d.qp!==undefined?1:-1));saveDraft();renderDraft();return}
   if(d.rm===undefined)return;draft.items.splice(Number(d.rm),1);saveDraft();renderDraft()});
-/* ---------- New Bill: tiles. Search shows products as tiles; each tap adds 1 (rate follows Retail / Wholesale) ---------- */
-const tileMode=()=>lsGet('ss-billmode')!=='list';
-const favPins=()=>{try{return JSON.parse(lsGet('ss-favs')||'[]')}catch(e){return[]}};
-function bestSellers(){const pins=favPins(),from=new Date(Date.now()-30*864e5).toISOString().slice(0,10),cnt={};
-  for(const b of S.bills){if(String(b.date)<from)continue;for(const it of (b.items||[]))cnt[it.sku]=(cnt[it.sku]||0)+1}
-  const bySku=sku=>S.products.find(p=>p.sku===sku);
-  const out=pins.map(bySku).filter(Boolean);
-  for(const sku of Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])){if(out.length>=15)break;const p=bySku(sku);if(p&&!out.includes(p))out.push(p)}
-  if(!out.length)return [...S.products].sort((a,b)=>a.name.localeCompare(b.name)).slice(0,12);
-  return out}
-const TCOL=['c1','c2','c3','c4','c5','c6'];
-const tInit=n=>{const w=String(n||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/);return((w[0]||'?')[0]+((w[1]||'')[0]||(w[0]||'')[1]||'')).toUpperCase()};
-const tCol=sku=>TCOL[[...String(sku)].reduce((a,c)=>a+c.charCodeAt(0),0)%TCOL.length];
-function renderTiles(){const box=$('tlBox');if(!box)return;$('v-bill').classList.toggle('tmode',tileMode());
-  for(const b of $('bMode').children)b.setAttribute('aria-pressed',String((b.dataset.m==='tiles')===tileMode()));
-  const q=$('bProd').value.trim().toLowerCase();$('bClr').hidden=!q;if(!tileMode())return;
-  const list=q?prodList(q):bestSellers();box.classList.toggle('strip',!q);box.classList.toggle('grid',!!q);
-  $('tlTitle').textContent=q?'Results ('+list.length+')':'Best sellers';$('favEdit').hidden=!!q;
-  const used={};for(const it of draft.items)used[it.sku]=(used[it.sku]||0)+num(it.qty);
-  const sm=stockMap();
-  box.innerHTML=list.length?list.map(p=>{const n=used[p.sku]||0,st=num(sm[p.sku]);
-    return`<button type="button" class="tile${n?' sel':''}" data-sku="${esc(p.sku)}"><span class="ic ${tCol(p.sku)}">${esc(tInit(p.name))}</span><b>${esc(p.name)}</b><small>${p.artNo?'Art '+esc(p.artNo):esc(p.sku)}</small><span class="pr">${rs(rateFor(p,draft.type))}${st<=0?' <em>Out</em>':''}</span>${n?`<span class="q">${n}</span>`:''}</button>`}).join('')
-    :`<p class="note" style="padding:8px 2px">${S.loaded?'Nothing found. Try another word, the Art No or Scan.':'Loading…'}</p>`}
-function tileAdd(p){addItem(p,1,undefined,true);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
-$('tlBox').addEventListener('pointerdown',e=>{if(e.target.closest('.tile'))e.preventDefault()});
-$('tlBox').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const p=S.products.find(x=>x.sku===t.dataset.sku);if(!p)return;
-  tileAdd(p);t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')});
-$('bProd').addEventListener('input',renderTiles);
-$('bClr').addEventListener('click',()=>{$('bProd').value='';renderTiles();$('bProd').focus()});
-$('bMode').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;lsSet('ss-billmode',b.dataset.m);$('bProd').value='';fillUnitSel(null);renderTiles()});
-/* choose the shop's own best sellers (kept on this phone) */
-function renderFav(){const q=$('favQ').value.trim().toLowerCase(),pins=favPins();
-  $('favList').innerHTML=prodList(q).map(p=>{const on=pins.includes(p.sku);return`<div class="favr"><span><b>${esc(p.name)}</b><small>${esc(p.sku)}${p.artNo?' · Art '+esc(p.artNo):''}</small></span><button type="button" class="star${on?' on':''}" data-fav="${esc(p.sku)}" aria-pressed="${on}" aria-label="Keep in Best sellers">${on?'★':'☆'}</button></div>`}).join('')||'<p class="note">Nothing found.</p>'}
-$('favEdit').addEventListener('click',()=>{$('favQ').value='';renderFav();$('dFav').showModal()});
-$('favQ').addEventListener('input',renderFav);
-$('favList').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;let pins=favPins();const k=b.dataset.fav;pins=pins.includes(k)?pins.filter(x=>x!==k):[...pins,k];lsSet('ss-favs',JSON.stringify(pins));renderFav();renderTiles()});
-
 /* ☰ header menu */
 function menuOpen(o){$('hMenu').hidden=!o;$('menuBtn').setAttribute('aria-expanded',o?'true':'false')}
 $('menuBtn').addEventListener('click',e=>{e.stopPropagation();menuOpen($('hMenu').hidden)});
@@ -1625,10 +1547,8 @@ const prodList=q=>[...S.products].filter(p=>!q||p.name.toLowerCase().includes(q)
 const prodRow=()=>p=>`<span><b>${esc(p.name)}</b><small>${esc(p.sku)}${p.artNo?' · Art '+esc(p.artNo):''}</small></span>`;
 /* Stock In list: also shows how much is in stock now */
 const prodRowStock=p=>{const s=num(stockMap()[p.sku]);return`<span><b>${esc(p.name)}</b><small>${esc(p.sku)}${p.artNo?' · Art '+esc(p.artNo):''} · <span style="color:${s<=0?'var(--pink)':s<=num(p.reorder)?'light-dark(#b86e00,#ffb347)':'var(--green)'}">In stock ${s} ${esc(baseUnit(p))}</span></small></span>`};
-picker($('bProd'),$('bSug'),prodList,prodRow(p=>rateFor(p,draft.type)),p=>{if(tileMode()){const l=prodList($('bProd').value.trim().toLowerCase());if(l.length===1){tileAdd(l[0]);$('bProd').value='';renderTiles()}else $('bProd').blur();return}
-  $('bProd').value=p.name+' ('+p.sku+')';$('bArt').value=p.artNo||'';fillUnitSel(p);$('bQty').focus();$('bQty').select()},
-  v=>{if(tileMode()&&v){const k=v.toLowerCase(),p=S.products.find(x=>String(x.artNo||'').toLowerCase()===k||x.sku.toLowerCase()===k);if(p){tileAdd(p);$('bProd').value='';renderTiles();return true}}
-  const p=byBarcode(v);if(p&&p.barcode&&p.barcode.toLowerCase()===v.toLowerCase()){beep(true);$('bProd').value='';addItem(p,Math.max(1,Math.round(num($('bQty').value))));$('bQty').value=1;return true}return false});
+picker($('bProd'),$('bSug'),prodList,prodRow(p=>rateFor(p,draft.type)),p=>{$('bProd').value=p.name+' ('+p.sku+')';$('bArt').value=p.artNo||'';fillUnitSel(p);$('bQty').focus();$('bQty').select()},
+  v=>{const p=byBarcode(v);if(p&&p.barcode&&p.barcode.toLowerCase()===v.toLowerCase()){beep(true);$('bProd').value='';addItem(p,Math.max(1,Math.round(num($('bQty').value))));$('bQty').value=1;return true}return false});
 /* Stock In: the unit it came in (Pcs or the pack), price of that unit, supplier and what was paid */
 /* new purchase price of 1 piece = average of the stock already there and the new stock (same as the server) */
 const avgPiece=(p,newPiece,newPcs)=>{const st=Math.max(0,num(stockMap()[p.sku])),op=r2(num(p.purchase));return st>0&&op>0&&newPcs>0?r2((st*op+newPcs*newPiece)/(st+newPcs)):r2(newPiece)};
@@ -2413,11 +2333,10 @@ const UR_WORDS={
 'Stock is counted in the main unit. Example: 1 dozen = 12 pcs. Leave a price empty to use main price × quantity.':'اسٹاک بنیادی یونٹ میں گنا جاتا ہے۔ مثال: 1 درجن = 12 عدد۔ قیمت خالی چھوڑیں تو بنیادی قیمت × تعداد لگے گی۔',
 'Each extra unit needs a name and how many main units it contains.':'ہر یونٹ کا نام اور اس میں بنیادی یونٹ کی تعداد لکھیں۔','Unit names must be different.':'یونٹ کے نام الگ الگ ہونے چاہئیں۔'
 };
-Object.assign(UR_WORDS,{'Tiles':'ڈبے','List':'فہرست','Best sellers':'زیادہ بکنے والے','Add items':'آئٹمز شامل کریں','✎ Change':'✎ بدلیں','Done':'ہو گیا','Out':'ختم','Tap Login at the top first.':'پہلے اوپر لاگ ان کریں۔','Nothing found. Try another word, the Art No or Scan.':'کچھ نہیں ملا۔ دوسرا لفظ، آرٹ نمبر یا اسکین آزمائیں۔','Tap ☆ to keep a product in the Best sellers row on New Bill. Products sold most in the last 30 days also show there by themselves.':'نیا بل میں "زیادہ بکنے والے" میں رکھنے کے لیے ☆ دبائیں۔ پچھلے 30 دن میں زیادہ بکنے والی چیزیں خود بھی آ جاتی ہیں۔','Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804'});
+Object.assign(UR_WORDS,{'Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
- [/^Results \((\d+)\)$/,m=>'نتائج ('+m[1]+')'],[/^Art (.+)$/,m=>'آرٹ '+m[1]],
  [/^Total · (\d+) items?$/,m=>'کل · '+m[1]+' آئٹمز'],[/^(\d+) suppliers?$/,m=>m[1]+' سپلائرز'],
  [/^Reorder at (\d+)$/,m=>m[1]+' پر دوبارہ منگوائیں'],[/^In stock (-?\d+) (.+)$/,m=>'اسٹاک میں '+m[1]+' '+(tw(m[2])||m[2])],
  [/^This Art No is already on (.+)\.$/,m=>'یہ آرٹ نمبر پہلے سے '+m[1]+' پر ہے۔'],

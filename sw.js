@@ -1,6 +1,6 @@
 // Keeps the app (screens, icon, fonts) on the phone so it opens without internet.
 // The shop data is never touched here: it comes from Google, and the app keeps its own copy for offline use.
-const CACHE = 'stationery-v57';
+const CACHE = 'stationery-v56';
 const FONTS = 'stationery-fonts-v1';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
