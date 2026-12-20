@@ -306,7 +306,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   <section class="view" id="v-bills">
     <div class="h2row"><h2>Bills</h2><span class="note" id="blSum"></span></div>
     <div class="tools"><input id="blSearch" type="search" placeholder="Search Bill No. Or Customer"><select id="blType"><option value="">Retail + Wholesale</option><option>Retail</option><option>Wholesale</option></select><select id="blStat"><option value="">Paid + Udhaar</option><option value="paid">Paid</option><option value="udhaar">Udhaar</option><option value="pending">Waiting For Approval</option></select><input id="blDate" type="date" style="flex:0 1 180px" aria-label="Filter by date"></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Bill</th><th>Date</th><th>Customer</th><th>Status</th><th class="n">Items</th><th class="n">Total</th><th></th></tr></thead><tbody id="blBody"></tbody></table></div>
+    <div class="llist" id="blBody"></div>
   </section>
 
   <!-- CUSTOMERS / KHATA -->
@@ -317,7 +317,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
       <div class="kpi"><span class="note">Customers</span><b id="cCount">0</b><span class="note">saved</span></div>
     </div>
     <div class="tools"><input id="cSearch" type="search" placeholder="Search Name Or Phone"><select id="cFilter"><option value="">All Customers</option><option value="due">Udhaar Only</option></select></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Phone</th><th>Type</th><th class="n">Balance</th><th></th></tr></thead><tbody id="cBody"></tbody></table></div>
+    <div class="llist" id="cBody"></div>
   </section>
 
   <!-- PAYMENTS -->
@@ -995,6 +995,30 @@ select,option{text-transform:capitalize}
 #clRows td,#rpPL td,.pft-tbl td,.pft-tbl .note,.ledger td,#lastBk,#invBody,#printArea,.qa a span,.pill,label{text-transform:capitalize}
 .stack td{text-transform:capitalize}.stack td.empty,td.empty,.empty{text-transform:none}
 input,textarea{text-transform:none}
+/* compact lists */
+.llist{display:flex;flex-direction:column;gap:6px}
+.lwrap{display:flex;align-items:stretch;gap:6px}
+.lrow{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:var(--panel);border:0;border-radius:14px;box-shadow:var(--sh);padding:9px 12px;text-align:start;font:inherit;color:var(--ink);cursor:pointer;width:100%}
+.lrow:active{background:var(--acc2)}
+.lrow .av{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.lm{flex:1;min-width:0}.lm b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
+.lm small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.la{flex:none;text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.la b{font-size:14px;font-weight:700}.la small{font-size:10.5px;font-weight:600;text-transform:capitalize}
+.la b.neg,.la small.neg{color:var(--pink)}.la b.pos,.la small.pos{color:var(--green)}.la small:not(.neg):not(.pos){color:var(--mute)}
+.lwa{flex:none;width:44px;border-radius:14px;background:#e7f7ee;color:#0f9a5a;display:grid;place-items:center;box-shadow:var(--sh)}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 2px;font-size:11.5px;font-weight:700;letter-spacing:.03em;color:var(--mute);text-transform:uppercase}
+.lhead:first-child{margin-top:0}.lhead b{font-size:12px;color:var(--ink);text-transform:none}
+.lempty{background:var(--panel);border-radius:14px;box-shadow:var(--sh);padding:22px 16px;text-align:center;color:var(--mute);font-size:13.5px}
+.lempty p{margin:0 0 12px}.lempty p:last-child{margin:0}.lempty .btn{text-decoration:none;display:inline-flex}
+.c1{background:#e8efff;color:#1d4ed8}.c2{background:#fdecef;color:#d6304f}.c3{background:#e7f7ee;color:#0f9a5a}.c4{background:#fff3dc;color:#b86e00}.c5{background:#f1eaff;color:#6b3fd1}.c6{background:#e5f6fa;color:#0b7a93}
+/* messages: a small bar at the bottom that goes away by itself; the page does not move */
+#banner{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:70;max-width:560px;margin:0 auto!important;background:#18202e!important;color:#fff!important;border-radius:14px;padding:11px 16px;font-size:13.5px;box-shadow:0 10px 28px rgba(0,0,0,.25);cursor:pointer;animation:tup .2s ease}
+#banner.bad{background:#b4233a!important}
+@keyframes tup{from{transform:translateY(12px);opacity:0}}
+@media(min-width:701px){#banner{bottom:24px}}
+@media(prefers-reduced-motion:reduce){#banner{animation:none}}
+/* top bar: straight corners */
+header{border-radius:0!important}
 </style>
 <div id="printArea"></div>
 <textarea id="copyBuf" style="position:fixed;left:-9999px;top:0" aria-hidden="true"></textarea>
@@ -1190,18 +1214,31 @@ function renderStockIn(){
     const amt=num(s.qty)*num(s.price),sp=sup(s.supplierId),due=sp?amt-num(s.paid):0;
     return`<tr><td>${esc(nice(s.date))}</td><td>${nm}</td><td class="n">${num(s.qty)} ${esc(ucf(s.unit||(pm[s.sku]?baseUnit(pm[s.sku]):'Pcs')))}</td><td class="n">${rs(s.price)}</td><td class="n">${rs(amt)}</td><td>${sp?`<a href="#" class="lnk" data-sup="${esc(sp.id)}">${esc(sp.name)}</a>${due>0.5?` <span class="pill low">Due ${rs(due)}</span>`:''}${s.note?' · ':''}`:''}${esc(s.note)}</td><td class="n">${isAdmin()?`<button class="btn sm del" data-delsi="${esc(s.id)}">Delete</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No stock received yet.':'Loading…'}</td></tr>`;
 }
+document.addEventListener('click',e=>{if(e.target.closest('[data-addcust]'))$('cAdd').click()});
+/* compact list rows (Khata, Bills): initials, name and details on the left, amount on the right */
+const inits=n=>String(n||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+const AVC=['c1','c2','c3','c4','c5','c6'],avc=k=>AVC[[...String(k)].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
+const dayLabel=d=>{const t=S.today,y=new Date(new Date(t)-864e5).toISOString().slice(0,10);return d===t?'Today · '+plainDate(d):d===y?'Yesterday · '+plainDate(d):plainDate(d)};
+const hhmm=at=>at?new Date(num(at)).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+const emptyBox=(msg,btn)=>`<div class="lempty"><p>${msg}</p>${btn||''}</div>`;
 function renderBills(){
   const q=$('blSearch').value.trim().toLowerCase(),ty=$('blType').value,stt=$('blStat').value,dt=$('blDate').value;
   const list=[...S.bills].sort((a,b)=>billKey(b)-billKey(a)).filter(b=>(!q||String(b.no).toLowerCase().includes(q)||String(b.offNo||'').toLowerCase().includes(q)||String(b.customer).toLowerCase().includes(q))&&(!ty||b.type===ty)&&(!dt||b.date===dt)&&(!stt||(stt==='pending'?!approved(b):approved(b)&&(stt==='udhaar')===(billDue(b)>0))));
   $('blSum').textContent=list.length?`${list.length} bills · ${rs(list.reduce((a,b)=>a+num(b.total),0))}`:'';
-  $('blBody').innerHTML=list.length?list.slice(0,500).map(b=>{const d=billDue(b);return`<tr><td><b>#${esc(b.no)}</b></td><td>${esc(nice(b.date))}</td><td>${esc(b.customer)} <span class="pill ${b.type==='Wholesale'?'ws':'rt'}">${esc(b.type)}</span></td><td>${!approved(b)?`<span class="pill pend">Waiting · ${esc(b.by)}</span> `:''}${d>0?`<span class="pill low">Udhaar ${rs(d)}</span>`:'<span class="pill ok">Paid</span>'}</td><td class="n">${(b.items||[]).length}</td><td class="n" style="font-weight:600">${rs(b.total)}</td><td class="n"><button class="btn sm" data-inv="${esc(b.no)}">View</button></td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${S.loaded?'No bills found.':'Loading…'}</td></tr>`;
+  if(!list.length){$('blBody').innerHTML=S.loaded?emptyBox(S.bills.length?'No bills found.':'No bills yet.',S.bills.length?'':'<a class="btn pri staff-only" href="#bill">+ New Bill</a>'):emptyBox('Loading…');return}
+  const byDay=[...list].sort((a,b)=>(b._local?1:0)-(a._local?1:0)||String(b.date).localeCompare(String(a.date))||billKey(b)-billKey(a));
+  const groups=[];for(const b of byDay.slice(0,500)){const k=b._local?'__local':String(b.date);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,items:[]};groups.push(g)}g.items.push(b)}
+  $('blBody').innerHTML=groups.map(g=>`<div class="lhead"><span>${g.k==='__local'?'On this phone · not sent yet':dayLabel(g.k)}</span><b>${rs(g.items.reduce((a,b)=>a+num(b.total),0))}</b></div>`+g.items.map(b=>{const d=billDue(b),n=(b.items||[]).length;
+    return`<button type="button" class="lrow" data-inv="${esc(b.no)}"><span class="av ${avc(b.customer)}">${esc(inits(b.customer))}</span><span class="lm"><b>${esc(b.customer)}</b><small>#${esc(b.no)}${b.offNo&&b.offNo!==b.no?' ('+esc(b.offNo)+')':''}${hhmm(b.at)?' · '+hhmm(b.at):''} · ${n} item${n===1?'':'s'}${b.type==='Wholesale'?' · Wholesale':''}</small></span><span class="la"><b>${rs(b.total)}</b>${!approved(b)?`<span class="pill pend">Waiting</span>`:d>0?`<span class="pill low">Udhaar ${rs(d)}</span>`:`<span class="pill ok">${esc(b.payMethod&&b.payMethod!=='Cash'?b.payMethod:'Paid')}</span>`}</span></button>`}).join('')).join('');
 }
 function renderCustomers(bal){
   const q=$('cSearch').value.trim().toLowerCase(),f=$('cFilter').value;
   const due=S.customers.filter(c=>bal[c.id]>0.5);
   $('cTotal').textContent=rs(due.reduce((a,c)=>a+bal[c.id],0));$('cTotalN').textContent=due.length+' with udhaar';$('cCount').textContent=S.customers.length;
   const list=[...S.customers].filter(c=>(!q||c.name.toLowerCase().includes(q)||String(c.phone).includes(q))&&(!f||bal[c.id]>0.5)).sort((a,b)=>bal[b.id]-bal[a.id]||a.name.localeCompare(b.name));
-  $('cBody').innerHTML=list.length?list.map(c=>{const v=bal[c.id];return`<tr><td><b style="font-weight:600">${esc(c.name)}</b>${approved(c)?'':` <span class="pill pend">Waiting · ${esc(c.by)}</span>`}</td><td>${esc(c.phone)}</td><td><span class="pill ${c.type==='Wholesale'?'ws':'rt'}">${esc(c.type)}</span></td><td class="n ${v>0.5?'neg':v<-0.5?'pos':''}" style="font-weight:600">${v<-0.5?'Advance '+rs(-v):rs(v)}</td><td class="n"><button class="btn sm" data-cust="${esc(c.id)}">Open khata</button></td></tr>`}).join(''):`<tr><td colspan="5" class="empty">${S.loaded?(S.customers.length?'No customer matches.':'No customers yet. Add one, or add while making a bill.'):'Loading…'}</td></tr>`;
+  if(!list.length){$('cBody').innerHTML=S.loaded?emptyBox(S.customers.length?'No customer matches.':'No customers yet. Add one, or add while making a bill.',S.customers.length?'':'<button type="button" class="btn pri staff-only" data-addcust>+ Add Customer</button>'):emptyBox('Loading…');return}
+  $('cBody').innerHTML=list.map(c=>{const v=bal[c.id],w0=v>0.5?waNum(c.phone):'',w=w0.length>=11?w0:'';
+    return`<div class="lwrap"><button type="button" class="lrow" data-cust="${esc(c.id)}"><span class="av ${avc(c.name)}">${esc(inits(c.name))}</span><span class="lm"><b>${esc(c.name)}</b><small>${c.phone?esc(c.phone):'No phone'}${c.type==='Wholesale'?' · Wholesale':''}${approved(c)?'':' · Waiting'}</small></span><span class="la"><b class="${v>0.5?'neg':v<-0.5?'pos':''}">${v<-0.5?rs(-v):rs(v)}</b><small class="${v>0.5?'neg':v<-0.5?'pos':''}">${v>0.5?'To collect':v<-0.5?'Advance':'Settled'}</small></span></button>${w?`<a class="lwa" href="https://wa.me/${w}?text=${encodeURIComponent(`Assalam o Alaikum ${c.name},\n${S.store.name||'Our shop'} ki taraf se yaad dehani: aap ka baqaya ${rs(v)} hai.\nShukriya.`)}" target="_blank" rel="noopener" aria-label="WhatsApp reminder to ${esc(c.name)}" title="WhatsApp reminder"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg></a>`:''}</div>`}).join('');
 }
 function allPayments(){
   const L=S.payments.map(p=>({date:p.date,at:p.at,customerId:p.customerId,amount:num(p.amount),how:p.method||'Cash',by:p.by||'',note:p.note,id:p.id,pending:!approved(p),status:p.status}));
@@ -1980,7 +2017,8 @@ $('bScan').addEventListener('click',()=>startScan(code=>{const p=byBarcode(code)
 $('fScan').addEventListener('click',()=>{const d=$('dProd');startScan(code=>{beep(true);$('fBc').value=code;if(!d.open)d.showModal()})});
 
 /* ---------- helpers ---------- */
-function flash(msg,bad){$('banner').textContent=msg;$('banner').style.color=bad?'var(--red)':'';clearTimeout(flash.t);if(msg&&!bad)flash.t=setTimeout(()=>$('banner').textContent='',5000);if(msg&&innerWidth<700)$('banner').scrollIntoView({block:'nearest'})}
+function flash(msg,bad){const b=$('banner');b.textContent=msg;b.classList.toggle('bad',!!bad);b.style.color='';clearTimeout(flash.t);if(msg)flash.t=setTimeout(()=>b.textContent='',bad?8000:3500)}
+$('banner').addEventListener('click',()=>{$('banner').textContent=''});
 function resetConfirm(btn,label){btn.dataset.armed='';btn.textContent=label}
 function confirm2(btn,label,fn){if(btn.dataset.armed){btn.dataset.armed='';fn()}else{btn.dataset.armed='1';btn.textContent='Sure? Tap again';setTimeout(()=>{if(btn.isConnected&&btn.dataset.armed)resetConfirm(btn,label)},4000)}}
 function setRole(){const a=!!S.token;document.body.classList.toggle('ro',!a);document.body.classList.toggle('user',a&&S.role!=='Admin');$('billRO').hidden=a;
@@ -2340,10 +2378,11 @@ const UR_WORDS={
 'Stock is counted in the main unit. Example: 1 dozen = 12 pcs. Leave a price empty to use main price × quantity.':'اسٹاک بنیادی یونٹ میں گنا جاتا ہے۔ مثال: 1 درجن = 12 عدد۔ قیمت خالی چھوڑیں تو بنیادی قیمت × تعداد لگے گی۔',
 'Each extra unit needs a name and how many main units it contains.':'ہر یونٹ کا نام اور اس میں بنیادی یونٹ کی تعداد لکھیں۔','Unit names must be different.':'یونٹ کے نام الگ الگ ہونے چاہئیں۔'
 };
-Object.assign(UR_WORDS,{'Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804','Like 804':'مثلاً 804','Tap To Search, Like Pen':'تلاش کے لیے ٹیپ کریں، مثلاً pen','Like Rubber, Mitane Wala':'مثلاً ربڑ، مٹانے والا'});
+Object.assign(UR_WORDS,{'To collect':'لینا ہے','Settled':'برابر','No phone':'فون نہیں','+ New Bill':'+ نیا بل','+ Add Customer':'+ کسٹمر شامل کریں','On this phone · not sent yet':'اس فون پر · ابھی نہیں بھیجا','No bills found.':'کوئی بل نہیں ملا۔','No bills yet.':'ابھی کوئی بل نہیں۔','Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804','Like 804':'مثلاً 804','Tap To Search, Like Pen':'تلاش کے لیے ٹیپ کریں، مثلاً pen','Like Rubber, Mitane Wala':'مثلاً ربڑ، مٹانے والا'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
+ [/^Today · (.+)$/,m=>'آج · '+m[1]],[/^Yesterday · (.+)$/,m=>'کل · '+m[1]],
  [/^Total · (\d+) items?$/,m=>'کل · '+m[1]+' آئٹمز'],[/^(\d+) suppliers?$/,m=>m[1]+' سپلائرز'],
  [/^Reorder at (\d+)$/,m=>m[1]+' پر دوبارہ منگوائیں'],[/^In stock (-?\d+) (.+)$/,m=>'اسٹاک میں '+m[1]+' '+(tw(m[2])||m[2])],
  [/^This Art No is already on (.+)\.$/,m=>'یہ آرٹ نمبر پہلے سے '+m[1]+' پر ہے۔'],
