@@ -266,13 +266,13 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
     <div class="billgrid staff-only">
       <div>
         <div class="form">
-          <div class="pick"><label>Customer<input id="bCust" autocomplete="off" placeholder="Walk-in, or tap to choose"></label><div class="sug" id="bCustSug" hidden></div></div>
+          <div class="pick"><label>Customer<input id="bCust" autocomplete="off" placeholder="Walk-in, Or Tap To Choose"></label><div class="sug" id="bCustSug" hidden></div></div>
           <label>Date<input id="bDate" type="date"></label>
           <div class="full"><label>Customer type</label><div class="seg" style="margin-top:4px" id="bType"><button type="button" data-t="Retail" aria-pressed="true">Retail</button><button type="button" data-t="Wholesale" aria-pressed="false">Wholesale</button></div></div>
         </div>
         <p class="note" id="bCustInfo" style="margin:8px 0 0"></p>
         <form id="addForm" class="addrow art">
-          <div class="pick"><label>Product (name, SKU or barcode)<span class="inrow"><input id="bProd" autocomplete="off" placeholder="Tap to search, e.g. pen" enterkeyhint="search"><button class="btn" type="button" id="bScan" title="Scan barcode" aria-label="Scan barcode" style="margin-top:4px">Scan</button><button class="btn" type="button" id="bMic" title="Speak items" aria-label="Speak items" style="margin-top:4px;padding:0 12px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span></label><div class="sug" id="bSug" hidden></div></div>
+          <div class="pick"><label>Product (name, SKU or barcode)<span class="inrow"><input id="bProd" autocomplete="off" placeholder="Tap To Search, Like Pen" enterkeyhint="search"><button class="btn" type="button" id="bScan" title="Scan barcode" aria-label="Scan barcode" style="margin-top:4px">Scan</button><button class="btn" type="button" id="bMic" title="Speak items" aria-label="Speak items" style="margin-top:4px;padding:0 12px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span></label><div class="sug" id="bSug" hidden></div></div>
           <label>Art No<input id="bArt" autocomplete="off" placeholder="Art No"></label>
           <label>Qty<span class="stp"><button type="button" id="bQm" aria-label="Less">−</button><input id="bQty" type="number" min="1" value="1" inputmode="numeric"><button type="button" id="bQp" aria-label="More">+</button></span></label>
           <label>Unit<select id="bUnit"><option value="">Pcs</option></select></label>
@@ -305,7 +305,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   <!-- BILLS -->
   <section class="view" id="v-bills">
     <div class="h2row"><h2>Bills</h2><span class="note" id="blSum"></span></div>
-    <div class="tools"><input id="blSearch" type="search" placeholder="Search bill no. or customer"><select id="blType"><option value="">Retail + Wholesale</option><option>Retail</option><option>Wholesale</option></select><select id="blStat"><option value="">Paid + Udhaar</option><option value="paid">Paid</option><option value="udhaar">Udhaar</option><option value="pending">Waiting for approval</option></select><input id="blDate" type="date" style="flex:0 1 180px" aria-label="Filter by date"></div>
+    <div class="tools"><input id="blSearch" type="search" placeholder="Search Bill No. Or Customer"><select id="blType"><option value="">Retail + Wholesale</option><option>Retail</option><option>Wholesale</option></select><select id="blStat"><option value="">Paid + Udhaar</option><option value="paid">Paid</option><option value="udhaar">Udhaar</option><option value="pending">Waiting For Approval</option></select><input id="blDate" type="date" style="flex:0 1 180px" aria-label="Filter by date"></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Bill</th><th>Date</th><th>Customer</th><th>Status</th><th class="n">Items</th><th class="n">Total</th><th></th></tr></thead><tbody id="blBody"></tbody></table></div>
   </section>
 
@@ -316,7 +316,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
       <div class="kpi warn"><span class="note">Total udhaar to collect</span><b id="cTotal">Rs 0</b><span class="note" id="cTotalN"></span></div>
       <div class="kpi"><span class="note">Customers</span><b id="cCount">0</b><span class="note">saved</span></div>
     </div>
-    <div class="tools"><input id="cSearch" type="search" placeholder="Search name or phone"><select id="cFilter"><option value="">All customers</option><option value="due">Udhaar only</option></select></div>
+    <div class="tools"><input id="cSearch" type="search" placeholder="Search Name Or Phone"><select id="cFilter"><option value="">All Customers</option><option value="due">Udhaar Only</option></select></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Phone</th><th>Type</th><th class="n">Balance</th><th></th></tr></thead><tbody id="cBody"></tbody></table></div>
   </section>
 
@@ -325,7 +325,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
     <div class="h2row"><h2>Payments Received</h2><button class="btn pri staff-only" id="pmNew" type="button">+ Record Payment</button></div>
     <p class="note" style="margin-top:-8px">Money customers paid against their khata, on its own or along with a bill.</p>
     <form id="pmForm" class="form card staff-only" style="margin-bottom:22px" hidden>
-      <div class="pick"><label>Customer<input id="pmCust" autocomplete="off" placeholder="Tap to choose" required></label><div class="sug" id="pmCustSug" hidden></div></div>
+      <div class="pick"><label>Customer<input id="pmCust" autocomplete="off" placeholder="Tap To Choose" required></label><div class="sug" id="pmCustSug" hidden></div></div>
       <label>Amount (Rs)<input id="pmAmt" type="number" min="1" step="any" inputmode="decimal" required></label>
       <label>Method<select id="pmMethod"><option>Cash</option><option>Bank</option><option>JazzCash</option><option>Easypaisa</option></select></label>
       <label>Date<input id="pmDate" type="date"></label>
@@ -336,14 +336,14 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
     <div class="kpis" style="margin-bottom:14px">
       <div class="kpi good"><span class="note">Received this month</span><b id="pmTotal">Rs 0</b><span class="note" id="pmCount"></span></div>
     </div>
-    <div class="tools"><label style="flex:0 1 200px">Month<input id="pmMonth" type="month"></label><input id="pmSearch" type="search" placeholder="Search customer" style="align-self:end"></div>
+    <div class="tools"><label style="flex:0 1 200px">Month<input id="pmMonth" type="month"></label><input id="pmSearch" type="search" placeholder="Search Customer" style="align-self:end"></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Customer</th><th class="n">Amount</th><th>How</th><th>Received By</th><th>Note</th><th></th></tr></thead><tbody id="pmBody"></tbody></table></div>
   </section>
 
   <!-- PRODUCTS -->
   <section class="view" id="v-products">
     <div class="h2row"><h2>Products</h2><div class="tools" style="margin:0"><button class="btn admin-only pri" id="pAdd">Add product</button><button class="btn" id="pCsv">Download CSV</button></div></div>
-    <div class="tools"><input id="pSearch" placeholder="Search name, SKU or barcode" type="search"><select id="pCat"><option value="">All categories</option></select><select id="pStat"><option value="">All</option><option value="low">Reorder only</option></select></div>
+    <div class="tools"><input id="pSearch" placeholder="Search Name, SKU Or Barcode" type="search"><select id="pCat"><option value="">All Categories</option></select><select id="pStat"><option value="">All</option><option value="low">Reorder Only</option></select></div>
     <div class="scroll"><table class="stack"><thead><tr><th>SKU</th><th>Product</th><th>Category</th><th class="n">Stock</th><th>Status</th><th class="n">Retail</th><th class="n">Wholesale</th><th class="n">Purchase</th><th class="n">Value</th><th class="admin-only"></th></tr></thead><tbody id="pBody"></tbody></table></div>
   </section>
 
@@ -355,7 +355,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
       <button type="button" class="low" data-f="low"><b id="stkLow">0</b><span>Low (reorder)</span></button>
       <button type="button" class="out" data-f="out"><b id="stkOut">0</b><span>Out of stock</span></button>
     </div>
-    <div class="tools"><input id="stkSearch" type="search" placeholder="Search name, SKU or Art No"><select id="stkStat"><option value="">All</option><option value="low">Low + out</option><option value="out">Out of stock</option></select></div>
+    <div class="tools"><input id="stkSearch" type="search" placeholder="Search Name, SKU Or Art No"><select id="stkStat"><option value="">All</option><option value="low">Low + Out</option><option value="out">Out Of Stock</option></select></div>
     <div class="stk" id="stkBody"></div>
   </section>
 
@@ -364,11 +364,11 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
     <div class="h2row"><h2>Stock in</h2><span class="note">Stock you receive from suppliers</span></div>
     <div class="seg admin-only" id="siMode" style="margin-bottom:12px;max-width:420px"><button type="button" data-m="in" aria-pressed="true">Stock In</button><button type="button" data-m="adj" aria-pressed="false">Adjust (Damage / Loss)</button></div>
     <form id="siForm" class="form card admin-only" style="margin-bottom:16px">
-      <div class="pick full"><label>Product<input id="siProd" required autocomplete="off" placeholder="Tap to search"></label><div class="sug" id="siSug" hidden></div></div>
+      <div class="pick full"><label>Product<input id="siProd" required autocomplete="off" placeholder="Tap To Search"></label><div class="sug" id="siSug" hidden></div></div>
       <label>Quantity<input id="siQty" type="number" min="1" required inputmode="numeric"></label>
       <label>Unit<select id="siUnit"><option value="">Pcs</option></select></label>
       <label><span id="siPriceL">Purchase price (Rs)</span><input id="siPrice" type="number" min="0" step="any" inputmode="decimal"><span class="note" id="siAmt"></span></label>
-      <div class="pick"><label>Supplier (optional)<input id="siSup" autocomplete="off" placeholder="Tap to choose"></label><div class="sug" id="siSupSug" hidden></div></div>
+      <div class="pick"><label>Supplier (optional)<input id="siSup" autocomplete="off" placeholder="Tap To Choose"></label><div class="sug" id="siSupSug" hidden></div></div>
       <label id="siPaidL" hidden>Paid now (Rs)<input id="siPaid" type="number" min="0" step="any" inputmode="decimal" value="0"><span class="note" id="siDue"></span></label>
       <label>Date<input id="siDate" type="date" required></label>
       <label>Note<input id="siNote" autocomplete="off"></label>
@@ -376,10 +376,10 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
       <div style="align-self:end"><button class="btn pri" type="submit">Add stock</button></div>
     </form>
     <form id="adjForm" class="form card admin-only" style="margin-bottom:16px" hidden>
-      <div class="pick full"><label>Product<input id="adjProd" autocomplete="off" placeholder="Tap to search"></label><div class="sug" id="adjSug" hidden></div></div>
+      <div class="pick full"><label>Product<input id="adjProd" autocomplete="off" placeholder="Tap To Search"></label><div class="sug" id="adjSug" hidden></div></div>
       <div><label>Change</label><div class="seg" id="adjDir" style="margin-top:4px"><button type="button" data-d="-1" aria-pressed="true">− Less</button><button type="button" data-d="1" aria-pressed="false">+ More</button></div></div>
       <label><span id="adjQtyL">Quantity (Pcs)</span><input id="adjQty" type="number" min="1" inputmode="numeric"></label>
-      <label>Reason<select id="adjReason"><option>Damaged</option><option>Lost</option><option>Count correction</option><option>Used in shop</option><option>Other</option></select></label>
+      <label>Reason<select id="adjReason"><option>Damaged</option><option>Lost</option><option>Count Correction</option><option>Used In Shop</option><option>Other</option></select></label>
       <label>Date<input id="adjDate" type="date"></label>
       <label>Note<input id="adjNote" autocomplete="off"></label>
       <p class="note full" id="adjInfo" style="margin:0"></p>
@@ -395,7 +395,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
       <div class="kpi warn"><span class="note">Total to pay suppliers</span><b id="supTotal">Rs 0</b><span class="note" id="supTotalN"></span></div>
       <div class="kpi"><span class="note">Paid to suppliers this month</span><b id="supPaidM">Rs 0</b><span class="note"></span></div>
     </div>
-    <div class="tools"><input id="supSearch" type="search" placeholder="Search name or phone"></div>
+    <div class="tools"><input id="supSearch" type="search" placeholder="Search Name Or Phone"></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Phone</th><th class="n">To pay</th><th></th></tr></thead><tbody id="supBody"></tbody></table></div>
   </section>
 
@@ -424,7 +424,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   <section class="view" id="v-history">
     <div class="h2row"><h2>History</h2><button class="btn admin-only" id="hiLoad" type="button">Refresh</button></div>
     <p class="note" style="margin-top:-8px">Who edited, deleted or approved what. Only admins can see this.</p>
-    <div class="tools admin-only"><input id="hiSearch" type="search" placeholder="Search name, bill no., product"><select id="hiType"><option value="">All changes</option><option value="Deleted">Deletes</option><option value="Edited">Edits</option><option value="Approved">Approvals</option><option value="price">Price changes</option><option value="Stock">Stock adjust</option><option value="Cash">Cash closing</option></select></div>
+    <div class="tools admin-only"><input id="hiSearch" type="search" placeholder="Search Name, Bill No., Product"><select id="hiType"><option value="">All Changes</option><option value="Deleted">Deletes</option><option value="Edited">Edits</option><option value="Approved">Approvals</option><option value="price">Price Changes</option><option value="Stock">Stock Adjust</option><option value="Cash">Cash Closing</option></select></div>
     <div class="scroll admin-only"><table class="stack"><thead><tr><th>When</th><th>By</th><th>What</th><th>Detail</th></tr></thead><tbody id="hiBody"></tbody></table></div>
   </section>
 
@@ -440,7 +440,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
     <div class="h2row"><h2>Expenses</h2><span class="note">Rent, bills, salary and other shop costs</span></div>
     <form id="exForm" class="form card admin-only" style="margin-bottom:22px">
       <label>Date<input id="exDate" type="date" required></label>
-      <div class="pick"><label>Category<input id="exCat" autocomplete="off" placeholder="Tap to choose" required></label><div class="sug" id="exCatSug" hidden></div></div>
+      <div class="pick"><label>Category<input id="exCat" autocomplete="off" placeholder="Tap To Choose" required></label><div class="sug" id="exCatSug" hidden></div></div>
       <label>Amount (Rs)<input id="exAmt" type="number" min="1" step="any" inputmode="decimal" required></label>
       <label>Note<input id="exNote"></label>
       <div style="align-self:end"><button class="btn pri" type="submit">Add expense</button></div>
@@ -462,7 +462,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   <section class="view" id="v-reports">
     <div class="h2row"><h2>Profit &amp; sales report</h2></div>
     <div class="tools">
-      <select id="rpPeriod" style="flex:0 1 220px"><option value="today">Today</option><option value="week">Last 7 days</option><option value="month" selected>This month</option><option value="lastmonth">Last month</option><option value="year">This year</option><option value="custom">Choose dates</option></select>
+      <select id="rpPeriod" style="flex:0 1 220px"><option value="today">Today</option><option value="week">Last 7 Days</option><option value="month" selected>This Month</option><option value="lastmonth">Last Month</option><option value="year">This Year</option><option value="custom">Choose Dates</option></select>
       <input id="rpFrom" type="date" aria-label="From" hidden><input id="rpTo" type="date" aria-label="To" hidden>
     </div>
     <div class="kpis">
@@ -607,12 +607,12 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
   <div class="sbody">
     <section class="pcard">
       <label>Product name<input id="fName" required autocomplete="off"></label>
-      <label>Other names (optional)<input id="fAka" autocomplete="off" placeholder="e.g. rubber, mitane wala"><span class="note">What customers also call it. Comma between names. Used by search and voice.</span></label>
+      <label>Other names (optional)<input id="fAka" autocomplete="off" placeholder="Like Rubber, Mitane Wala"><span class="note">What customers also call it. Comma between names. Used by search and voice.</span></label>
       <div class="g2">
         <label>SKU<input id="fSku" required autocomplete="off"></label>
-        <label>Art No<input id="fArt" autocomplete="off" placeholder="e.g. 804"></label>
+        <label>Art No<input id="fArt" autocomplete="off" placeholder="Like 804"></label>
       </div>
-      <div class="pick"><label>Category<input id="fCat" autocomplete="off" placeholder="Tap to choose"></label><div class="sug" id="fCatSug" hidden></div></div>
+      <div class="pick"><label>Category<input id="fCat" autocomplete="off" placeholder="Tap To Choose"></label><div class="sug" id="fCatSug" hidden></div></div>
     </section>
     <section class="pcard">
       <h4>Purchase</h4>
@@ -647,7 +647,7 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
         <label><span id="opL">Opening stock</span><input id="fOpen" type="number" min="0" value="0" inputmode="numeric"></label>
         <label><span id="reL">Reorder level</span><input id="fReo" type="number" min="0" value="10" inputmode="numeric"></label>
       </div>
-      <label>Barcode (optional)<span class="inrow"><input id="fBc" autocomplete="off" placeholder="Scan or type"><button class="btn ibtn" type="button" id="fScan">Scan</button></span></label>
+      <label>Barcode (optional)<span class="inrow"><input id="fBc" autocomplete="off" placeholder="Scan Or Type"><button class="btn ibtn" type="button" id="fScan">Scan</button></span></label>
     </section>
   </div>
   <div class="sfoot"><p class="note serr" id="fErr"></p><div class="sbtns"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save product</button></div></div>
@@ -656,7 +656,7 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
 
 <dialog id="dList"><form class="dlg" id="listForm"><h3 id="dListT">Packs</h3>
   <div id="listRows"></div>
-  <div class="inrow" style="margin-top:10px"><input id="listNew" autocomplete="off" placeholder="New name"><button class="btn" type="button" id="listAdd">Add</button></div>
+  <div class="inrow" style="margin-top:10px"><input id="listNew" autocomplete="off" placeholder="New Name"><button class="btn" type="button" id="listAdd">Add</button></div>
   <p class="note" id="listErr" style="color:var(--red)"></p>
   <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save</button></div>
 </form></dialog>
@@ -730,7 +730,7 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
       <h4>Add purchase (supplier bill)</h4>
       <div class="seg" id="svBuyMode"><button type="button" data-m="items" aria-pressed="true">Items</button><button type="button" data-m="lump" aria-pressed="false">Lump sum amount</button></div>
       <div id="svItemsBox" style="display:grid;gap:8px">
-        <div class="pick"><label>Product<input id="svProd" autocomplete="off" placeholder="Tap to search"></label><div class="sug" id="svSug" hidden></div></div>
+        <div class="pick"><label>Product<input id="svProd" autocomplete="off" placeholder="Tap To Search"></label><div class="sug" id="svSug" hidden></div></div>
         <div class="g3">
           <label>Qty<input id="svQty" type="number" min="1" inputmode="numeric" value="1"></label>
           <label>Unit<select id="svUnit"><option value="">Pcs</option></select></label>
@@ -821,7 +821,7 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
       <div id="vState" class="vstate">Tap the mic and speak</div>
       <div class="note">Say: “2 dozen ball pen, 3 eraser, ek register”</div>
     </section>
-    <section class="pcard"><h4>What I heard</h4><textarea id="vText" rows="2" placeholder="Or type here: 2 dozen pen, 3 eraser"></textarea></section>
+    <section class="pcard"><h4>What I heard</h4><textarea id="vText" rows="2" placeholder="Or Type Here: 2 Dozen Pen, 3 Eraser"></textarea></section>
     <section class="pcard"><h4 id="vCount">Items</h4><div id="vItems"></div><button class="btn sm" type="button" id="vAddRow" style="justify-self:start">+ Add item</button></section>
   </div>
   <div class="sfoot"><div class="sbtns"><button class="btn" type="button" id="vClear">Clear</button><button class="btn pri" type="button" id="vAdd">Add to bill</button></div></div>
@@ -988,6 +988,13 @@ a.kpi{text-decoration:none;color:inherit}
   .stk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .qa a{padding:14px 6px}
 }
+/* Title Case for short labels: every word starts with a capital letter (sentences and help text stay as they are) */
+::placeholder{text-transform:capitalize}
+select,option{text-transform:capitalize}
+.kpi .note,.h2row .note,.dh-t,.dh-r span,.dh-n,.h3row a,.bl b,.stkk span,.stk .q small,
+#clRows td,#rpPL td,.pft-tbl td,.pft-tbl .note,.ledger td,#lastBk,#invBody,#printArea,.qa a span,.pill,label{text-transform:capitalize}
+.stack td{text-transform:capitalize}.stack td.empty,td.empty,.empty{text-transform:none}
+input,textarea{text-transform:none}
 </style>
 <div id="printArea"></div>
 <textarea id="copyBuf" style="position:fixed;left:-9999px;top:0" aria-hidden="true"></textarea>
@@ -1148,7 +1155,7 @@ function render(){
   const topDue=[...due].sort((a,b)=>bal[b.id]-bal[a.id]).slice(0,6);
   $('dUdhaar').innerHTML=topDue.length?topDue.map(c=>`<tr><td><a href="#" class="lnk" data-cust="${esc(c.id)}">${esc(c.name)}</a></td><td class="n neg" style="font-weight:600">${rs(bal[c.id])}</td></tr>`).join(''):`<tr><td colspan="2" class="empty">${L||'No udhaar. 👍'}</td></tr>`;
   const cats=[...new Set(S.products.map(p=>p.category).filter(Boolean))].sort();
-  const cs=$('pCat'),cv=cs.value;cs.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');cs.value=cats.includes(cv)?cv:'';
+  const cs=$('pCat'),cv=cs.value;cs.innerHTML='<option value="">All Categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');cs.value=cats.includes(cv)?cv:'';
   const act=document.activeElement;if(![$('sfName'),$('sfPhone'),$('sfAddr')].includes(act)){$('sfName').value=S.store.name||'';$('sfPhone').value=S.store.phone||'';$('sfAddr').value=S.store.address||''}
   $('lastBk').textContent=S.store.lastBackup||'not yet';
   $('phOwner').textContent=lsGet('ss-phone-owner')||'not set';
@@ -1249,7 +1256,7 @@ function period(){
 }
 function renderReports(){
   const[f,t]=period(),c=calc(f,t);
-  $('rpSales').textContent=rs(c.netSales);$('rpBills').textContent=c.bills.length+' bills';
+  $('rpSales').textContent=rs(c.netSales);$('rpBills').textContent=c.bills.length+' bill'+(c.bills.length===1?'':'s');
   $('rpNet').textContent=rs(c.net);$('rpNet').classList.toggle('neg',c.net<0);
   $('rpCash').textContent=rs(c.cash);$('rpUd').textContent=rs(c.udhaar);$('rpRecv').textContent='received back '+rs(c.recv);
   const row=(l,v,cls)=>`<tr class="${cls||''}"><td>${l}</td><td class="n">${rs(v)}</td></tr>`;
@@ -1423,7 +1430,7 @@ function vParse(){const prevRows=VROWS;
 function vRender(){$('vCount').textContent=VROWS.length?VROWS.length+' item'+(VROWS.length===1?'':'s'):'Items';
   $('vItems').innerHTML=VROWS.length?VROWS.map((r,i)=>{const p=S.products.find(x=>x.sku===r.sku),opts=[...r.cands];if(p&&!opts.includes(p))opts.unshift(p);
     const rest=S.products.filter(x=>!opts.includes(x)).sort((a,b)=>a.name.localeCompare(b.name));
-    return`<div class="vrow" data-vi="${i}"><select class="vp" aria-label="Product"><option value="">— choose product —</option>${opts.map(x=>`<option value="${esc(x.sku)}"${x.sku===r.sku?' selected':''}>${esc(x.name)}</option>`).join('')}${rest.length?`<optgroup label="All products">${rest.map(x=>`<option value="${esc(x.sku)}">${esc(x.name)}</option>`).join('')}</optgroup>`:''}</select>
+    return`<div class="vrow" data-vi="${i}"><select class="vp" aria-label="Product"><option value="">— Choose Product —</option>${opts.map(x=>`<option value="${esc(x.sku)}"${x.sku===r.sku?' selected':''}>${esc(x.name)}</option>`).join('')}${rest.length?`<optgroup label="All products">${rest.map(x=>`<option value="${esc(x.sku)}">${esc(x.name)}</option>`).join('')}</optgroup>`:''}</select>
       <input class="vq" type="number" min="1" step="any" inputmode="numeric" value="${num(r.qty)}" aria-label="Quantity">
       <select class="vu" aria-label="Unit">${p?unitsOf(p).map(u=>`<option value="${esc(u.name)}"${u.name===r.unit?' selected':''}>${esc(ucf(u.name))}</option>`).join(''):'<option value="">Pcs</option>'}</select>
       <button class="btn sm del vx" type="button" aria-label="Remove">✕</button>
@@ -2333,7 +2340,7 @@ const UR_WORDS={
 'Stock is counted in the main unit. Example: 1 dozen = 12 pcs. Leave a price empty to use main price × quantity.':'اسٹاک بنیادی یونٹ میں گنا جاتا ہے۔ مثال: 1 درجن = 12 عدد۔ قیمت خالی چھوڑیں تو بنیادی قیمت × تعداد لگے گی۔',
 'Each extra unit needs a name and how many main units it contains.':'ہر یونٹ کا نام اور اس میں بنیادی یونٹ کی تعداد لکھیں۔','Unit names must be different.':'یونٹ کے نام الگ الگ ہونے چاہئیں۔'
 };
-Object.assign(UR_WORDS,{'Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804'});
+Object.assign(UR_WORDS,{'Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804','Like 804':'مثلاً 804','Tap To Search, Like Pen':'تلاش کے لیے ٹیپ کریں، مثلاً pen','Like Rubber, Mitane Wala':'مثلاً ربڑ، مٹانے والا'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
