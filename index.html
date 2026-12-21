@@ -1054,7 +1054,8 @@ input,textarea{text-transform:none}
 .sbox .pick{flex:1;position:relative;display:flex;align-items:center;gap:8px}.sbox .sic{color:var(--mute);display:flex}
 .sbox #bProd{border:0;background:transparent;padding:0;min-height:38px;font-size:15px;box-shadow:none;flex:1;width:100%}
 .sbox .sug{left:-14px;right:-92px;top:calc(100% + 10px);max-height:min(420px,60vh)}
-.sbox .sug button{display:flex;justify-content:space-between;align-items:center;gap:10px}.sbox .sug .sr{flex:none;font-size:13.5px;color:var(--acc)}
+.sbox .sug button{display:flex;justify-content:space-between;align-items:center;gap:10px}.scount{position:sticky;top:0;z-index:1;background:var(--acc2);color:var(--acc);font-size:11.5px;font-weight:700;padding:6px 12px}
+.sbox .sug .sr{flex:none;font-size:13.5px;color:var(--acc)}
 .ib{flex:none;width:40px;height:40px;border-radius:11px;border:0;background:var(--acc2);color:var(--acc);display:grid;place-items:center;cursor:pointer}
 .ib.on,#bMic.on{background:var(--pink);color:#fff}
 .rec{margin-top:12px;background:var(--panel);border-radius:16px;box-shadow:var(--sh);padding:2px 14px 6px}
@@ -1707,6 +1708,7 @@ $('bType').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;
 $('addForm').addEventListener('submit',e=>{e.preventDefault();const p=findP($('bProd').value);const q=Math.max(1,Math.round(num($('bQty').value)));
   if(!p){flash('Product not found. Pick it from the list.',true);return}
   const un=$('bUnit').value;$('bProd').value='';$('bArt').value='';$('bQty').value=1;fillUnitSel(null);addItem(p,q,un)});
+$('bProd').addEventListener('focus',()=>setTimeout(liftSearch,120));
 $('bProd').addEventListener('input',()=>{const p=findP($('bProd').value);fillUnitSel(p);$('bArt').value=p?p.artNo||'':''});
 $('bItems').addEventListener('input',e=>{const qi=e.target.dataset.qi,ri=e.target.dataset.ri;
   if(qi!==undefined)draft.items[qi].qty=Math.max(1,Math.round(num(e.target.value)));
@@ -1800,16 +1802,24 @@ $('qtBill').addEventListener('click',()=>{const q=qtCur;if(!q)return;
 $('qtDel').addEventListener('click',e=>{const q=qtCur;if(!q)return;confirm2(e.target,'Delete',()=>{QUOTES=QUOTES.filter(x=>x.no!==q.no);saveQuotes();$('dQuote').close();renderQuotes();flash('Quotation '+q.no+' deleted.')})});
 
 /* ---------- pickers ---------- */
+/* keep a suggestion list above the phone keyboard and the bottom bar, so the last items can be reached by scrolling */
+function fitBox(box){if(box.hidden)return;const vv=window.visualViewport,h=vv?vv.height+vv.offsetTop:innerHeight,nav=$('nav'),bt=box.getBoundingClientRect().top,nt=nav?nav.getBoundingClientRect().top:h;
+  const navTop=nt>bt+40?Math.min(h,nt):h;box.style.maxHeight=Math.max(150,Math.floor(navTop-box.getBoundingClientRect().top-10))+'px'}
+window.visualViewport?.addEventListener('resize',()=>document.querySelectorAll('.sug:not([hidden])').forEach(fitBox));
+/* small screen or keyboard open: bring the product search to the top so the list gets the space */
+function liftSearch(){const vv=window.visualViewport,h=vv?vv.height:innerHeight;if(h>=640)return;const t=$('addForm').getBoundingClientRect().top;if(t>70)scrollBy({top:t-12});setTimeout(()=>fitBox($('bSug')),60)}
+window.visualViewport?.addEventListener('resize',()=>{if(document.activeElement===$('bProd')&&!$('bSug').hidden)liftSearch()});
 function picker(inp,box,getList,rowHtml,onPick,onEnterExact){
   let act=-1,list=[];
   const draw=()=>{list=getList(inp.value.trim().toLowerCase());act=list.length&&inp.value.trim()?0:-1;
-    box.innerHTML=list.length?list.map((x,i)=>`<button type="button" role="option" data-i="${i}" class="${i===act?'act':''}">${rowHtml(x)}</button>`).join(''):`<div class="none">${S.loaded?'Nothing found':'Loading…'}</div>`;box.hidden=false};
+    box.innerHTML=(list.length&&!inp.value.trim()&&list.length>8?`<div class="scount">${list.length} ${box.id==='bCustSug'?'Customers':'Products'} · Scroll For More</div>`:'')+(list.length?list.map((x,i)=>`<button type="button" role="option" data-i="${i}" class="${i===act?'act':''}">${rowHtml(x)}</button>`).join(''):`<div class="none">${S.loaded?'Nothing found':'Loading…'}</div>`);box.hidden=false;fitBox(box)};
   const choose=i=>{const x=list[i];if(!x)return;box.hidden=true;onPick(x)};
-  inp.addEventListener('focus',draw);inp.addEventListener('input',draw);inp.addEventListener('click',()=>{if(box.hidden)draw()});
+  inp.addEventListener('focus',draw);inp.addEventListener('input',draw);let wasOpen=false;inp.addEventListener('pointerdown',()=>{wasOpen=!box.hidden&&document.activeElement===inp});
+  inp.addEventListener('click',()=>{if(box.hidden)draw();else if(wasOpen&&!inp.value.trim())box.hidden=true});   // tap an empty box again to close the list
   inp.addEventListener('keydown',e=>{
     if(e.key==='Enter'&&onEnterExact&&onEnterExact(inp.value.trim())){e.preventDefault();box.hidden=true;return}
     if(box.hidden)return;
-    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,Math.min(list.length-1,act+(e.key==='ArrowDown'?1:-1)));[...box.children].forEach((b,i)=>b.classList.toggle('act',i===act));box.children[act]?.scrollIntoView({block:'nearest'})}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,Math.min(list.length-1,act+(e.key==='ArrowDown'?1:-1)));const bs=[...box.querySelectorAll('button[data-i]')];bs.forEach((b,i)=>b.classList.toggle('act',i===act));bs[act]?.scrollIntoView({block:'nearest'})}
     else if(e.key==='Enter'&&act>=0){e.preventDefault();choose(act)}
     else if(e.key==='Escape')box.hidden=true});
   box.addEventListener('pointerdown',e=>e.preventDefault());
