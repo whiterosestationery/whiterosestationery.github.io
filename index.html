@@ -365,17 +365,28 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   <section class="view" id="v-stock-in">
     <div class="h2row"><h2>Stock in</h2><span class="note">Stock you receive from suppliers</span></div>
     <div class="seg admin-only" id="siMode" style="margin-bottom:12px;max-width:420px"><button type="button" data-m="in" aria-pressed="true">Stock In</button><button type="button" data-m="adj" aria-pressed="false">Adjust (Damage / Loss)</button></div>
-    <form id="siForm" class="form card admin-only" style="margin-bottom:16px">
-      <div class="pick full"><label>Product<input id="siProd" required autocomplete="off" placeholder="Tap To Search"></label><div class="sug" id="siSug" hidden></div></div>
-      <label>Quantity<input id="siQty" type="number" min="1" required inputmode="numeric"></label>
-      <label>Unit<select id="siUnit"><option value="">Pcs</option></select></label>
-      <label><span id="siPriceL">Purchase price (Rs)</span><input id="siPrice" type="number" min="0" step="any" inputmode="decimal"><span class="note" id="siAmt"></span></label>
-      <div class="pick"><label>Supplier (optional)<input id="siSup" autocomplete="off" placeholder="Tap To Choose"></label><div class="sug" id="siSupSug" hidden></div></div>
-      <label id="siPaidL" hidden>Paid now (Rs)<input id="siPaid" type="number" min="0" step="any" inputmode="decimal" value="0"><span class="note" id="siDue"></span></label>
-      <label>Date<input id="siDate" type="date" required></label>
-      <label>Note<input id="siNote" autocomplete="off"></label>
-      <label class="full chk" id="siUpdL" hidden><input id="siUpd" type="checkbox" checked> <span id="siUpdT">Update the product's purchase price</span></label>
-      <div style="align-self:end"><button class="btn pri" type="submit">Add stock</button></div>
+    <form id="siForm" class="sif admin-only">
+      <div class="sicard">
+        <div class="sbox"><div class="pick"><span class="sic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><input id="siProd" required autocomplete="off" placeholder="Search Product, Art No…" aria-label="Product"><div class="sug" id="siSug" hidden></div></div></div>
+        <div class="siinfo" id="siInfo" hidden></div>
+        <div class="sigrid">
+          <div class="sfl"><span class="lbl">Quantity</span><span class="sistp"><button type="button" id="siQm" aria-label="Less">−</button><input id="siQty" type="number" min="1" required inputmode="numeric" placeholder="0" aria-label="Quantity"><button type="button" id="siQp" aria-label="More">+</button></span></div>
+          <label class="sfl"><span class="lbl">Unit</span><select id="siUnit" class="siu" aria-label="Unit"><option value="">Pcs</option></select></label>
+        </div>
+        <label class="sfl"><span class="lbl" id="siPriceL">Purchase price (Rs)</span><span class="rsin"><i>Rs</i><input id="siPrice" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></span></label>
+        <div class="sitot" id="siAmt"></div>
+        <label class="tgl" id="siUpdL" hidden><input id="siUpd" type="checkbox" checked><span class="sw" aria-hidden="true"></span><span id="siUpdT">Update the product's purchase price</span></label>
+      </div>
+      <div class="sicard">
+        <div class="ccard flat"><span class="av c4" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></span><div class="pick cm"><input id="siSup" autocomplete="off" placeholder="Supplier (Optional)" aria-label="Supplier"><small id="siSupInfo">Tap To Choose Supplier</small><div class="sug" id="siSupSug" hidden></div></div></div>
+        <div id="siPaidL" hidden>
+          <label class="rcv"><span>Paid Now (Rs)</span><input id="siPaid" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
+          <div class="qk"><button type="button" id="siPFull">Paid Full</button><button type="button" id="siPNone">Nothing · Udhaar</button></div>
+          <div class="udrow" id="siDue"></div>
+        </div>
+        <div class="sigrid g2"><label class="sfl"><span class="lbl">Date</span><input id="siDate" type="date" required></label><label class="sfl"><span class="lbl">Note</span><input id="siNote" autocomplete="off" placeholder="Optional"></label></div>
+      </div>
+      <button class="btn pri sisave" type="submit">Add Stock ✓</button>
     </form>
     <form id="adjForm" class="form card admin-only" style="margin-bottom:16px" hidden>
       <div class="pick full"><label>Product<input id="adjProd" autocomplete="off" placeholder="Tap To Search"></label><div class="sug" id="adjSug" hidden></div></div>
@@ -1098,6 +1109,33 @@ input,textarea{text-transform:none}
 .udrow.bad{background:light-dark(#fef2f2,#3a1d24);color:var(--pink)}.udrow.ok{background:light-dark(#dcfce7,#16301f);color:var(--green)}
 #v-bill .sum .btn.pri{margin-top:10px;background:#16a34a;min-height:46px;font-size:15px}
 .bbar .btn#bBarSave{background:#22c55e}
+/* ===== Stock In form (same look as New Bill) ===== */
+.sif{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.sicard{background:var(--panel);border-radius:16px;box-shadow:var(--sh);padding:12px;display:flex;flex-direction:column;gap:12px}
+.sicard .sbox{margin:0}
+.siinfo{background:var(--acc2);border-radius:12px;padding:8px 12px;font-size:12.5px;color:var(--mute);display:flex;flex-direction:column;gap:2px}
+.siinfo>b{color:var(--ink);font-size:14px;text-transform:capitalize}.siinfo .neg{color:var(--pink)}.siinfo .pos{color:var(--green)}
+.sigrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}.sigrid.g2{grid-template-columns:1fr 1fr}
+.sfl{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute);min-width:0}.sfl .lbl{font-weight:600}
+.sfl input{min-height:44px}
+.sistp{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;height:44px;background:var(--bg);overflow:hidden}.sistp input{width:56px;border:0!important;background:transparent!important;text-align:center;min-height:0!important;padding:0!important;font-size:17px;font-weight:700;box-shadow:none;-moz-appearance:textfield}.sistp input::-webkit-inner-spin-button{-webkit-appearance:none}
+.siu{min-height:44px;border-radius:12px;font-weight:700;color:var(--acc);text-transform:capitalize}
+.sbox input#siProd{border:0;background:transparent;padding:0;min-height:38px;font-size:15px;box-shadow:none;flex:1;width:100%}
+.sistp button{width:34px;height:42px;border:0;background:none;color:var(--acc);font-weight:800;font-size:18px;cursor:pointer}
+.rsin{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding-left:12px;height:44px}
+.rsin i{font-style:normal;color:var(--mute);font-weight:600;font-size:13px}.rsin input{border:0!important;background:transparent!important;min-height:42px!important;font-size:16px;font-weight:700;box-shadow:none;width:100%;padding-left:6px}
+.sitot{display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--ink);padding-top:8px}
+.sitot span{font-weight:700;font-size:14px;display:flex;flex-direction:column}.sitot small{font-weight:500;font-size:11.5px;color:var(--mute)}.sitot b{font-size:24px;color:var(--acc)}
+.tgl{display:flex!important;align-items:center;gap:10px;font-size:12.5px;color:var(--ink);background:var(--bg);border-radius:12px;padding:9px 12px;cursor:pointer}
+.tgl input{position:absolute;opacity:0;width:1px;height:1px}.tgl .sw{flex:none;width:38px;height:22px;border-radius:99px;background:#cbd5e1;position:relative;transition:.15s}
+.tgl .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tgl input:checked+.sw{background:var(--acc)}.tgl input:checked+.sw::after{left:19px}.tgl input:focus-visible+.sw{outline:2px solid var(--acc);outline-offset:2px}
+.ccard.flat{box-shadow:none;padding:0;background:transparent}
+.ccard.flat #siSup{border:0;background:transparent;padding:0;min-height:0;font-weight:700;font-size:15px;width:100%;box-shadow:none;text-transform:capitalize}
+.ccard.flat #siSup::placeholder{color:var(--ink);opacity:1}.ccard.flat #siSupInfo{display:block;font-size:12px;color:var(--mute)}
+#siPaidL .rcv{margin-top:0}#siPaidL .qk{margin-top:8px}#siPaidL .udrow{margin-top:8px}
+.sisave{min-height:48px;font-size:15px;background:#16a34a!important;border-radius:14px}
+#v-stock-in .ccard .sug{left:-50px;right:-10px}
 .lwrap2{background:var(--panel);border-radius:14px;box-shadow:var(--sh);overflow:hidden}
 .lwrap2 .lrow{box-shadow:none;border-radius:0;background:transparent}
 .lwrap2 .lrow:active{background:var(--acc2)}
@@ -1838,20 +1876,28 @@ picker($('bProd'),$('bSug'),prodList,p=>{const st=num(stockMap()[p.sku]);return`
 /* new purchase price of 1 piece = average of the stock already there and the new stock (same as the server) */
 const avgPiece=(p,newPiece,newPcs)=>{const st=Math.max(0,num(stockMap()[p.sku])),op=r2(num(p.purchase));return st>0&&op>0&&newPcs>0?r2((st*op+newPcs*newPiece)/(st+newPcs)):r2(newPiece)};
 const unitBuy=(p,u)=>{const pu=(p.units||[]).find(x=>ucf(x.name).toLowerCase()===String(u.name).toLowerCase());return u.factor===1?num(p.purchase):(pu&&num(pu.purchase)>0?num(pu.purchase):r2(num(p.purchase)*u.factor))};
-function siFill(p,keepPrice){const sel=$('siUnit');if(!p){sel.innerHTML='<option value="">Pcs</option>';siCalc();return}
-  const l=unitsOf(p),cur=sel.value;sel.innerHTML=l.map(u=>`<option value="${esc(u.name)}">${esc(ucf(u.name))}${u.factor!==1?' ('+u.factor+' '+esc(baseUnit(p))+')':''}</option>`).join('');
+function siFill(p,keepPrice){const sel=$('siUnit'),inf=$('siInfo');if(!p){sel.innerHTML='<option value="">Pcs</option>';inf.hidden=true;siCalc();return}
+  const st=num(stockMap()[p.sku]),bu=baseUnit(p);inf.hidden=false;inf.innerHTML=`<b>${esc(p.name)}</b><span>${p.artNo?'Art '+esc(p.artNo)+' · ':''}In Stock <b class="${st<=num(p.reorder)?'neg':'pos'}">${st} ${esc(bu)}</b> · Last Buy ${rs(p.purchase)} / ${esc(ucf(bu))}</span>`;
+  const l=unitsOf(p),cur=sel.value;sel.innerHTML=l.map(u=>`<option value="${esc(u.name)}">${esc(ucf(u.name))}${u.factor!==1?' ('+u.factor+')':''}</option>`).join('');
   sel.value=l.some(u=>u.name===cur)?cur:(l[1]?l[1].name:l[0].name);   // a product with a pack usually comes in that pack
   if(!keepPrice)$('siPrice').value=unitBuy(p,unitOf(p,sel.value))||'';siCalc()}
 function siCalc(){const p=findP($('siProd').value),u=p?unitOf(p,$('siUnit').value):null,q=num($('siQty').value),pr=num($('siPrice').value),amt=q*pr;
-  $('siPriceL').textContent=u?'Purchase price (1 '+ucf(u.name)+')':'Purchase price (Rs)';
-  $('siAmt').textContent=amt>0?'Total '+rs(amt)+(u&&u.factor>1?' · '+(q*u.factor)+' '+baseUnit(p)+' into stock':''):'';
+  $('siPriceL').textContent=u?'Purchase Price Per '+ucf(u.name):'Purchase price (Rs)';
+  $('siAmt').innerHTML=amt>0?`<span>Total<small>${u&&u.factor>1?(q*u.factor)+' '+esc(baseUnit(p))+' Into Stock':q+' '+esc(ucf(u?u.name:'Pcs'))+' Into Stock'}</small></span><b>${rs(amt)}</b>`:'';$('siAmt').hidden=!(amt>0);
   const sp=siSupId&&S.suppliers.find(x=>x.id===siSupId);$('siPaidL').hidden=!sp;
-  const due=sp?Math.max(0,amt-num($('siPaid').value)):0;$('siDue').textContent=sp&&amt>0?(due>0?rs(due)+' added to '+sp.name+"'s khata":'Paid in full'):'';
+  const due=sp?Math.max(0,amt-num($('siPaid').value)):0;$('siDue').hidden=!(sp&&amt>0);$('siDue').className='udrow '+(due>0?'bad':'ok');
+  $('siDue').innerHTML=sp&&amt>0?(due>0?`<span>Udhaar To ${esc(sp.name)}</span><b>${rs(due)}</b>`:'<span>Paid In Full</span><b>Rs 0</b>'):'';
+  $('siSupInfo').textContent=sp?(sp.phone||'Supplier'):'Tap To Choose Supplier';
+  $('siPFull').classList.toggle('on',!!sp&&amt>0&&num($('siPaid').value)>=amt-0.5);$('siPNone').classList.toggle('on',!!sp&&amt>0&&!num($('siPaid').value));
   const old=p&&u?unitBuy(p,u):0;$('siUpdL').hidden=!(p&&pr>0&&Math.abs(old-pr)>=0.01);
   if(p&&u){const nw=r2(avgPiece(p,pr/u.factor,q*u.factor)*u.factor),avg=Math.abs(nw-pr)>=0.01;
     const r$=v=>'Rs '+(+r2(v)).toLocaleString('en-PK',{maximumFractionDigits:2});
     $('siUpdT').textContent='Update purchase price: '+r$(old)+' → '+r$(nw)+' per '+ucf(u.name)+(avg?' (average)':'')}}
 let siSupId='';
+$('siQm').addEventListener('click',()=>{$('siQty').value=Math.max(1,num($('siQty').value)-1);siCalc()});
+$('siQp').addEventListener('click',()=>{$('siQty').value=num($('siQty').value)+1;siCalc()});
+$('siPFull').addEventListener('click',()=>{$('siPaid').value=r2(num($('siQty').value)*num($('siPrice').value));siCalc()});
+$('siPNone').addEventListener('click',()=>{$('siPaid').value=0;siCalc()});
 picker($('siProd'),$('siSug'),prodList,prodRowStock,p=>{$('siProd').value=p.name+' ('+p.sku+')';siFill(p);$('siQty').focus()});
 $('siProd').addEventListener('input',()=>siFill(findP($('siProd').value)));
 $('siUnit').addEventListener('change',()=>siFill(findP($('siProd').value)));
@@ -2629,7 +2675,7 @@ const UR_WORDS={
 'Each extra unit needs a name and how many main units it contains.':'ہر یونٹ کا نام اور اس میں بنیادی یونٹ کی تعداد لکھیں۔','Unit names must be different.':'یونٹ کے نام الگ الگ ہونے چاہئیں۔'
 };
 Object.assign(UR_WORDS,{'To collect':'لینا ہے','Settled':'برابر','No phone':'فون نہیں','+ New Bill':'+ نیا بل','+ Add Customer':'+ کسٹمر شامل کریں','On this phone · not sent yet':'اس فون پر · ابھی نہیں بھیجا','No bills found.':'کوئی بل نہیں ملا۔','No bills yet.':'ابھی کوئی بل نہیں۔','Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804','Like 804':'مثلاً 804','Tap To Search, Like Pen':'تلاش کے لیے ٹیپ کریں، مثلاً pen','Like Rubber, Mitane Wala':'مثلاً ربڑ، مٹانے والا'});
-Object.assign(UR_WORDS,{'Item':'آئٹم','Amount':'رقم','Search Product, Art No…':'پروڈکٹ یا آرٹ نمبر تلاش کریں','Walk-In Customer':'عام کسٹمر','Tap To Choose Customer':'کسٹمر چننے کے لیے دبائیں','Item':'آئٹم','Walk-In · Not Saved':'عام کسٹمر · محفوظ نہیں','Khata Customer':'کھاتے والا کسٹمر','+ Add':'+ شامل کریں','Received Now (Rs)':'ابھی ملے (روپے)','This Bill':'صرف یہ بل','All Udhaar Too':'سارا ادھار بھی','Nothing · Udhaar':'کچھ نہیں · ادھار','Fully Paid':'پورا ادا','Change To Return':'واپس کرنے ہیں','Clear Bill':'بل صاف کریں','Remove':'ہٹائیں','Rate (Rs)':'ریٹ (روپے)','Own Rate':'اپنا ریٹ','Items':'آئٹمز','Easypaisa':'ایزی پیسہ','Search above and tap a product to add it. Tap again to add one more.':'اوپر تلاش کریں اور پروڈکٹ پر دبائیں۔ دوبارہ دبانے سے ایک اور شامل ہو جائے گا۔'});
+Object.assign(UR_WORDS,{'Quantity':'تعداد','Supplier (Optional)':'سپلائر (اختیاری)','Tap To Choose Supplier':'سپلائر چننے کے لیے دبائیں','Paid Now (Rs)':'ابھی ادا (روپے)','Paid Full':'پورا ادا','Paid In Full':'پورا ادا','Add Stock ✓':'اسٹاک شامل کریں ✓','Optional':'اختیاری','Date':'تاریخ','Note':'نوٹ','Amount':'رقم','Search Product, Art No…':'پروڈکٹ یا آرٹ نمبر تلاش کریں','Walk-In Customer':'عام کسٹمر','Tap To Choose Customer':'کسٹمر چننے کے لیے دبائیں','Item':'آئٹم','Walk-In · Not Saved':'عام کسٹمر · محفوظ نہیں','Khata Customer':'کھاتے والا کسٹمر','+ Add':'+ شامل کریں','Received Now (Rs)':'ابھی ملے (روپے)','This Bill':'صرف یہ بل','All Udhaar Too':'سارا ادھار بھی','Nothing · Udhaar':'کچھ نہیں · ادھار','Fully Paid':'پورا ادا','Change To Return':'واپس کرنے ہیں','Clear Bill':'بل صاف کریں','Remove':'ہٹائیں','Rate (Rs)':'ریٹ (روپے)','Own Rate':'اپنا ریٹ','Items':'آئٹمز','Easypaisa':'ایزی پیسہ','Search above and tap a product to add it. Tap again to add one more.':'اوپر تلاش کریں اور پروڈکٹ پر دبائیں۔ دوبارہ دبانے سے ایک اور شامل ہو جائے گا۔'});
 Object.assign(UR_WORDS,{'A quotation only shows prices. Stock and khata do not change. It is kept on this phone only.':'کوٹیشن صرف قیمتیں دکھاتی ہے۔ اسٹاک اور کھاتہ نہیں بدلتا۔ یہ صرف اسی فون پر رہتی ہے۔','Received':'وصول','Open Supplier':'سپلائر کھولیں','Details':'تفصیل','Quotations':'کوٹیشنز','Quotation':'کوٹیشن','Make Bill':'بل بنائیں','Send On WhatsApp':'واٹس ایپ پر بھیجیں','Save As Quotation':'کوٹیشن محفوظ کریں','Open':'کھلی','Billed':'بل بن گیا','Not Billed Yet':'ابھی بل نہیں بنا','Tap To Refresh':'تازہ کرنے کے لیے دبائیں','Data updated.':'ڈیٹا تازہ ہو گیا۔','Updating…':'تازہ ہو رہا ہے…','Udhaar · 30+ Days Quiet':'ادھار · 30+ دن سے خاموش','+ Add Product':'+ پروڈکٹ شامل کریں','Search Customer Or Q-Number':'کسٹمر یا کیو نمبر تلاش کریں','No quotations yet.':'ابھی کوئی کوٹیشن نہیں۔','No quotation matches.':'کوئی کوٹیشن نہیں ملی۔','Loss':'نقصان','Purchase':'قیمت خرید','Stock Value':'اسٹاک ویلیو'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
