@@ -860,8 +860,9 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
   <div class="dlgbar"><button class="btn" type="button" id="scanClose">Close</button></div>
 </div></dialog>
 
-<dialog id="dMore"><div class="dlg"><h3>More</h3><div class="morelist" id="moreList"></div>
-  <div class="dlgbar"><button class="btn" type="button" data-close>Close</button></div></div></dialog>
+<dialog id="dMore"><div class="msheet"><span class="grab" aria-hidden="true"></span>
+  <div class="mhead"><h3>More</h3><button class="mx" type="button" data-close aria-label="Close">✕</button></div>
+  <div id="moreList"></div></div></dialog>
 
 <style>
 /* ---------- compact sizes everywhere ---------- */
@@ -1136,7 +1137,34 @@ input,textarea{text-transform:none}
 #siPaidL .rcv{margin-top:0}#siPaidL .qk{margin-top:8px}#siPaidL .udrow{margin-top:8px}
 .sisave{min-height:48px;font-size:15px;background:#16a34a!important;border-radius:14px}
 #v-stock-in .ccard .sug{left:-50px;right:-10px}
-.lwrap2{background:var(--panel);border-radius:14px;box-shadow:var(--sh);overflow:hidden}
+/* ===== More sheet ===== */
+#dMore{padding:0;border:0;background:transparent;max-width:560px;width:100%;margin:auto auto 0;max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:701px){#dMore{margin:auto}#dMore .msheet{border-radius:22px}}
+#dMore::backdrop{background:rgba(15,23,42,.45)}
+.msheet{background:var(--page,#eef1f7);border-radius:22px 22px 0 0;padding:8px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(15,23,42,.2)}
+.msheet .grab{display:block;width:42px;height:5px;border-radius:99px;background:#cbd5e1;margin:2px auto 8px}
+.mhead{display:flex;justify-content:space-between;align-items:center;padding:0 2px 6px}.mhead h3{margin:0;font-size:19px}
+.mx{width:34px;height:34px;border-radius:50%;border:0;background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;box-shadow:var(--sh)}
+.mgrp{background:var(--panel);border-radius:16px;padding:10px 10px 6px;margin-top:10px;box-shadow:var(--sh)}
+.mgt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:0 4px 8px}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.mt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px 8px;border-radius:12px;text-decoration:none;color:var(--ink);text-align:center}
+.mt:active,.mt:hover{background:var(--bg)}
+.mi{width:46px;height:46px;border-radius:14px;display:grid;place-items:center}.mi svg{width:22px;height:22px}
+.ml{font-size:11.5px;font-weight:600;line-height:1.2;text-transform:capitalize}
+.mt.g1 .mi{background:#e0e7ff;color:#1d4ed8}.mt.g2 .mi{background:#ccfbf1;color:#0f766e}.mt.g3 .mi{background:#fef3c7;color:#b45309}.mt.g4 .mi{background:#ede9fe;color:#6d28d9}
+.mt.on .mi{outline:2px solid currentColor;outline-offset:2px}.mt.on .ml{color:var(--acc)}
+.mgrid{display:flex!important;flex-direction:column;gap:0!important}
+.mt.mr{flex-direction:row;align-items:center;gap:12px;padding:9px 6px;text-align:start;border-radius:12px}
+.mt.mr+.mt.mr{border-top:1px solid var(--line);border-radius:0}
+.mt.mr .mi{width:40px;height:40px;border-radius:12px;flex:none}.mt.mr .mi svg{width:20px;height:20px}
+.mlw{flex:1;min-width:0;display:flex;flex-direction:column}.mt.mr .ml{font-size:14.5px;text-align:start}.mlw small{font-size:11.5px;color:var(--mute);margin-top:1px}
+.mch{color:var(--mute);font-size:22px;line-height:1}
+.mt.mr.on .mi{outline:0}.mt.mr.on{background:var(--acc2)}
+#moreList{background:var(--panel);border-radius:16px;box-shadow:var(--sh);margin-top:6px;overflow:hidden}
+#moreList .mgrp{background:none;box-shadow:none;border-radius:0;margin:0;padding:2px 10px}
+#moreList .mgrp+.mgrp{border-top:6px solid var(--page,#eef1f7)}
+background:var(--panel);border-radius:14px;box-shadow:var(--sh);overflow:hidden}
 .lwrap2 .lrow{box-shadow:none;border-radius:0;background:transparent}
 .lwrap2 .lrow:active{background:var(--acc2)}
 .lchev{flex:none;color:var(--mute);font-size:18px;line-height:1;transition:transform .15s;margin-inline-start:-4px}
@@ -1270,10 +1298,15 @@ const NAV=[
  ['settings','Settings','Settings',0,'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>']
 ];
 $('nav').innerHTML=NAV.map(([k,l,s,m,ic])=>`<a href="#${k}" class="${m?'m':''}">${svg(ic)}<span class="lg">${l}</span><span class="sm">${s}</span></a>`).join('')+`<a href="#more" class="more m">${svg('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>')}<span class="sm">More</span></a>`;
-$('moreList').innerHTML=NAV.filter(n=>!n[3]).map(([k,l,s,m,ic])=>`<a href="#${k}" data-go="${k}">${svg(ic)}<span>${l}</span></a>`).join('');
+/* More sheet: pages in coloured groups */
+const MORE_D={quotes:'Price Estimates For Customers',payments:'Money Received From Khata',returns:'Items Brought Back',products:'Names, Rates, Art No',stock:'How Much Is In The Shop','stock-in':'Maal Received From Suppliers',suppliers:'Who We Buy From, What We Owe',expenses:'Tea, Bills, Rent, Salary',cash:'Count The Galla Every Evening',reports:'Sale, Profit, Top Items',history:'Who Changed What',settings:'Shop Name, Users, PIN'};
+const MORE_G=[['Sale',['quotes','payments','returns'],'g1'],['Stock',['products','stock','stock-in','suppliers'],'g2'],['Money',['expenses','cash','reports'],'g3'],['Other',['history','settings'],'g4']];
+{const rest=NAV.filter(n=>!n[3]).map(n=>n[0]).filter(k=>!MORE_G.some(g=>g[1].includes(k)));if(rest.length)MORE_G[3][1].push(...rest);
+ const by=Object.fromEntries(NAV.map(n=>[n[0],n]));
+ $('moreList').innerHTML=MORE_G.map(([t,ks,c])=>`<div class="mgrp"><div class="mgrid">${ks.filter(k=>by[k]).map(k=>{const[,l,,,ic]=by[k];return`<a href="#${k}" data-go="${k}" class="mt mr ${c}"><span class="mi">${svg(ic)}</span><span class="mlw"><span class="ml">${l}</span><small>${MORE_D[k]||''}</small></span><span class="mch">›</span></a>`}).join('')}</div></div>`).join('')}
 const views=NAV.map(n=>n[0]);
 let cur='dashboard';
-function route(v){if(v==='more'){$('dMore').showModal();return}
+function route(v){if(v==='more'){document.querySelectorAll('#moreList .mt').forEach(a=>a.classList.toggle('on',a.dataset.go===cur));$('dMore').showModal();return}
   cur=views.includes(v)?v:'dashboard';
   for(const x of views)$('v-'+x).classList.toggle('on',x===cur);
   const inMore=!NAV.find(n=>n[0]===cur)[3];
@@ -2675,7 +2708,7 @@ const UR_WORDS={
 'Each extra unit needs a name and how many main units it contains.':'ہر یونٹ کا نام اور اس میں بنیادی یونٹ کی تعداد لکھیں۔','Unit names must be different.':'یونٹ کے نام الگ الگ ہونے چاہئیں۔'
 };
 Object.assign(UR_WORDS,{'To collect':'لینا ہے','Settled':'برابر','No phone':'فون نہیں','+ New Bill':'+ نیا بل','+ Add Customer':'+ کسٹمر شامل کریں','On this phone · not sent yet':'اس فون پر · ابھی نہیں بھیجا','No bills found.':'کوئی بل نہیں ملا۔','No bills yet.':'ابھی کوئی بل نہیں۔','Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804','Like 804':'مثلاً 804','Tap To Search, Like Pen':'تلاش کے لیے ٹیپ کریں، مثلاً pen','Like Rubber, Mitane Wala':'مثلاً ربڑ، مٹانے والا'});
-Object.assign(UR_WORDS,{'Quantity':'تعداد','Supplier (Optional)':'سپلائر (اختیاری)','Tap To Choose Supplier':'سپلائر چننے کے لیے دبائیں','Paid Now (Rs)':'ابھی ادا (روپے)','Paid Full':'پورا ادا','Paid In Full':'پورا ادا','Add Stock ✓':'اسٹاک شامل کریں ✓','Optional':'اختیاری','Date':'تاریخ','Note':'نوٹ','Amount':'رقم','Search Product, Art No…':'پروڈکٹ یا آرٹ نمبر تلاش کریں','Walk-In Customer':'عام کسٹمر','Tap To Choose Customer':'کسٹمر چننے کے لیے دبائیں','Item':'آئٹم','Walk-In · Not Saved':'عام کسٹمر · محفوظ نہیں','Khata Customer':'کھاتے والا کسٹمر','+ Add':'+ شامل کریں','Received Now (Rs)':'ابھی ملے (روپے)','This Bill':'صرف یہ بل','All Udhaar Too':'سارا ادھار بھی','Nothing · Udhaar':'کچھ نہیں · ادھار','Fully Paid':'پورا ادا','Change To Return':'واپس کرنے ہیں','Clear Bill':'بل صاف کریں','Remove':'ہٹائیں','Rate (Rs)':'ریٹ (روپے)','Own Rate':'اپنا ریٹ','Items':'آئٹمز','Easypaisa':'ایزی پیسہ','Search above and tap a product to add it. Tap again to add one more.':'اوپر تلاش کریں اور پروڈکٹ پر دبائیں۔ دوبارہ دبانے سے ایک اور شامل ہو جائے گا۔'});
+Object.assign(UR_WORDS,{'Price Estimates For Customers':'کسٹمر کے لیے قیمت کا اندازہ','Money Received From Khata':'کھاتے سے ملے پیسے','Items Brought Back':'واپس آیا مال','Names, Rates, Art No':'نام، ریٹ، آرٹ نمبر','How Much Is In The Shop':'دکان میں کتنا مال ہے','Maal Received From Suppliers':'سپلائر سے آیا مال','Who We Buy From, What We Owe':'کس سے خریدتے ہیں، کتنا دینا ہے','Tea, Bills, Rent, Salary':'چائے، بل، کرایہ، تنخواہ','Count The Galla Every Evening':'ہر شام گلہ گنیں','Sale, Profit, Top Items':'سیل، منافع، زیادہ بکنے والی چیزیں','Who Changed What':'کس نے کیا بدلا','Shop Name, Users, PIN':'دکان کا نام، یوزر، پن','Sale':'سیل','Money':'پیسے','Other':'دیگر','Supplier (Optional)':'سپلائر (اختیاری)','Tap To Choose Supplier':'سپلائر چننے کے لیے دبائیں','Paid Now (Rs)':'ابھی ادا (روپے)','Paid Full':'پورا ادا','Paid In Full':'پورا ادا','Add Stock ✓':'اسٹاک شامل کریں ✓','Optional':'اختیاری','Date':'تاریخ','Note':'نوٹ','Amount':'رقم','Search Product, Art No…':'پروڈکٹ یا آرٹ نمبر تلاش کریں','Walk-In Customer':'عام کسٹمر','Tap To Choose Customer':'کسٹمر چننے کے لیے دبائیں','Item':'آئٹم','Walk-In · Not Saved':'عام کسٹمر · محفوظ نہیں','Khata Customer':'کھاتے والا کسٹمر','+ Add':'+ شامل کریں','Received Now (Rs)':'ابھی ملے (روپے)','This Bill':'صرف یہ بل','All Udhaar Too':'سارا ادھار بھی','Nothing · Udhaar':'کچھ نہیں · ادھار','Fully Paid':'پورا ادا','Change To Return':'واپس کرنے ہیں','Clear Bill':'بل صاف کریں','Remove':'ہٹائیں','Rate (Rs)':'ریٹ (روپے)','Own Rate':'اپنا ریٹ','Items':'آئٹمز','Easypaisa':'ایزی پیسہ','Search above and tap a product to add it. Tap again to add one more.':'اوپر تلاش کریں اور پروڈکٹ پر دبائیں۔ دوبارہ دبانے سے ایک اور شامل ہو جائے گا۔'});
 Object.assign(UR_WORDS,{'A quotation only shows prices. Stock and khata do not change. It is kept on this phone only.':'کوٹیشن صرف قیمتیں دکھاتی ہے۔ اسٹاک اور کھاتہ نہیں بدلتا۔ یہ صرف اسی فون پر رہتی ہے۔','Received':'وصول','Open Supplier':'سپلائر کھولیں','Details':'تفصیل','Quotations':'کوٹیشنز','Quotation':'کوٹیشن','Make Bill':'بل بنائیں','Send On WhatsApp':'واٹس ایپ پر بھیجیں','Save As Quotation':'کوٹیشن محفوظ کریں','Open':'کھلی','Billed':'بل بن گیا','Not Billed Yet':'ابھی بل نہیں بنا','Tap To Refresh':'تازہ کرنے کے لیے دبائیں','Data updated.':'ڈیٹا تازہ ہو گیا۔','Updating…':'تازہ ہو رہا ہے…','Udhaar · 30+ Days Quiet':'ادھار · 30+ دن سے خاموش','+ Add Product':'+ پروڈکٹ شامل کریں','Search Customer Or Q-Number':'کسٹمر یا کیو نمبر تلاش کریں','No quotations yet.':'ابھی کوئی کوٹیشن نہیں۔','No quotation matches.':'کوئی کوٹیشن نہیں ملی۔','Loss':'نقصان','Purchase':'قیمت خرید','Stock Value':'اسٹاک ویلیو'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
