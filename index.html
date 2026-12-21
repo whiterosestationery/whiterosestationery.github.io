@@ -1070,6 +1070,7 @@ input,textarea{text-transform:none}
 .bied{grid-column:1/-1;display:none;gap:8px;align-items:end;background:var(--bg);border-radius:12px;padding:8px 10px;flex-wrap:wrap}
 .bi.open{background:linear-gradient(var(--acc2),var(--acc2)) top/100% 0 no-repeat}.bi.open .bied{display:flex}.bi.open .bim b{color:var(--acc)}
 .bied label{font-size:11.5px;color:var(--mute);display:flex;flex-direction:column;gap:3px}.bied input,.bied select{min-height:36px;width:110px}.bied .del{margin-inline-start:auto}
+.bim select.uchip{display:inline-block;width:auto;min-height:0!important;height:24px;padding:0 22px 0 8px!important;margin:0 2px;font:inherit;font-size:12px;font-weight:700;color:var(--acc)!important;background:var(--acc2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%231d4ed8' stroke-width='1.8' fill='none'/%3E%3C/svg%3E") no-repeat right 7px center!important;border:0!important;border-radius:99px;-webkit-appearance:none;appearance:none;vertical-align:baseline;box-shadow:none;text-transform:capitalize;cursor:pointer}
 .biempty{color:var(--mute);font-size:13px;padding:16px 0;text-align:center}
 #v-bill .sum{background:var(--panel);border-radius:16px;padding:10px 14px 14px}
 #v-bill .sum .row{font-size:13px;padding:4px 0}
@@ -1517,11 +1518,11 @@ function renderDraft(sm){
   if(!(ae&&(ae.classList.contains('qty')||ae.classList.contains('rate'))))
   $('bItems').innerHTML=draft.items.length?draft.items.map((it,i)=>{const avail=(sm[it.sku]??0)+(editOld[it.sku]||0);const over=sm[it.sku]!==undefined&&used[it.sku]>avail;const P=S.products.find(x=>x.sku===it.sku);const ul=P?unitsOf(P).map(u=>u.name):[];if(it.unit&&!ul.some(n=>n.toLowerCase()===String(it.unit).toLowerCase()))ul.push(it.unit);
     const u=esc(ucf(it.unit||ul[0]||'Pcs'));
-    const usel=ul.length>1?`<label>Unit<select class="unit" data-ui="${i}" aria-label="Unit">${ul.map(n=>`<option value="${esc(n)}"${n.toLowerCase()===String(it.unit||'').toLowerCase()?' selected':''}>${esc(ucf(n))}</option>`).join('')}</select></label>`:'';
-    return`<div class="bi${i===biOpen?' open':''}" data-bi="${i}"><div class="bim" role="button" tabindex="0" data-bitog="${i}"><b>${esc(it.name)}</b><small>Rs ${fmt(it.rate)} × ${num(it.qty)} ${u}${P&&P.artNo?' · Art '+esc(P.artNo):''}${it.manual?' · <span class="man">Own Rate</span>':''}</small>${over?`<span class="over">Only ${avail} ${esc(P?baseUnit(P):'')} in stock</span>`:''}</div>
+    const usel=ul.length>1?`<select class="unit uchip" data-ui="${i}" aria-label="Unit">${ul.map(n=>`<option value="${esc(n)}"${n.toLowerCase()===String(it.unit||'').toLowerCase()?' selected':''}>${esc(ucf(n))}</option>`).join('')}</select>`:u;
+    return`<div class="bi${i===biOpen?' open':''}" data-bi="${i}"><div class="bim" role="button" tabindex="0" data-bitog="${i}"><b>${esc(it.name)}</b><small>Rs ${fmt(it.rate)} × ${num(it.qty)} ${usel}${P&&P.artNo?' · Art '+esc(P.artNo):''}${it.manual?' · <span class="man">Own Rate</span>':''}</small>${over?`<span class="over">Only ${avail} ${esc(P?baseUnit(P):'')} in stock</span>`:''}</div>
       <span class="stp"><button type="button" data-qm="${i}" aria-label="Less">−</button><input class="qty" type="number" min="1" value="${num(it.qty)}" data-qi="${i}" aria-label="Quantity"><button type="button" data-qp="${i}" aria-label="More">+</button></span>
       <b class="bia" data-amt="${i}">${rs(num(it.qty)*num(it.rate))}</b>
-      <div class="bied">${usel}<label>Rate (Rs)<input class="rate" type="number" min="0" step="any" value="${fmt(it.rate)}" data-ri="${i}" aria-label="Rate"></label><button class="btn sm del" type="button" data-rm="${i}">Remove</button></div></div>`}).join(''):`<div class="biempty">Search above and tap a product to add it. Tap again to add one more.</div>`;
+      <div class="bied"><label>Rate (Rs)<input class="rate" type="number" min="0" step="any" value="${fmt(it.rate)}" data-ri="${i}" aria-label="Rate"></label><button class="btn sm del" type="button" data-rm="${i}">Remove</button></div></div>`}).join(''):`<div class="biempty">Search above and tap a product to add it. Tap again to add one more.</div>`;
   updateTotals();
 }
 function updateTotals(){
@@ -1714,7 +1715,7 @@ $('bItems').addEventListener('change',e=>{const ui=e.target.dataset.ui;
 $('bItems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.qp!==undefined||d.qm!==undefined){const it=draft.items[Number(d.qp??d.qm)];if(!it)return;it.qty=Math.max(1,Math.round(num(it.qty))+(d.qp!==undefined?1:-1));saveDraft();renderDraft();return}
   if(d.rm===undefined)return;draft.items.splice(Number(d.rm),1);biOpen=-1;saveDraft();renderDraft()});
-$('bItems').addEventListener('click',e=>{const t=e.target.closest('[data-bitog]');if(!t)return;const i=Number(t.dataset.bitog);biOpen=biOpen===i?-1:i;renderDraft()});
+$('bItems').addEventListener('click',e=>{const t=e.target.closest('[data-bitog]');if(!t||e.target.closest('select'))return;const i=Number(t.dataset.bitog);biOpen=biOpen===i?-1:i;renderDraft()});
 $('bItems').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.bitog!==undefined){e.preventDefault();e.target.click()}});
 /* ☰ header menu */
 function menuOpen(o){$('hMenu').hidden=!o;$('menuBtn').setAttribute('aria-expanded',o?'true':'false')}
