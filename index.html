@@ -260,44 +260,37 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   }
   </style>
   <section class="view" id="v-bill">
-    <div class="h2row"><h2 id="billTitle">New bill</h2><span class="note">Bill no. <b id="nextNo">—</b></span></div>
+    <div class="bhead"><h2 id="billTitle">New bill</h2><span class="bmeta">Bill No. <b id="nextNo">—</b><span class="dot staff-only">·</span><input id="bDate" class="staff-only" type="date" aria-label="Date"></span>
+      <span class="bmwrap staff-only"><button class="btn sm bmbtn" id="bMore" type="button" aria-label="More options" aria-expanded="false">⋮</button>
+      <div class="bmenu" id="bMenu" hidden><button type="button" id="bQuote">Save As Quotation</button><button type="button" id="bClear" class="danger">Clear Bill</button></div></span></div>
     <div id="billRO" class="banner" hidden>To make bills, tap <b>Login</b> at the top and enter your PIN.</div>
     <div class="editbar staff-only" id="editBar" hidden><span id="editLbl">Editing bill</span><button class="btn sm" id="editCancel" type="button">Cancel edit</button></div>
     <div class="billgrid staff-only">
       <div>
-        <div class="form">
-          <div class="pick"><label>Customer<input id="bCust" autocomplete="off" placeholder="Walk-in, Or Tap To Choose"></label><div class="sug" id="bCustSug" hidden></div></div>
-          <label>Date<input id="bDate" type="date"></label>
-          <div class="full"><label>Customer type</label><div class="seg" style="margin-top:4px" id="bType"><button type="button" data-t="Retail" aria-pressed="true">Retail</button><button type="button" data-t="Wholesale" aria-pressed="false">Wholesale</button></div></div>
-        </div>
-        <p class="note" id="bCustInfo" style="margin:8px 0 0"></p>
-        <form id="addForm" class="addrow art">
-          <div class="pick"><label>Product (name, SKU or barcode)<span class="inrow"><input id="bProd" autocomplete="off" placeholder="Tap To Search, Like Pen" enterkeyhint="search"><button class="btn" type="button" id="bScan" title="Scan barcode" aria-label="Scan barcode" style="margin-top:4px">Scan</button><button class="btn" type="button" id="bMic" title="Speak items" aria-label="Speak items" style="margin-top:4px;padding:0 12px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span></label><div class="sug" id="bSug" hidden></div></div>
-          <label>Art No<input id="bArt" autocomplete="off" placeholder="Art No"></label>
-          <label>Qty<span class="stp"><button type="button" id="bQm" aria-label="Less">−</button><input id="bQty" type="number" min="1" value="1" inputmode="numeric"><button type="button" id="bQp" aria-label="More">+</button></span></label>
-          <label>Unit<select id="bUnit"><option value="">Pcs</option></select></label>
-          <button class="btn pri" type="submit">Add</button>
+        <div class="ccard"><span class="av c1" id="bAv" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+          <div class="pick cm"><input id="bCust" autocomplete="off" placeholder="Walk-In Customer" aria-label="Customer"><small id="bCustInfo">Tap To Choose Customer</small><div class="sug" id="bCustSug" hidden></div></div>
+          <div class="seg tsg" id="bType"><button type="button" data-t="Retail" aria-pressed="true">Retail</button><button type="button" data-t="Wholesale" aria-pressed="false">Wholesale</button></div></div>
+        <form id="addForm" class="sbox">
+          <div class="pick"><span class="sic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><input id="bProd" autocomplete="off" placeholder="Search Product, Art No…" enterkeyhint="search" aria-label="Search product"><div class="sug" id="bSug" hidden></div></div>
+          <button class="ib" type="button" id="bScan" title="Scan barcode" aria-label="Scan barcode"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button><button class="ib" type="button" id="bMic" title="Speak items" aria-label="Speak items"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <span class="addhid" hidden><input id="bArt" autocomplete="off"><button type="button" id="bQm">−</button><input id="bQty" type="number" min="1" value="1"><button type="button" id="bQp">+</button><select id="bUnit"><option value="">Pcs</option></select><button type="submit">Add</button></span>
         </form>
-        <div class="scroll"><table id="billTable"><thead><tr><th>#</th><th>Product</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th><th></th></tr></thead><tbody id="bItems"></tbody></table></div>
+        <div class="rec"><div class="rh"><span>Item</span><span>Amount</span></div><div id="bItems"></div></div>
       </div>
       <aside class="sum">
-        <div class="row"><span>Items</span><b id="sItems">0</b></div>
-        <div class="row"><span>Subtotal</span><b id="sSub">Rs 0</b></div>
-        <div class="row"><span>Discount (Rs)</span><input id="bDisc" type="number" min="0" value="0" inputmode="numeric"></div>
+        <div class="row"><span><span id="subLbl">Subtotal</span> · <b id="sItems">0</b> <span id="itLbl">Items</span></span><b id="sSub">Rs 0</b></div>
+        <div class="row" id="discRow"><span>Discount</span><button type="button" class="lnk" id="discAdd">+ Add</button><input id="bDisc" type="number" min="0" value="0" inputmode="numeric" hidden aria-label="Discount"></div>
         <div class="row" id="billTotRow" hidden><span>Current Bill</span><b id="sBill">Rs 0</b></div>
-        <div class="row" id="prevRow" hidden><span id="prevLbl">Previous Pending</span><span style="display:flex;gap:8px;align-items:center"><b id="sPrev" style="white-space:nowrap">Rs 0</b><button class="btn sm" type="button" id="prevView">View</button><button class="btn sm" type="button" id="prevX" aria-label="Remove previous balance" title="Remove previous balance">✕</button></span></div>
-        <div class="row" id="prevPayRow" hidden><span>Received For Previous (Rs)</span><input id="bPrevPaid" type="number" min="0" inputmode="numeric"></div>
-        <button class="btn sm" type="button" id="prevAdd" hidden style="width:100%;margin:2px 0 4px">+ Add Previous Pending (<span id="prevAmt"></span>)</button>
-        <div style="margin-top:6px;font-weight:600" id="totLbl">Total</div>
-        <div class="big" id="sTotal">Rs 0</div>
-        <div class="row"><span id="paidLbl">Paid Now (Rs)</span><input id="bPaid" type="number" min="0" inputmode="numeric"></div>
-        <div class="row"><span>Paid by</span><select id="bMethod" style="width:130px;min-height:36px;background:#fff;color:#1d1d1f;border-color:rgba(0,0,0,.15)"><option>Cash</option><option>JazzCash</option><option>Easypaisa</option><option>Bank</option></select></div>
-        <div class="paybtns" style="flex-wrap:wrap"><button class="btn sm" type="button" id="payFull">Pay Current Bill</button><button class="btn sm" type="button" id="payAll" hidden>Pay All</button><button class="btn sm" type="button" id="payNone">All Udhaar</button></div>
-        <div class="row" id="udRow" hidden><span id="udLbl">Balance Due</span><b id="sUdhaar">Rs 0</b></div>
-        <div id="bWarn" style="font-size:13px;color:#7a1020;font-weight:600"></div>
+        <div class="pvrow" id="prevRow" hidden><span id="prevLbl">Previous Pending</span><span class="pvx"><b id="sPrev">Rs 0</b><button class="btn sm" type="button" id="prevView">View</button><button class="btn sm" type="button" id="prevX" aria-label="Remove previous balance" title="Remove previous balance">✕</button></span></div>
+        <button class="btn sm" type="button" id="prevAdd" hidden style="width:100%;margin:4px 0">+ Add Previous Pending (<span id="prevAmt"></span>)</button>
+        <div class="totrow"><span id="totLbl">Total</span><b class="big" id="sTotal">Rs 0</b></div>
+        <div class="mth" id="bMethods"><button type="button" data-m="Cash" aria-pressed="true">Cash</button><button type="button" data-m="JazzCash" aria-pressed="false">JazzCash</button><button type="button" data-m="Easypaisa" aria-pressed="false">Easypaisa</button><button type="button" data-m="Bank" aria-pressed="false">Bank</button></div>
+        <label class="rcv"><span id="rcvLbl">Received Now (Rs)</span><input id="bRecv" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+        <div class="qk"><button type="button" id="payFull">This Bill</button><button type="button" id="payAll" hidden>All Udhaar Too</button><button type="button" id="payNone">Nothing · Udhaar</button></div>
+        <div class="udrow" id="udRow" hidden><span id="udLbl">Balance Due</span><b id="sUdhaar">Rs 0</b></div>
+        <div id="bWarn" style="font-size:12.5px;color:#b4233a;font-weight:600"></div>
         <button class="btn pri" id="bSave" type="button">Save bill</button>
-        <button class="btn" id="bQuote" type="button" style="width:100%;margin-top:8px">Save As Quotation</button>
-        <button class="btn" id="bClear" type="button" style="width:100%;margin-top:8px">Clear</button>
+        <div hidden><span id="paidLbl"></span><input id="bPaid" type="number"><div id="prevPayRow"><input id="bPrevPaid" type="number"></div><select id="bMethod"><option>Cash</option><option>JazzCash</option><option>Easypaisa</option><option>Bank</option></select></div>
       </aside>
       <div class="bbar" id="bBar" hidden><div><small id="bBarN">0 items</small><b id="bBarT">Rs 0</b></div><span class="bbtns"><button class="btn ghost" type="button" id="bBarGo">Details</button><button class="btn" type="button" id="bBarSave">Save <span aria-hidden="true">✓</span></button></span></div>
     </div>
@@ -1037,11 +1030,68 @@ input,textarea{text-transform:none}
 .qtt td{padding:7px 4px;border-bottom:1px dashed var(--line);text-transform:capitalize}.qtt .n{text-align:end;white-space:nowrap}
 .qtl{display:flex;justify-content:space-between;font-size:13px;padding:3px 4px}.qtl.big{font-size:17px;color:var(--acc);font-weight:800;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px}
 .qtbtns{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
-#bQuote{background:var(--panel);color:var(--acc);border:1px solid var(--acc2)}
+
 .dh-f{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .dh-up{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:99px;padding:5px 10px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
 .dh-up:active{background:rgba(255,255,255,.3)}.dh-up.old{background:#f59e0b}
 .dh-up.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+/* ===== New Bill: receipt style (Design A) ===== */
+.bhead{display:flex;align-items:center;gap:8px;margin:2px 0 10px}.bhead h2{margin:0;flex:1}
+.bmeta{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);white-space:nowrap}.bmeta b{color:var(--ink)}.bmeta .dot{opacity:.6}
+#bDate{max-width:132px;border:0!important;background:transparent!important;padding:0!important;min-height:0!important;width:auto;font:inherit;font-size:12.5px;color:var(--acc);font-weight:600;box-shadow:none!important}
+.bmwrap{position:relative}.bmbtn{font-size:18px;line-height:1;padding:0 10px;min-height:34px;background:var(--panel);border-color:var(--line)}
+.bmenu{position:absolute;right:0;top:40px;z-index:60;background:var(--panel);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:6px;min-width:190px;display:flex;flex-direction:column}
+.bmenu button{background:none;border:0;text-align:start;padding:11px 12px;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}.bmenu button:hover{background:var(--acc2)}.bmenu .danger{color:var(--pink)}
+.ccard{background:var(--panel);border-radius:16px;box-shadow:var(--sh);padding:10px 12px;display:flex;align-items:center;gap:10px}
+.ccard .av{width:38px;height:38px;flex:none}
+.ccard .cm{flex:1;min-width:0;position:relative}
+.ccard #bCust{border:0;background:transparent;padding:0;min-height:0;font-weight:700;font-size:15px;width:100%;box-shadow:none;text-transform:capitalize}
+.ccard #bCust::placeholder{color:var(--ink);opacity:1}
+.ccard #bCustInfo{display:block;font-size:12px;color:var(--mute);margin-top:1px}.ccard #bCustInfo.neg{color:var(--pink);font-weight:600}.ccard #bCustInfo.pos{color:var(--green);font-weight:600}
+.ccard .sug{left:-50px;right:-10px;top:calc(100% + 10px)}
+.seg.tsg{flex:none;display:flex;border-radius:99px;padding:3px;margin:0;width:auto}.seg.tsg button{border-radius:99px;padding:0 10px;min-height:30px;font-size:12px;white-space:nowrap;flex:none}
+.sbox{margin-top:10px;background:var(--panel);border:2px solid var(--acc);border-radius:16px;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 12px}
+.sbox .pick{flex:1;position:relative;display:flex;align-items:center;gap:8px}.sbox .sic{color:var(--mute);display:flex}
+.sbox #bProd{border:0;background:transparent;padding:0;min-height:38px;font-size:15px;box-shadow:none;flex:1;width:100%}
+.sbox .sug{left:-14px;right:-92px;top:calc(100% + 10px)}
+.ib{flex:none;width:40px;height:40px;border-radius:11px;border:0;background:var(--acc2);color:var(--acc);display:grid;place-items:center;cursor:pointer}
+.ib.on,#bMic.on{background:var(--pink);color:#fff}
+.rec{margin-top:12px;background:var(--panel);border-radius:16px;box-shadow:var(--sh);padding:2px 14px 6px}
+.rh{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);padding:10px 0 7px;border-bottom:1px dashed var(--line);text-transform:uppercase;letter-spacing:.05em}
+.bi{display:grid;grid-template-columns:minmax(0,1fr) auto 74px;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.bi:last-child{border-bottom:0}
+.bim{cursor:pointer;min-width:0}.bim b{display:block;font-size:14px;text-transform:capitalize;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bim small{display:block;color:var(--mute);font-size:12px;margin-top:1px}.bim .man{color:#b86e00}.bim .over{display:block;color:var(--pink);font-size:11.5px;font-weight:600}
+.bi .stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:99px;height:32px;overflow:hidden}
+.bi .stp button{width:28px;height:30px;border:0;background:none;color:var(--acc);font-weight:800;font-size:16px;cursor:pointer}
+.bi .stp input{width:34px;border:0;background:none;text-align:center;padding:0;min-height:0;font-weight:700;font-size:14px;box-shadow:none;-moz-appearance:textfield}
+.bi .stp input::-webkit-inner-spin-button{-webkit-appearance:none}
+.bia{text-align:right;font-size:14px;white-space:nowrap}
+.bied{grid-column:1/-1;display:none;gap:8px;align-items:end;background:var(--bg);border-radius:12px;padding:8px 10px;flex-wrap:wrap}
+.bi.open{background:linear-gradient(var(--acc2),var(--acc2)) top/100% 0 no-repeat}.bi.open .bied{display:flex}.bi.open .bim b{color:var(--acc)}
+.bied label{font-size:11.5px;color:var(--mute);display:flex;flex-direction:column;gap:3px}.bied input,.bied select{min-height:36px;width:110px}.bied .del{margin-inline-start:auto}
+.biempty{color:var(--mute);font-size:13px;padding:16px 0;text-align:center}
+#v-bill .sum{background:var(--panel);border-radius:16px;padding:10px 14px 14px}
+#v-bill .sum .row{font-size:13px;padding:4px 0}
+#v-bill .sum .row>span:first-child{color:var(--mute)}#v-bill .sum #sItems{font-weight:400;color:var(--mute)}
+.lnk{background:none;border:0;color:var(--acc);font:inherit;font-weight:600;cursor:pointer;padding:4px 0}
+#bDisc{width:110px!important;min-height:34px!important}
+.pvrow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:light-dark(#fef2f2,#3a1d24);border-radius:10px;padding:6px 6px 6px 10px;margin:4px 0;font-size:13px}
+.pvrow #sPrev{color:var(--pink)}.pvx{display:flex;gap:6px;align-items:center}.pvrow .btn{background:var(--panel)!important;min-height:28px;padding:0 9px}
+.totrow{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px}
+#totLbl{font-weight:700;font-size:14px}#v-bill .sum .big{font-size:26px;margin:0;color:var(--acc)}
+.mth{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.mth button{border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:36px;font:inherit;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;padding:0 2px}
+.mth button[aria-pressed=true]{border-color:var(--acc);background:var(--acc2);color:var(--acc)}
+.rcv{display:flex!important;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;border:1.5px solid var(--acc);border-radius:12px;padding:6px 6px 6px 12px;font-size:12.5px;color:var(--mute)}
+.rcv input::-webkit-inner-spin-button,.rcv input::-webkit-outer-spin-button,#bDisc::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.rcv input,#bDisc{-moz-appearance:textfield}
+.rcv input{width:130px!important;font-size:18px!important;font-weight:700;text-align:right;border:0!important;background:transparent!important;min-height:34px!important;box-shadow:none}
+.qk{display:flex;gap:6px;margin-top:8px}.qk button{flex:1;border:0;border-radius:99px;background:var(--acc2);color:var(--acc);font:inherit;font-size:11.5px;font-weight:600;min-height:32px;cursor:pointer;padding:0 4px}
+.qk button.on{background:var(--acc);color:#fff}
+.udrow{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 12px;border-radius:10px;font-weight:700;font-size:13.5px}
+.udrow.bad{background:light-dark(#fef2f2,#3a1d24);color:var(--pink)}.udrow.ok{background:light-dark(#dcfce7,#16301f);color:var(--green)}
+#v-bill .sum .btn.pri{margin-top:10px;background:#16a34a;min-height:46px;font-size:15px}
+.bbar .btn#bBarSave{background:#22c55e}
 .lwrap2{background:var(--panel);border-radius:14px;box-shadow:var(--sh);overflow:hidden}
 .lwrap2 .lrow{box-shadow:none;border-radius:0;background:transparent}
 .lwrap2 .lrow:active{background:var(--acc2)}
@@ -1109,7 +1159,7 @@ const approved=b=>b.status!=='Pending';   // bills, payments, returns and custom
 const mineWaiting=x=>!!S.token&&x.status==='Pending'&&x.by===S.admin;
 const canDel=x=>isAdmin()||mineWaiting(x);
 const canChange=b=>isAdmin()||(!!S.token&&b.status==='Pending'&&b.by===S.admin);
-const newDraft=(type)=>({customerId:'',customer:'',type:type||'Retail',date:localToday(),items:[],discount:0,paid:null,prevPaid:0,editNo:0,prevOn:true,payMethod:'Cash'});
+const newDraft=(type)=>({customerId:'',customer:'',type:type||'Retail',date:localToday(),items:[],discount:0,paid:null,prevPaid:0,editNo:0,prevOn:true,payMethod:'Cash',cash:0});
 let draft=newDraft();
 /* each logged-in person keeps their own unsaved bill on this device; it is cleared on logout */
 const draftKey=()=>'ss-draft:'+(S.admin||'');
@@ -1450,6 +1500,7 @@ function draftTotals(){const sub=draft.items.reduce((a,it)=>a+num(it.qty)*num(it
   const paid=draft.paid==='full'?total:draft.paid===null?(draft.customerId?0:total):Math.min(total,Math.max(0,num(draft.paid)));
   const prevPaid=prev>0?Math.min(prev,Math.max(0,num(draft.prevPaid))):0;
   return{sub,total,prevAll,prev,grand,paid,prevPaid,due:grand-paid-prevPaid,billDue:Math.max(0,total-paid)}}
+let biOpen=-1,discOpen=false;
 function renderDraft(sm){
   sm=sm||stockMap();
   $('nextNo').textContent=draft.editNo?draft.editNo:(!S.online?peekOffNo():S.loaded?nextBillNo():'—');
@@ -1457,7 +1508,7 @@ function renderDraft(sm){
   $('editBar').hidden=!draft.editNo;$('editLbl').textContent='Editing bill #'+draft.editNo;
   if(document.activeElement!==$('bCust'))$('bCust').value=draft.customer;
   const c=custById(draft.customerId);
-  $('bCustInfo').textContent=c?`Saved customer${c.phone?' · '+c.phone:''}`:(draft.customer?'Walk-in (not saved). Choose or add a saved customer to give udhaar.':'');
+  custCard(c);
   $('bDate').value=draft.date;if(document.activeElement!==$('bDisc'))$('bDisc').value=draft.discount||0;
   for(const b of $('bType').children)b.setAttribute('aria-pressed',b.dataset.t===draft.type);
   const used={};for(const it of draft.items)used[it.sku]=(used[it.sku]||0)+num(it.qty)*fac(it);
@@ -1465,12 +1516,16 @@ function renderDraft(sm){
   const ae=document.activeElement;
   if(!(ae&&(ae.classList.contains('qty')||ae.classList.contains('rate'))))
   $('bItems').innerHTML=draft.items.length?draft.items.map((it,i)=>{const avail=(sm[it.sku]??0)+(editOld[it.sku]||0);const over=sm[it.sku]!==undefined&&used[it.sku]>avail;const P=S.products.find(x=>x.sku===it.sku);const ul=P?unitsOf(P).map(u=>u.name):[];if(it.unit&&!ul.some(n=>n.toLowerCase()===String(it.unit).toLowerCase()))ul.push(it.unit);
-    const usel=ul.length>=1?`<select class="unit" data-ui="${i}" aria-label="Unit">${ul.map(n=>`<option value="${esc(n)}"${n.toLowerCase()===String(it.unit||'').toLowerCase()?' selected':''}>${esc(ucf(n))}</option>`).join('')}</select>`:`<span class="note">${esc(ucf(it.unit||ul[0]||''))}</span>`;
-    return`<tr><td>${i+1}</td><td>${esc(it.name)}${P&&P.artNo?`<small class="ia">Art ${esc(P.artNo)}</small>`:''}${over?`<span class="over">Only ${avail} ${esc(P?baseUnit(P):'')} in stock</span>`:''}</td><td class="n"><span class="qu"><span class="stp"><button type="button" data-qm="${i}" aria-label="Less">−</button><input class="qty" type="number" min="1" value="${num(it.qty)}" data-qi="${i}" aria-label="Quantity"><button type="button" data-qp="${i}" aria-label="More">+</button></span>${usel}</span></td><td class="n"><input class="rate" type="number" min="0" step="any" value="${fmt(it.rate)}" data-ri="${i}" aria-label="Rate"></td><td class="n" style="font-weight:600">${rs(num(it.qty)*num(it.rate))}</td><td class="n"><button class="btn sm del" data-rm="${i}" aria-label="Remove">✕</button></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">Add items above. Rates fill in by themselves; you can change a rate if needed.</td></tr>';
+    const u=esc(ucf(it.unit||ul[0]||'Pcs'));
+    const usel=ul.length>1?`<label>Unit<select class="unit" data-ui="${i}" aria-label="Unit">${ul.map(n=>`<option value="${esc(n)}"${n.toLowerCase()===String(it.unit||'').toLowerCase()?' selected':''}>${esc(ucf(n))}</option>`).join('')}</select></label>`:'';
+    return`<div class="bi${i===biOpen?' open':''}" data-bi="${i}"><div class="bim" role="button" tabindex="0" data-bitog="${i}"><b>${esc(it.name)}</b><small>Rs ${fmt(it.rate)} × ${num(it.qty)} ${u}${P&&P.artNo?' · Art '+esc(P.artNo):''}${it.manual?' · <span class="man">Own Rate</span>':''}</small>${over?`<span class="over">Only ${avail} ${esc(P?baseUnit(P):'')} in stock</span>`:''}</div>
+      <span class="stp"><button type="button" data-qm="${i}" aria-label="Less">−</button><input class="qty" type="number" min="1" value="${num(it.qty)}" data-qi="${i}" aria-label="Quantity"><button type="button" data-qp="${i}" aria-label="More">+</button></span>
+      <b class="bia" data-amt="${i}">${rs(num(it.qty)*num(it.rate))}</b>
+      <div class="bied">${usel}<label>Rate (Rs)<input class="rate" type="number" min="0" step="any" value="${fmt(it.rate)}" data-ri="${i}" aria-label="Rate"></label><button class="btn sm del" type="button" data-rm="${i}">Remove</button></div></div>`}).join(''):`<div class="biempty">Search above and tap a product to add it. Tap again to add one more.</div>`;
   updateTotals();
 }
 function updateTotals(){
-  const t=draftTotals();$('bBarT').textContent=rs(t.total);$('bBarN').textContent=draft.items.length+' Item'+(draft.items.length===1?'':'s')+' · '+(t.billDue>0.5?'Udhaar '+rs(t.billDue):'Paid '+(draft.payMethod&&draft.payMethod!=='Cash'?draft.payMethod:'Cash'));barShow();
+  const t=draftTotals();$('bBarT').textContent=rs(t.grand);$('bBarN').textContent=draft.items.length+' Item'+(draft.items.length===1?'':'s')+' · '+(t.due>0.5?'Udhaar '+rs(t.due):'Paid '+(draft.payMethod&&draft.payMethod!=='Cash'?draft.payMethod:'Cash'));barShow();
   const hasPrev=!!draft.customerId&&Math.abs(t.prevAll)>=0.5;
   $('sItems').textContent=draft.items.length;$('sSub').textContent=rs(t.sub);
   $('prevRow').hidden=!(hasPrev&&draft.prevOn);$('prevAdd').hidden=!(hasPrev&&!draft.prevOn);
@@ -1479,14 +1534,27 @@ function updateTotals(){
   $('totLbl').textContent=hasPrev&&draft.prevOn?'Total Bill':'Total';$('sTotal').textContent=rs(t.grand);
   $('payAll').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);
   $('prevPayRow').hidden=!(hasPrev&&draft.prevOn&&t.prev>0);if(document.activeElement!==$('bPrevPaid'))$('bPrevPaid').value=t.prevPaid?fmt(t.prevPaid):'0';$('bPrevPaid').placeholder='0';
-  $('paidLbl').textContent=hasPrev&&draft.prevOn?'Paid For Current Bill (Rs)':'Paid Now (Rs)';
-  $('bMethod').value=draft.payMethod||'Cash';
+  $('bMethod').value=draft.payMethod||'Cash';for(const b of $('bMethods').children)b.setAttribute('aria-pressed',b.dataset.m===(draft.payMethod||'Cash'));
+  const got=t.paid+t.prevPaid,cash=num(draft.cash);
+  if(document.activeElement!==$('bRecv'))$('bRecv').value=draft.cash>got+0.5?fmt(cash):fmt(got);
+  const qk=draft.paid===0&&!t.prevPaid?'payNone':draft.prevPaid>0&&t.prevPaid>=t.prev-0.5&&t.paid>=t.total-0.5?'payAll':t.paid>=t.total-0.5&&!t.prevPaid?'payFull':'';
+  for(const id of ['payFull','payAll','payNone'])$(id).classList.toggle('on',id===qk);
+  if(document.activeElement!==$('bDisc')&&!num(draft.discount))discOpen=false;
+  $('itLbl').textContent=draft.items.length===1?'Item':'Items';
+  if(document.activeElement!==$('bDisc')){const dz=num(draft.discount)>0;$('bDisc').hidden=!dz&&!discOpen;$('discAdd').hidden=dz||discOpen}
   if(document.activeElement!==$('bPaid'))$('bPaid').value=draft.paid===null?'0':fmt(t.paid);
   $('bPaid').placeholder='0';
-  $('udRow').hidden=Math.abs(t.due)<=0.5;$('udLbl').textContent=t.due<0?'Advance Left':draft.customerId?'Balance Due (Khata)':'Udhaar On Current Bill';$('sUdhaar').textContent=rs(Math.abs(t.due));
+  const chg=cash>got+0.5&&got>=t.grand-0.5?cash-got:0;
+  $('udRow').hidden=!draft.items.length;$('udRow').className='udrow '+(chg?'ok':Math.abs(t.due)<=0.5?'ok':t.due<0?'ok':'bad');
+  $('udLbl').textContent=chg?'Change To Return':Math.abs(t.due)<=0.5?'Fully Paid':t.due<0?'Advance Left':draft.customerId?'Balance Due (Khata)':'Udhaar On Current Bill';$('sUdhaar').textContent=rs(chg||Math.abs(t.due));
   $('bWarn').textContent=t.billDue>0&&!draft.customerId?'For udhaar, choose or add a saved customer above.':'';
 }
-function setCustomer(c){draft.prevOn=true;draft.prevPaid=0;draft.paid=null;if(c){draft.customerId=c.id;draft.customer=c.name;draft.type=c.type}else{draft.customerId='';draft.customer=''}
+function custCard(c){const pa=c?prevBalance(c.id,draft.editNo):0,ci=$('bCustInfo'),av=$('bAv');
+  ci.className=c&&pa>0.5?'neg':c&&pa<-0.5?'pos':'';
+  ci.textContent=c?(pa>0.5?'Udhaar '+rs(pa):pa<-0.5?'Advance '+rs(-pa):'Khata Customer'+(c.phone?' · '+c.phone:'')):(draft.customer?'Walk-In · Not Saved':'Tap To Choose Customer');
+  if(c){av.className='av '+avc(c.name);av.textContent=inits(c.name)}else if(!av.querySelector('svg')){av.className='av c1';av.innerHTML=AV_ICON}}
+const AV_ICON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+function setCustomer(c){draft.prevOn=true;draft.prevPaid=0;draft.paid=null;draft.cash=0;if(c){draft.customerId=c.id;draft.customer=c.name;draft.type=c.type}else{draft.customerId='';draft.customer=''}
   $('bCust').value=draft.customer;
   for(const it of draft.items){if(it.manual)continue;const p=S.products.find(x=>x.sku===it.sku);if(p)it.rate=rateFor(p,draft.type,it.unit)}
   saveDraft();renderDraft()}
@@ -1608,17 +1676,28 @@ function addItem(p,q,unit){const u=unitOf(p,unit);const ex=draft.items.find(it=>
 function fillUnitSel(p){const sel=$('bUnit'),keep=sel.value;if(!p){sel.innerHTML='<option value="">Pcs</option>';return}
   const l=unitsOf(p);sel.innerHTML=l.map(u=>`<option value="${esc(u.name)}">${esc(ucf(u.name))}</option>`).join('');
   if(l.some(u=>u.name===keep))sel.value=keep}
-$('bCust').addEventListener('input',e=>{draft.customer=e.target.value;const c=custById(draft.customerId);if(c&&c.name!==draft.customer)draft.customerId='';saveDraft();updateTotals();$('bCustInfo').textContent=''});
+$('bCust').addEventListener('input',e=>{draft.customer=e.target.value;const c=custById(draft.customerId);if(c&&c.name!==draft.customer)draft.customerId='';saveDraft();updateTotals();custCard(custById(draft.customerId))});
 $('bDate').addEventListener('change',e=>{draft.date=e.target.value||localToday();saveDraft()});
 $('bDisc').addEventListener('input',e=>{draft.discount=Math.max(0,num(e.target.value));saveDraft();updateTotals()});
 $('bPaid').addEventListener('input',e=>{draft.paid=e.target.value===''?null:Math.max(0,num(e.target.value));saveDraft();updateTotals()});
 $('bMethod').addEventListener('change',e=>{draft.payMethod=e.target.value;saveDraft()});
-$('payFull').addEventListener('click',()=>{draft.paid='full';saveDraft();updateTotals()});
-$('payAll').addEventListener('click',()=>{draft.paid='full';draft.prevPaid=Math.max(0,draftTotals().prev);saveDraft();updateTotals()});
+$('bMethods').addEventListener('click',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;draft.payMethod=m;saveDraft();updateTotals()});
+/* one box for money received: first pays this bill, the rest goes to the old udhaar; more than everything = change to give back */
+$('bRecv').addEventListener('input',e=>{const v=e.target.value;if(v===''){draft.paid=null;draft.prevPaid=0;draft.cash=0}else{const r=Math.max(0,num(v)),t=draftTotals();
+  draft.paid=Math.min(r,t.total);draft.prevPaid=t.prev>0?Math.min(t.prev,Math.max(0,r-t.total)):0;draft.cash=r}saveDraft();updateTotals()});
+$('discAdd').addEventListener('click',()=>{discOpen=true;$('discAdd').hidden=true;$('bDisc').hidden=false;$('bDisc').focus();$('bDisc').select()});
+$('bDisc').addEventListener('blur',()=>{if(!num(draft.discount)){discOpen=false;updateTotals()}});
+/* ⋮ menu on the bill page */
+const bmOpen=o=>{$('bMenu').hidden=!o;$('bMore').setAttribute('aria-expanded',o?'true':'false')};
+$('bMore').addEventListener('click',e=>{e.stopPropagation();bmOpen($('bMenu').hidden)});
+document.addEventListener('click',e=>{if(!$('bMenu').hidden&&!e.target.closest('#bMenu,#bMore'))bmOpen(false)});
+$('bMenu').addEventListener('click',()=>setTimeout(()=>bmOpen(false),0));
+$('payFull').addEventListener('click',()=>{draft.cash=0;draft.prevPaid=0;draft.paid='full';saveDraft();updateTotals()});
+$('payAll').addEventListener('click',()=>{draft.cash=0;draft.paid='full';draft.prevPaid=Math.max(0,draftTotals().prev);saveDraft();updateTotals()});
 $('bPrevPaid').addEventListener('input',e=>{draft.prevPaid=Math.max(0,num(e.target.value));saveDraft();updateTotals()});
 $('prevX').addEventListener('click',()=>{draft.prevOn=false;draft.prevPaid=0;saveDraft();updateTotals()});
 $('prevAdd').addEventListener('click',()=>{draft.prevOn=true;saveDraft();updateTotals()});
-$('payNone').addEventListener('click',()=>{draft.paid=0;draft.prevPaid=0;saveDraft();updateTotals()});
+$('payNone').addEventListener('click',()=>{draft.cash=0;draft.paid=0;draft.prevPaid=0;saveDraft();updateTotals()});
 $('bType').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;draft.type=t;for(const it of draft.items){if(it.manual)continue;const p=S.products.find(x=>x.sku===it.sku);if(p)it.rate=rateFor(p,t,it.unit)}fillUnitSel(findP($('bProd').value));saveDraft();renderDraft()});
 $('addForm').addEventListener('submit',e=>{e.preventDefault();const p=findP($('bProd').value);const q=Math.max(1,Math.round(num($('bQty').value)));
   if(!p){flash('Product not found. Pick it from the list.',true);return}
@@ -1627,14 +1706,16 @@ $('bProd').addEventListener('input',()=>{const p=findP($('bProd').value);fillUni
 $('bItems').addEventListener('input',e=>{const qi=e.target.dataset.qi,ri=e.target.dataset.ri;
   if(qi!==undefined)draft.items[qi].qty=Math.max(1,Math.round(num(e.target.value)));
   else if(ri!==undefined){draft.items[ri].rate=Math.max(0,num(e.target.value));draft.items[ri].manual=true}else return;
-  const i=qi??ri;saveDraft();e.target.closest('tr').cells[4].textContent=rs(draft.items[i].qty*draft.items[i].rate);updateTotals()});
+  const i=qi??ri;saveDraft();const a=$('bItems').querySelector(`[data-amt="${i}"]`);if(a)a.textContent=rs(draft.items[i].qty*draft.items[i].rate);updateTotals()});
 $('bItems').addEventListener('change',e=>{const ui=e.target.dataset.ui;
   if(ui!==undefined){const it=draft.items[ui],p=S.products.find(x=>x.sku===it.sku);if(!p)return;const u=unitOf(p,e.target.value);
     it.unit=u.name;it.factor=u.factor;it.rate=rateFor(p,draft.type,u.name);it.manual=false;it.cost=0;saveDraft();renderDraft();return}
   if(e.target.dataset.qi!==undefined||e.target.dataset.ri!==undefined){e.target.blur();renderDraft()}});
 $('bItems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.qp!==undefined||d.qm!==undefined){const it=draft.items[Number(d.qp??d.qm)];if(!it)return;it.qty=Math.max(1,Math.round(num(it.qty))+(d.qp!==undefined?1:-1));saveDraft();renderDraft();return}
-  if(d.rm===undefined)return;draft.items.splice(Number(d.rm),1);saveDraft();renderDraft()});
+  if(d.rm===undefined)return;draft.items.splice(Number(d.rm),1);biOpen=-1;saveDraft();renderDraft()});
+$('bItems').addEventListener('click',e=>{const t=e.target.closest('[data-bitog]');if(!t)return;const i=Number(t.dataset.bitog);biOpen=biOpen===i?-1:i;renderDraft()});
+$('bItems').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.bitog!==undefined){e.preventDefault();e.target.click()}});
 /* ☰ header menu */
 function menuOpen(o){$('hMenu').hidden=!o;$('menuBtn').setAttribute('aria-expanded',o?'true':'false')}
 $('menuBtn').addEventListener('click',e=>{e.stopPropagation();menuOpen($('hMenu').hidden)});
@@ -1728,15 +1809,16 @@ function picker(inp,box,getList,rowHtml,onPick,onEnterExact){
     else if(e.key==='Escape')box.hidden=true});
   box.addEventListener('pointerdown',e=>e.preventDefault());
   box.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)choose(Number(b.dataset.i))});
-  inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,150));
+  let bt=0;inp.addEventListener('blur',()=>{clearTimeout(bt);bt=setTimeout(()=>box.hidden=true,150)});inp.addEventListener('focus',()=>clearTimeout(bt));inp.addEventListener('input',()=>clearTimeout(bt));
 }
 const prodList=q=>[...S.products].filter(p=>!q||p.name.toLowerCase().includes(q)||String(p.aliases||'').includes(q)||p.sku.toLowerCase().includes(q)||String(p.artNo||'').toLowerCase().includes(q)||String(p.category).toLowerCase().includes(q)||String(p.barcode).toLowerCase()===q).sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.localeCompare(b.name)).slice(0,30);
 /* search list: just the product name and its code (STN-001); stock, units and price are not mixed in */
 const prodRow=()=>p=>`<span><b>${esc(p.name)}</b><small>${esc(p.sku)}${p.artNo?' · Art '+esc(p.artNo):''}</small></span>`;
 /* Stock In list: also shows how much is in stock now */
 const prodRowStock=p=>{const s=num(stockMap()[p.sku]);return`<span><b>${esc(p.name)}</b><small>${esc(p.sku)}${p.artNo?' · Art '+esc(p.artNo):''} · <span style="color:${s<=0?'var(--pink)':s<=num(p.reorder)?'light-dark(#b86e00,#ffb347)':'var(--green)'}">In stock ${s} ${esc(baseUnit(p))}</span></small></span>`};
-picker($('bProd'),$('bSug'),prodList,prodRow(p=>rateFor(p,draft.type)),p=>{$('bProd').value=p.name+' ('+p.sku+')';$('bArt').value=p.artNo||'';fillUnitSel(p);$('bQty').focus();$('bQty').select()},
-  v=>{const p=byBarcode(v);if(p&&p.barcode&&p.barcode.toLowerCase()===v.toLowerCase()){beep(true);$('bProd').value='';addItem(p,Math.max(1,Math.round(num($('bQty').value))));$('bQty').value=1;return true}return false});
+picker($('bProd'),$('bSug'),prodList,prodRow(p=>rateFor(p,draft.type)),p=>{$('bProd').value='';addItem(p,1);setTimeout(()=>$('bProd').focus(),0)},
+  v=>{const p=byBarcode(v);if(p&&p.barcode&&p.barcode.toLowerCase()===v.toLowerCase()){beep(true);$('bProd').value='';addItem(p,Math.max(1,Math.round(num($('bQty').value))));$('bQty').value=1;return true}
+    const a=v&&byArt(v);if(a&&String(a.artNo).toLowerCase()===v.toLowerCase()){$('bProd').value='';addItem(a,1);return true}return false});
 /* Stock In: the unit it came in (Pcs or the pack), price of that unit, supplier and what was paid */
 /* new purchase price of 1 piece = average of the stock already there and the new stock (same as the server) */
 const avgPiece=(p,newPiece,newPcs)=>{const st=Math.max(0,num(stockMap()[p.sku])),op=r2(num(p.purchase));return st>0&&op>0&&newPcs>0?r2((st*op+newPcs*newPiece)/(st+newPcs)):r2(newPiece)};
@@ -2532,6 +2614,7 @@ const UR_WORDS={
 'Each extra unit needs a name and how many main units it contains.':'ہر یونٹ کا نام اور اس میں بنیادی یونٹ کی تعداد لکھیں۔','Unit names must be different.':'یونٹ کے نام الگ الگ ہونے چاہئیں۔'
 };
 Object.assign(UR_WORDS,{'To collect':'لینا ہے','Settled':'برابر','No phone':'فون نہیں','+ New Bill':'+ نیا بل','+ Add Customer':'+ کسٹمر شامل کریں','On this phone · not sent yet':'اس فون پر · ابھی نہیں بھیجا','No bills found.':'کوئی بل نہیں ملا۔','No bills yet.':'ابھی کوئی بل نہیں۔','Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804','Like 804':'مثلاً 804','Tap To Search, Like Pen':'تلاش کے لیے ٹیپ کریں، مثلاً pen','Like Rubber, Mitane Wala':'مثلاً ربڑ، مٹانے والا'});
+Object.assign(UR_WORDS,{'Item':'آئٹم','Amount':'رقم','Search Product, Art No…':'پروڈکٹ یا آرٹ نمبر تلاش کریں','Walk-In Customer':'عام کسٹمر','Tap To Choose Customer':'کسٹمر چننے کے لیے دبائیں','Item':'آئٹم','Walk-In · Not Saved':'عام کسٹمر · محفوظ نہیں','Khata Customer':'کھاتے والا کسٹمر','+ Add':'+ شامل کریں','Received Now (Rs)':'ابھی ملے (روپے)','This Bill':'صرف یہ بل','All Udhaar Too':'سارا ادھار بھی','Nothing · Udhaar':'کچھ نہیں · ادھار','Fully Paid':'پورا ادا','Change To Return':'واپس کرنے ہیں','Clear Bill':'بل صاف کریں','Remove':'ہٹائیں','Rate (Rs)':'ریٹ (روپے)','Own Rate':'اپنا ریٹ','Items':'آئٹمز','Easypaisa':'ایزی پیسہ','Search above and tap a product to add it. Tap again to add one more.':'اوپر تلاش کریں اور پروڈکٹ پر دبائیں۔ دوبارہ دبانے سے ایک اور شامل ہو جائے گا۔'});
 Object.assign(UR_WORDS,{'A quotation only shows prices. Stock and khata do not change. It is kept on this phone only.':'کوٹیشن صرف قیمتیں دکھاتی ہے۔ اسٹاک اور کھاتہ نہیں بدلتا۔ یہ صرف اسی فون پر رہتی ہے۔','Received':'وصول','Open Supplier':'سپلائر کھولیں','Details':'تفصیل','Quotations':'کوٹیشنز','Quotation':'کوٹیشن','Make Bill':'بل بنائیں','Send On WhatsApp':'واٹس ایپ پر بھیجیں','Save As Quotation':'کوٹیشن محفوظ کریں','Open':'کھلی','Billed':'بل بن گیا','Not Billed Yet':'ابھی بل نہیں بنا','Tap To Refresh':'تازہ کرنے کے لیے دبائیں','Data updated.':'ڈیٹا تازہ ہو گیا۔','Updating…':'تازہ ہو رہا ہے…','Udhaar · 30+ Days Quiet':'ادھار · 30+ دن سے خاموش','+ Add Product':'+ پروڈکٹ شامل کریں','Search Customer Or Q-Number':'کسٹمر یا کیو نمبر تلاش کریں','No quotations yet.':'ابھی کوئی کوٹیشن نہیں۔','No quotation matches.':'کوئی کوٹیشن نہیں ملی۔','Loss':'نقصان','Purchase':'قیمت خرید','Stock Value':'اسٹاک ویلیو'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
