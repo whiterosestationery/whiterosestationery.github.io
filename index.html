@@ -169,6 +169,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
 
   <!-- DASHBOARD -->
   <section class="view" id="v-dashboard">
+    <div class="ordban admin-only" id="ordBan" hidden><span class="obi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span><span class="obt"><b>Friday Order List</b><small id="ordBanN"></small></span><button type="button" class="btn sm pri" id="ordBanGo">View List</button><button type="button" class="obx" id="ordBanX" aria-label="Hide for today">✕</button></div>
     <div class="dhero">
       <div class="dh-t"><span>Today's sales</span><span id="todayLbl"></span></div>
       <b class="dh-v" id="kSales">Rs 0</b>
@@ -299,7 +300,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   <!-- QUOTATIONS: kept on this phone -->
   <section class="view" id="v-quotes">
     <div class="h2row"><h2>Quotations</h2><span class="note" id="qCount"></span></div>
-    <p class="note" style="margin:-4px 0 12px">A quotation only shows prices. Stock and khata do not change. It is kept on this phone only.</p>
+    <p class="note" style="margin:-4px 0 12px">A quotation only shows prices. Stock and khata do not change. Every phone of the shop can see it.</p>
     <div class="tools"><input id="qSearch" type="search" placeholder="Search Customer Or Q-Number"><select id="qStat"><option value="">All</option><option value="open">Not Billed Yet</option><option value="billed">Billed</option></select></div>
     <div class="llist" id="qBody"></div>
   </section>
@@ -388,15 +389,20 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
       </div>
       <button class="btn pri sisave" type="submit">Add Stock ✓</button>
     </form>
-    <form id="adjForm" class="form card admin-only" style="margin-bottom:16px" hidden>
-      <div class="pick full"><label>Product<input id="adjProd" autocomplete="off" placeholder="Tap To Search"></label><div class="sug" id="adjSug" hidden></div></div>
-      <div><label>Change</label><div class="seg" id="adjDir" style="margin-top:4px"><button type="button" data-d="-1" aria-pressed="true">− Less</button><button type="button" data-d="1" aria-pressed="false">+ More</button></div></div>
-      <label><span id="adjQtyL">Quantity (Pcs)</span><input id="adjQty" type="number" min="1" inputmode="numeric"></label>
-      <label>Reason<select id="adjReason"><option>Damaged</option><option>Lost</option><option>Count Correction</option><option>Used In Shop</option><option>Other</option></select></label>
-      <label>Date<input id="adjDate" type="date"></label>
-      <label>Note<input id="adjNote" autocomplete="off"></label>
-      <p class="note full" id="adjInfo" style="margin:0"></p>
-      <div style="align-self:end"><button class="btn pri" type="submit">Save adjust</button></div>
+    <form id="adjForm" class="sif admin-only" hidden>
+      <div class="sicard">
+        <div class="sbox"><div class="pick"><span class="sic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><input id="adjProd" autocomplete="off" placeholder="Search Product, Art No…" aria-label="Product"><div class="sug" id="adjSug" hidden></div></div></div>
+        <div class="seg adjseg" id="adjDir"><button type="button" data-d="-1" aria-pressed="true">− Less</button><button type="button" data-d="1" aria-pressed="false">+ More</button></div>
+        <div class="sigrid">
+          <div class="sfl"><span class="lbl" id="adjQtyL">Quantity (Pcs)</span><span class="sistp"><button type="button" id="adjQm" aria-label="Less">−</button><input id="adjQty" type="number" min="1" inputmode="numeric" placeholder="0" aria-label="Quantity"><button type="button" id="adjQp" aria-label="More">+</button></span></div>
+          <label class="sfl"><span class="lbl">Date</span><input id="adjDate" type="date"></label>
+        </div>
+        <div class="sfl"><span class="lbl">Reason</span><div class="rchips" id="adjRc"><button type="button" data-r="Damaged" class="on">Damaged</button><button type="button" data-r="Lost">Lost</button><button type="button" data-r="Count Correction">Count Correction</button><button type="button" data-r="Used In Shop">Used In Shop</button><button type="button" data-r="Other">Other</button></div>
+          <select id="adjReason" hidden><option>Damaged</option><option>Lost</option><option>Count Correction</option><option>Used In Shop</option><option>Other</option></select></div>
+        <label class="sfl"><span class="lbl">Note</span><input id="adjNote" autocomplete="off" placeholder="Optional"></label>
+        <div class="adjres" id="adjInfo" hidden></div>
+      </div>
+      <button class="btn pri sisave" type="submit">Save Adjust ✓</button>
     </form>
     <div class="llist" id="siBody"></div>
   </section>
@@ -673,6 +679,18 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
   <p class="note" id="listErr" style="color:var(--red)"></p>
   <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save</button></div>
 </form></dialog>
+
+<dialog id="dOrder" class="sheet"><div>
+  <div class="shead"><h3>Order List</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="sbody">
+    <p class="note" style="margin:0 0 10px">Products at or below their reorder level. Change the quantity, untick what you don't need, then send it on WhatsApp.</p>
+    <div id="ordBody"></div>
+  </div>
+  <div class="sfoot qtbtns">
+    <button class="btn" type="button" id="ordCopy">Copy</button>
+    <button class="btn wa" type="button" id="ordSend">Send On WhatsApp</button>
+  </div>
+</div></dialog>
 
 <dialog id="dQuote" class="sheet"><div>
   <div class="shead"><h3 id="qtTitle">Quotation</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
@@ -1124,7 +1142,7 @@ input,textarea{text-transform:none}
 .sfl input{min-height:44px}
 .sistp{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;height:44px;background:var(--bg);overflow:hidden}.sistp input{width:56px;border:0!important;background:transparent!important;text-align:center;min-height:0!important;padding:0!important;font-size:17px;font-weight:700;box-shadow:none;-moz-appearance:textfield}.sistp input::-webkit-inner-spin-button{-webkit-appearance:none}
 .siu{min-height:44px;border-radius:12px;font-weight:700;color:var(--acc);text-transform:capitalize}
-.sbox input#siProd{border:0;background:transparent;padding:0;min-height:38px;font-size:15px;box-shadow:none;flex:1;width:100%}
+.sbox input#siProd,.sbox input#adjProd{border:0;background:transparent;padding:0;min-height:38px;font-size:15px;box-shadow:none;flex:1;width:100%}
 .sistp button{width:34px;height:42px;border:0;background:none;color:var(--acc);font-weight:800;font-size:18px;cursor:pointer}
 .rsin{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding-left:12px;height:44px}
 .rsin i{font-style:normal;color:var(--mute);font-weight:600;font-size:13px}.rsin input{border:0!important;background:transparent!important;min-height:42px!important;font-size:16px;font-weight:700;box-shadow:none;width:100%;padding-left:6px}
@@ -1138,6 +1156,21 @@ input,textarea{text-transform:none}
 .ccard.flat #siSup{border:0;background:transparent;padding:0;min-height:0;font-weight:700;font-size:15px;width:100%;box-shadow:none;text-transform:capitalize}
 .ccard.flat #siSup::placeholder{color:var(--ink);opacity:1}.ccard.flat #siSupInfo{display:block;font-size:12px;color:var(--mute)}
 #siPaidL .rcv{margin-top:0}#siPaidL .qk{margin-top:8px}#siPaidL .udrow{margin-top:8px}
+.adjseg{margin:0!important}.adjseg button{min-height:40px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}.rchips button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.rchips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.adjres{background:var(--bg);border-radius:12px;padding:8px 12px}.adjres .ar{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}.adjres .ar span{color:var(--mute)}.adjres .neg{color:var(--pink)}.adjres .pos{color:var(--green)}.adjres .loss b{color:var(--pink)}
+.ordban{display:flex;align-items:center;gap:10px;background:#fff7e6;border:1.5px solid #f59e0b;border-radius:16px;padding:10px 10px 10px 12px;margin-bottom:12px}
+.ordban .obi{flex:none;width:40px;height:40px;border-radius:12px;background:#fef3c7;color:#b45309;display:grid;place-items:center}
+.ordban .obt{flex:1;min-width:0;display:flex;flex-direction:column}.ordban .obt b{font-size:14px}.ordban .obt small{font-size:12px;color:var(--mute)}
+.ordban .obx{border:0;background:none;color:var(--mute);font-size:16px;width:28px;height:28px;cursor:pointer}
+#ordOpen{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto}
+.ordg{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding:12px 2px 6px}
+.ordr{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:12px;box-shadow:var(--sh);padding:8px 10px;margin-bottom:6px}.ordr.off{opacity:.45}
+.ordc{flex:1;min-width:0;display:flex!important;align-items:center;gap:10px;cursor:pointer}.ordc input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+.ordn{min-width:0;display:flex;flex-direction:column}.ordn>b{font-size:13.5px;text-transform:capitalize}.ordn small{font-size:11.5px;color:var(--mute)}.ordn .neg{color:var(--pink)}
+.ordq{height:36px!important;flex:none}.ordq input{width:40px!important;font-size:15px!important}.ordq button{width:28px!important;height:34px!important}
+.ordu{flex:none;width:48px;font-size:12px;font-weight:700;color:var(--acc);text-transform:capitalize}
 .sisave{min-height:48px;font-size:15px;background:#16a34a!important;border-radius:14px}
 #v-stock-in .ccard .sug{left:-50px;right:-10px}
 /* ===== More sheet ===== */
@@ -1303,14 +1336,14 @@ const NAV=[
 ];
 $('nav').innerHTML=NAV.map(([k,l,s,m,ic])=>`<a href="#${k}" class="${m?'m':''}">${svg(ic)}<span class="lg">${l}</span><span class="sm">${s}</span></a>`).join('')+`<a href="#more" class="more m">${svg('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>')}<span class="sm">More</span></a>`;
 /* More sheet: pages in coloured groups */
-const MORE_D={quotes:'Price Estimates For Customers',payments:'Money Received From Khata',returns:'Items Brought Back',products:'Names, Rates, Art No',stock:'How Much Is In The Shop','stock-in':'Maal Received From Suppliers',suppliers:'Who We Buy From, What We Owe',expenses:'Tea, Bills, Rent, Salary',cash:'Count The Galla Every Evening',reports:'Sale, Profit, Top Items',history:'Who Changed What',settings:'Shop Name, Users, PIN'};
-const MORE_G=[['Sale',['quotes','payments','returns'],'g1'],['Stock',['products','stock','stock-in','suppliers'],'g2'],['Money',['expenses','cash','reports'],'g3'],['Other',['history','settings'],'g4']];
+const MORE_D={quotes:'Price Estimates For Customers',payments:'Money Received From Khata',returns:'Items Brought Back',products:'Names, Rates, Art No',stock:'How Much Is In The Shop','stock-in':'Maal Received From Suppliers',order:'Low Stock List · Send On WhatsApp',suppliers:'Who We Buy From, What We Owe',expenses:'Tea, Bills, Rent, Salary',cash:'Count The Galla Every Evening',reports:'Sale, Profit, Top Items',history:'Who Changed What',settings:'Shop Name, Users, PIN'};
+const MORE_G=[['Sale',['quotes','payments','returns'],'g1'],['Stock',['products','stock','stock-in','order','suppliers'],'g2'],['Money',['expenses','cash','reports'],'g3'],['Other',['history','settings'],'g4']];
 {const rest=NAV.filter(n=>!n[3]).map(n=>n[0]).filter(k=>!MORE_G.some(g=>g[1].includes(k)));if(rest.length)MORE_G[3][1].push(...rest);
- const by=Object.fromEntries(NAV.map(n=>[n[0],n]));
+ const by=Object.fromEntries(NAV.map(n=>[n[0],n]));by.order=['order','Order List','Order List',0,'<path d="M9 5h10M9 12h10M9 19h10"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>'];
  $('moreList').innerHTML=MORE_G.map(([t,ks,c])=>`<div class="mgrp"><div class="mgrid">${ks.filter(k=>by[k]).map(k=>{const[,l,,,ic]=by[k];return`<a href="#${k}" data-go="${k}" class="mt mr ${c}"><span class="mi">${svg(ic)}</span><span class="mlw"><span class="ml">${l}</span><small>${MORE_D[k]||''}</small></span><span class="mch">›</span></a>`}).join('')}</div></div>`).join('')}
 const views=NAV.map(n=>n[0]);
 let cur='dashboard';
-function route(v){if(v==='more'){document.querySelectorAll('#moreList .mt').forEach(a=>a.classList.toggle('on',a.dataset.go===cur));$('dMore').showModal();return}
+function route(v){if(v==='dashboard')setTimeout(ordBanner,0);if(v==='more'){document.querySelectorAll('#moreList .mt').forEach(a=>a.classList.toggle('on',a.dataset.go===cur));$('dMore').showModal();return}
   cur=views.includes(v)?v:'dashboard';
   for(const x of views)$('v-'+x).classList.toggle('on',x===cur);
   const inMore=!NAV.find(n=>n[0]===cur)[3];
@@ -1320,7 +1353,7 @@ function route(v){if(v==='more'){document.querySelectorAll('#moreList .mt').forE
   if(cur==='history')loadHistory();
   scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();route(a.getAttribute('href').slice(1))});
-$('moreList').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$('dMore').close();route(a.dataset.go)});
+$('moreList').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$('dMore').close();if(a.dataset.go==='order'){openOrder();return}route(a.dataset.go)});
 addEventListener('hashchange',()=>route(location.hash.slice(1)));
 
 /* ---------- render ---------- */
@@ -1329,7 +1362,7 @@ function render(){
   $('storeName').textContent=S.store.name||'White Rose';
   $('todayLbl').textContent=nice(t);
   const tb=S.bills.filter(b=>approved(b)&&b.date===t),mb=S.bills.filter(b=>approved(b)&&String(b.date).startsWith(mo));
-  const td=calc(t,t);
+  const td=calc(t,t);ordBanner();
   $('kSales').textContent=rs(td.netSales);$('kBills').textContent=tb.length+' bill'+(tb.length===1?'':'s');
   $('kProfit').textContent=rs(td.net);$('kProfit').classList.toggle('neg',td.net<0);
   const tDue=tb.reduce((a,b)=>a+billDue(b),0);$('kTodayDue').textContent=rs(tDue);$('kCash').textContent=rs(Math.max(0,tb.reduce((a,b)=>a+num(b.total),0)-tDue));
@@ -1828,31 +1861,42 @@ $('bSave').addEventListener('click',async()=>{
   const payload={no:draft.editNo||0,customerId:draft.customerId,customer:draft.customer,type:draft.type,date:draft.date,discount:draft.discount,paid:t.paid,prev:draft.customerId&&draft.prevOn?t.prevAll:null,prevPaid:t.prevPaid,payMethod:draft.payMethod||'Cash',items:draft.items.map(it=>({sku:it.sku,qty:it.qty,rate:it.rate,cost:it.cost||0,unit:it.unit||'',factor:fac(it)}))};
   const bill=await write('saveBill',[payload],null);
   btn.disabled=false;btn.textContent='Save bill';
-  if(bill&&bill.no&&draft.fromQuote){const q=QUOTES.find(x=>x.no===draft.fromQuote);if(q){q.billNo=String(bill.no);saveQuotes()}}
+  if(bill&&bill.no&&draft.fromQuote){const fq=draft.fromQuote;if(fq.startsWith('L:')){const q=LQ.find(x=>'L:'+x.no===fq);if(q){q.billNo=String(bill.no);saveQuotes()}}else{const q=(S.quotes||[]).find(x=>x.no===fq);if(q)q.billNo=String(bill.no);call('quoteBilled',S.token,fq,String(bill.no)).catch(()=>{})}}
   if(bill&&bill.no){flash('Bill #'+bill.no+(draft.editNo?' updated.':' saved.')+(bill.status==='Pending'?' It will go into the khata after an admin approves it.':''));draft=newDraft(draft.editNo?'Retail':draft.type);saveDraft();
     S.bills=S.bills.filter(b=>b.no!==bill.no).concat([bill]);render();openInv(bill.no)}
 });
 
-/* ---------- Quotations (saved on this phone only; stock and khata do not change) ---------- */
-const QK='ss-quotes';let QUOTES=[];try{QUOTES=JSON.parse(lsGet(QK)||'[]')||[]}catch(e){QUOTES=[]}
-const saveQuotes=()=>lsSet(QK,JSON.stringify(QUOTES));
+/* ---------- Quotations: kept in the Google Sheet so every phone sees them (stock and khata do not change).
+   Made without internet, or before the new Code.gs: kept on this phone (LQ) and sent to the Sheet later. ---------- */
+const QK='ss-quotes';let LQ=[];try{LQ=JSON.parse(lsGet(QK)||'[]')||[]}catch(e){LQ=[]}
+const saveQuotes=()=>lsSet(QK,JSON.stringify(LQ));
+const qKey=q=>(q.local?'L:':'')+q.no;
+const allQuotes=()=>[...(S.quotes||[]),...LQ.map(q=>({...q,local:true}))];
+let qSyncing=false;
+async function syncQuotes(){if(qSyncing||!LQ.length||!S.qServer||!S.online||!S.token)return;qSyncing=true;let n=0;
+  try{for(const q of [...LQ]){const r=await call('saveQuote',S.token,{customerId:q.customerId,customer:q.customer,type:q.type,date:q.date,discount:q.discount,items:q.items,note:q.note||''});
+      if(q.billNo)await call('quoteBilled',S.token,r.no,q.billNo);(S.quotes=S.quotes||[]).push({...r,billNo:q.billNo||''});LQ=LQ.filter(x=>x!==q);saveQuotes();n++}}
+  catch(e){}finally{qSyncing=false}if(n){flash(n+' quotation(s) from this phone sent to the Google Sheet.');renderQuotes()}}
 const qItemsTotal=q=>(q.items||[]).reduce((a,it)=>a+num(it.qty)*num(it.rate),0);
 function quoteMoney(q,l){const T=s=>rt(s,l),sub=qItemsTotal(q),out=[];if(num(q.discount)){out.push([T('Subtotal'),rs(sub)]);out.push([T('Discount'),'− '+rs(q.discount)])}out.push([T('Total'),rs(sub-num(q.discount)),'big']);return out}
 let qtCur=null;
-$('bQuote').addEventListener('click',()=>{
+$('bQuote').addEventListener('click',async()=>{
   if(!draft.items.length){flash('Add at least one item first.',true);return}
-  const n=QUOTES.reduce((a,q)=>Math.max(a,num(String(q.no).replace(/\D/g,''))),0)+1,sub=draft.items.reduce((a,it)=>a+num(it.qty)*num(it.rate),0);
+  const n=LQ.reduce((a,q)=>Math.max(a,num(String(q.no).replace(/\D/g,''))),0)+1,sub=draft.items.reduce((a,it)=>a+num(it.qty)*num(it.rate),0);
   const q={no:'Q-'+n,at:Date.now(),by:S.admin||'',customerId:draft.customerId,customer:draft.customer||'Walk-in customer',type:draft.type,date:draft.date,discount:Math.min(sub,num(draft.discount)),
     items:draft.items.map(it=>({sku:it.sku,name:it.name,qty:num(it.qty),rate:num(it.rate),unit:it.unit||'',factor:fac(it)}))};
-  q.total=sub-q.discount;QUOTES.push(q);saveQuotes();draft=newDraft(draft.type);saveDraft();render();flash('Quotation '+q.no+' saved. Nothing changed in stock or khata.');openQuote(q.no)});
+  q.total=sub-q.discount;let key;
+  if(S.qServer&&S.online&&S.token){try{const r=await call('saveQuote',S.token,{...q,no:''});(S.quotes=S.quotes||[]).push(r);key=r.no}catch(e){if(!e.net)return writeErr(e)}}
+  if(!key){q.no='P-'+(LQ.reduce((a,x)=>Math.max(a,num(String(x.no).replace(/\D/g,''))),0)+1);LQ.push(q);saveQuotes();key='L:'+q.no}
+  draft=newDraft(draft.type);saveDraft();render();flash('Quotation '+(key.startsWith('L:')?key.slice(2)+' saved on this phone (sent to the Sheet when online)':key+' saved')+'. Nothing changed in stock or khata.');openQuote(key)});
 function renderQuotes(){if(!$('qBody'))return;const q=$('qSearch').value.trim().toLowerCase(),f=$('qStat').value;
-  const list=[...QUOTES].filter(x=>(!q||String(x.customer).toLowerCase().includes(q)||String(x.no).toLowerCase().includes(q))&&(!f||(f==='billed'?!!x.billNo:!x.billNo))).sort((a,b)=>num(b.at)-num(a.at));
-  $('qCount').textContent=QUOTES.length+' quotation'+(QUOTES.length===1?'':'s');
-  $('qBody').innerHTML=list.length?list.map(x=>{const n=(x.items||[]).length;return`<button type="button" class="lrow" data-quote="${esc(x.no)}"><span class="av ${avc(x.customer)}">${esc(inits(x.customer))}</span><span class="lm"><b>${esc(x.customer)}</b><small>${esc(x.no)} · ${esc(plainDate(x.date))} · ${n} Item${n===1?'':'s'}</small></span><span class="la"><b>${rs(x.total)}</b>${x.billNo?`<span class="pill ok">Bill #${esc(x.billNo)}</span>`:'<span class="pill pend">Open</span>'}</span></button>`}).join('')
-    :emptyBox(QUOTES.length?'No quotation matches.':'No quotations yet.',QUOTES.length?'':'<a class="btn pri staff-only" href="#bill">+ New Bill</a>')}
+  const QS=allQuotes(),list=QS.filter(x=>(!q||String(x.customer).toLowerCase().includes(q)||String(x.no).toLowerCase().includes(q))&&(!f||(f==='billed'?!!x.billNo:!x.billNo))).sort((a,b)=>num(b.at)-num(a.at));
+  $('qCount').textContent=QS.length+' quotation'+(QS.length===1?'':'s');
+  $('qBody').innerHTML=list.length?list.map(x=>{const n=(x.items||[]).length;return`<button type="button" class="lrow" data-quote="${esc(qKey(x))}"><span class="av ${avc(x.customer)}">${esc(inits(x.customer))}</span><span class="lm"><b>${esc(x.customer)}</b><small>${esc(x.no)}${x.local?' · <span class="wt">This Phone</span>':''}${x.by?' · '+esc(x.by):''} · ${esc(plainDate(x.date))} · ${n} Item${n===1?'':'s'}</small></span><span class="la"><b>${rs(x.total)}</b>${x.billNo?`<span class="pill ok">Bill #${esc(x.billNo)}</span>`:'<span class="pill pend">Open</span>'}</span></button>`}).join('')
+    :emptyBox(QS.length?'No quotation matches.':'No quotations yet.',QS.length?'':'<a class="btn pri staff-only" href="#bill">+ New Bill</a>')}
 ['qSearch','qStat'].forEach(id=>$(id).addEventListener('input',renderQuotes));
 $('qBody').addEventListener('click',e=>{const b=e.target.closest('[data-quote]');if(b)openQuote(b.dataset.quote)});
-function openQuote(no){const q=QUOTES.find(x=>String(x.no)===String(no));if(!q){flash('Quotation '+no+' not found.',true);return}qtCur=q;
+function openQuote(no){const q=allQuotes().find(x=>qKey(x)===String(no))||allQuotes().find(x=>String(x.no)===String(no));if(!q){flash('Quotation '+no+' not found.',true);return}qtCur=q;
   $('qtTitle').textContent='Quotation '+q.no;$('qtMsg').textContent='';resetConfirm($('qtDel'),'Delete');
   const sub=qItemsTotal(q);
   $('qtBody').innerHTML=`<div class="qtmeta"><span>Customer<br><b>${esc(q.customer)}</b></span><span style="text-align:end">Date<br><b>${esc(plainDate(q.date))}</b></span></div>
@@ -1870,11 +1914,41 @@ $('qtShare').addEventListener('click',async()=>{const q=qtCur;if(!q)return;$('qt
 $('qtImg').addEventListener('click',async()=>{const q=qtCur;if(!q)return;try{saveBlob(await receiptBlob({...q,quote:true}),'Quotation-'+q.no+'.png');$('qtMsg').textContent='Image saved to your Downloads.'}catch(e){$('qtMsg').textContent='Could not save the image.'}});
 $('qtBill').addEventListener('click',()=>{const q=qtCur;if(!q)return;
   if(draft.items.length&&!confirm('New Bill already has items. Replace them with this quotation?'))return;
-  draft={...newDraft(q.type),customerId:q.customerId||'',customer:q.customer==='Walk-in customer'?'':q.customer,discount:num(q.discount),fromQuote:q.no,
+  draft={...newDraft(q.type),customerId:q.customerId||'',customer:q.customer==='Walk-in customer'?'':q.customer,discount:num(q.discount),fromQuote:qKey(q),
     items:(q.items||[]).filter(it=>S.products.some(p=>p.sku===it.sku)).map(it=>({sku:it.sku,name:it.name,qty:num(it.qty),rate:num(it.rate),unit:it.unit||'',factor:num(it.factor)||1,manual:true}))};
   const gone=(q.items||[]).length-draft.items.length;
   saveDraft();$('dQuote').close();route('bill');renderDraft();flash('Quotation '+q.no+' is in New Bill. Check it, then Save Bill.'+(gone?' '+gone+' item(s) no longer exist and were left out.':''))});
-$('qtDel').addEventListener('click',e=>{const q=qtCur;if(!q)return;confirm2(e.target,'Delete',()=>{QUOTES=QUOTES.filter(x=>x.no!==q.no);saveQuotes();$('dQuote').close();renderQuotes();flash('Quotation '+q.no+' deleted.')})});
+$('qtDel').addEventListener('click',e=>{const q=qtCur;if(!q)return;confirm2(e.target,'Delete',async()=>{if(q.local){LQ=LQ.filter(x=>x.no!==q.no);saveQuotes()}else{if(!(await write('deleteQuote',[q.no],null)))return;S.quotes=(S.quotes||[]).filter(x=>x.no!==q.no)}$('dQuote').close();renderQuotes();flash('Quotation '+q.no+' deleted.')})});
+
+/* ---------- Order list: products that are low, grouped by the supplier they came from last ---------- */
+function orderItems(){const sm=stockMap(),last={};
+  for(const x of [...S.stockin].sort((a,b)=>String(a.date).localeCompare(b.date)||num(a.at)-num(b.at)))if(x.supplierId)last[x.sku]=x.supplierId;
+  return S.products.filter(p=>approved(p)&&num(sm[p.sku])<=num(p.reorder)&&num(p.reorder)>0).map(p=>{const st=num(sm[p.sku]),need=Math.max(1,2*num(p.reorder)-st);
+    const pk=(p.units||[]).find(u=>num(u.factor)>1);const unit=pk?pk.name:baseUnit(p),f=pk?num(pk.factor):1;
+    return {p,st,unit,f,qty:Math.max(1,Math.ceil(need/f)),sup:last[p.sku]||'',on:true}}).sort((a,b)=>supName(a.sup).localeCompare(supName(b.sup))||a.p.name.localeCompare(b.p.name))}
+const supName=id=>id?(S.suppliers.find(x=>x.id===id)?.name||'Other'):'~';
+let ORD=[];
+function openOrder(){ORD=orderItems();renderOrder();$('dOrder').showModal()}
+function renderOrder(){if(!ORD.length){$('ordBody').innerHTML=emptyBox('Everything is in stock. Nothing to order.');$('ordSend').disabled=$('ordCopy').disabled=true;return}
+  $('ordSend').disabled=$('ordCopy').disabled=false;let h='',g=null;
+  ORD.forEach((o,i)=>{const sn=o.sup?supName(o.sup):'No Supplier Yet';if(sn!==g){h+=`<div class="ordg">${esc(sn)}</div>`;g=sn}
+    h+=`<div class="ordr${o.on?'':' off'}"><label class="ordc"><input type="checkbox" data-oc="${i}"${o.on?' checked':''}><span class="ordn"><b>${esc(o.p.name)}</b><small>In Stock <b class="neg">${o.st} ${esc(baseUnit(o.p))}</b> · Reorder At ${num(o.p.reorder)}</small></span></label>
+      <span class="sistp ordq"><button type="button" data-om="${i}" aria-label="Less">−</button><input type="number" min="1" value="${o.qty}" data-oq="${i}" aria-label="Quantity"><button type="button" data-op="${i}" aria-label="More">+</button></span><span class="ordu">${esc(ucf(o.unit))}</span></div>`});
+  $('ordBody').innerHTML=h}
+$('ordBody').addEventListener('click',e=>{const t=e.target,m=t.dataset.om,pl=t.dataset.op;if(m!==undefined){ORD[m].qty=Math.max(1,ORD[m].qty-1);renderOrder()}if(pl!==undefined){ORD[pl].qty++;renderOrder()}});
+$('ordBody').addEventListener('change',e=>{const t=e.target;if(t.dataset.oc!==undefined){ORD[t.dataset.oc].on=t.checked;t.closest('.ordr').classList.toggle('off',!t.checked)}if(t.dataset.oq!==undefined)ORD[t.dataset.oq].qty=Math.max(1,Math.round(num(t.value)))});
+function orderText(){const on=ORD.filter(o=>o.on);let t=`*${S.store.name||'Shop'}*\nOrder List · ${plainDate(localToday())}\n`,g=null;
+  for(const o of on){const sn=o.sup?supName(o.sup):'Other';if(sn!==g){t+=`\n*${sn}*\n`;g=sn}t+=`• ${o.p.name}${o.p.artNo?' (Art '+o.p.artNo+')':''} — ${o.qty} ${ucf(o.unit)}\n`}
+  return t+`\nTotal ${on.length} item${on.length===1?'':'s'}`}
+const ordSentKey=()=>'ss-ord-'+localToday();
+$('ordSend').addEventListener('click',()=>{if(!ORD.some(o=>o.on)){flash('Tick at least one item.',true);return}lsSet(ordSentKey(),'1');ordBanner();$('dOrder').close();window.open('https://wa.me/?text='+encodeURIComponent(orderText()),'_blank','noopener')});
+$('ordCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(orderText());flash('Order list copied. Paste it in WhatsApp.')}catch(e){flash('Could not copy.',true)}});
+$('ordBanGo').addEventListener('click',openOrder);
+$('ordBanX').addEventListener('click',()=>{lsSet(ordSentKey(),'x');ordBanner()});
+/* every Friday from 10:00 the owner sees a reminder on Home until the list is sent or hidden */
+function ordBanner(){const d=new Date(),n=S.loaded?orderItems().length:0,show=d.getDay()===5&&d.getHours()>=10&&n>0&&!lsGet(ordSentKey())&&isAdmin();
+  $('ordBan').hidden=!show;if(show)$('ordBanN').textContent=n+' product'+(n===1?' is':'s are')+' low · Send the order on WhatsApp'}
+setInterval(ordBanner,60000);
 
 /* ---------- pickers ---------- */
 /* keep a suggestion list above the phone keyboard and the bottom bar, so the last items can be reached by scrolling */
@@ -2452,7 +2526,7 @@ async function flush(){
   if(sent)flash(sent+' saved item(s) sent to the Google Sheet.');
   netStatus();return sent}
 
-function setData(d){for(const k of['products','stockin','bills','customers','payments','returns','expenses','suppliers','supplierPayments','supplierBills','adjustments','closings'])S[k]=d[k]||[];S.store=d.store||S.store;S.today=d.today||localToday()}
+function setData(d){for(const k of['products','stockin','bills','customers','payments','returns','expenses','suppliers','supplierPayments','supplierBills','adjustments','closings','quotes'])S[k]=d[k]||[];S.qServer=Array.isArray(d.quotes);S.store=d.store||S.store;S.today=d.today||localToday()}
 async function fromCache(){try{const c=await IDB.get('data');if(c&&c.d&&!S.loaded){setData(c.d);S.today=localToday();S.dataAt=c.at;S.loaded=true;S.cache=true;applyLocal();render()}}catch(e){}netStatus()}
 let loading=false;
 async function load(){
@@ -2460,7 +2534,7 @@ async function load(){
   try{if(S.token&&OB.length&&!S.needLogin)await flush();
     const d=await call('getData');setData(d);S.loaded=true;S.online=true;S.cache=false;S.dataAt=Date.now();
     IDB.set('data',{d,at:S.dataAt}).catch(()=>{});
-    applyLocal();if($('banner').dataset.err){$('banner').dataset.err='';flash('')}render();sendLearned()}
+    applyLocal();if($('banner').dataset.err){$('banner').dataset.err='';flash('')}render();sendLearned();syncQuotes()}
   catch(e){
     if(e.net){S.online=false;if(!S.loaded)await fromCache();
       if(!S.loaded){$('banner').dataset.err='1';flash('No internet, and no data saved on this phone yet. Open the app once with internet.',true)}
@@ -2652,12 +2726,16 @@ $('siBody').addEventListener('click',e=>{const id=e.target.dataset.delsi,ad=e.ta
 let adjDirV=-1;
 picker($('adjProd'),$('adjSug'),prodList,prodRow(),p=>{$('adjProd').value=p.name+' ('+p.sku+')';adjInfo();$('adjQty').focus()});
 $('adjDir').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.d;if(!d)return;adjDirV=Number(d);for(const b of $('adjDir').children)b.setAttribute('aria-pressed',b.dataset.d===d);adjInfo()});
-function adjInfo(){const p=findP($('adjProd').value),q=num($('adjQty').value);$('adjQtyL').textContent='Quantity ('+(p?baseUnit(p):'Pcs')+')';
-  $('adjInfo').textContent=p?'In stock now: '+(stockMap()[p.sku]??0)+' '+baseUnit(p)+(q>0?' → after: '+((stockMap()[p.sku]??0)+adjDirV*q)+(adjDirV<0?' · loss '+rs(q*num(p.purchase)):''):''):''}
+function adjInfo(){const p=findP($('adjProd').value),q=num($('adjQty').value),bu=p?esc(baseUnit(p)):'Pcs';$('adjQtyL').textContent='Quantity ('+(p?baseUnit(p):'Pcs')+')';
+  const now=p?num(stockMap()[p.sku]):0,aft=now+adjDirV*q;$('adjInfo').hidden=!p;
+  $('adjInfo').innerHTML=p?`<div class="ar"><span>In Stock Now</span><b>${now} ${bu}</b></div>${q>0?`<div class="ar"><span>After Save</span><b class="${aft<now?'neg':'pos'}">${aft} ${bu}</b></div>${adjDirV<0?`<div class="ar loss"><span>Loss (At Cost)</span><b>${rs(q*num(p.purchase))}</b></div>`:''}`:''}`:''}
+$('adjQm').addEventListener('click',()=>{$('adjQty').value=Math.max(1,num($('adjQty').value)-1);adjInfo()});
+$('adjQp').addEventListener('click',()=>{$('adjQty').value=num($('adjQty').value)+1;adjInfo()});
+$('adjRc').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;$('adjReason').value=b.dataset.r;for(const x of $('adjRc').children)x.classList.toggle('on',x===b)});
 ['adjProd','adjQty'].forEach(id=>$(id).addEventListener('input',adjInfo));
 $('adjForm').addEventListener('submit',async e=>{e.preventDefault();const p=findP($('adjProd').value);if(!p){flash('Product not found. Pick it from the list.',true);return}
   const q=Math.round(num($('adjQty').value));if(q<=0){flash('Enter a quantity.',true);return}
-  if(await write('addAdjust',[{sku:p.sku,qty:adjDirV*q,reason:$('adjReason').value,date:$('adjDate').value||localToday(),note:$('adjNote').value.trim()}],'Stock adjusted.')){$('adjProd').value='';$('adjQty').value='';$('adjNote').value='';adjInfo()}});
+  if(await write('addAdjust',[{sku:p.sku,qty:adjDirV*q,reason:$('adjReason').value,date:$('adjDate').value||localToday(),note:$('adjNote').value.trim()}],'Stock adjusted.')){$('adjProd').value='';$('adjQty').value='';$('adjNote').value='';$('adjReason').value='Damaged';for(const x of $('adjRc').children)x.classList.toggle('on',x.dataset.r==='Damaged');adjInfo()}});
 ['blSearch','blType','blStat','blDate'].forEach(id=>$(id).addEventListener('input',renderBills));
 $('exDate').value=localToday();
 $('exForm').addEventListener('submit',async e=>{e.preventDefault();const d={date:$('exDate').value,category:$('exCat').value.trim(),amount:num($('exAmt').value),note:$('exNote').value.trim()};
@@ -2717,8 +2795,8 @@ const UR_WORDS={
 'Each extra unit needs a name and how many main units it contains.':'ہر یونٹ کا نام اور اس میں بنیادی یونٹ کی تعداد لکھیں۔','Unit names must be different.':'یونٹ کے نام الگ الگ ہونے چاہئیں۔'
 };
 Object.assign(UR_WORDS,{'To collect':'لینا ہے','Settled':'برابر','No phone':'فون نہیں','+ New Bill':'+ نیا بل','+ Add Customer':'+ کسٹمر شامل کریں','On this phone · not sent yet':'اس فون پر · ابھی نہیں بھیجا','No bills found.':'کوئی بل نہیں ملا۔','No bills yet.':'ابھی کوئی بل نہیں۔','Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804','Like 804':'مثلاً 804','Tap To Search, Like Pen':'تلاش کے لیے ٹیپ کریں، مثلاً pen','Like Rubber, Mitane Wala':'مثلاً ربڑ، مٹانے والا'});
-Object.assign(UR_WORDS,{'Goes into this bill now · Owner will approve':'ابھی اس بل میں آئے گی · مالک منظور کرے گا','Product approved.':'پروڈکٹ منظور ہو گئی۔','Add New Product':'نئی پروڈکٹ شامل کریں','Name, rate and stock · Goes into this bill':'نام، ریٹ اور اسٹاک · اسی بل میں آئے گی','Only the owner can add products':'صرف مالک پروڈکٹ شامل کر سکتا ہے','Add New Customer':'نیا کسٹمر شامل کریں','Name and phone for khata':'کھاتے کے لیے نام اور فون','Name and phone for khata · Owner will approve':'کھاتے کے لیے نام اور فون · مالک منظور کرے گا','New customer added to this bill.':'نیا کسٹمر اس بل میں شامل ہو گیا۔','New customer added to this bill. Owner will approve the customer; you can save the bill now.':'نیا کسٹمر اس بل میں شامل ہو گیا۔ مالک کسٹمر کو منظور کرے گا، آپ بل ابھی محفوظ کر سکتے ہیں۔','Price Estimates For Customers':'کسٹمر کے لیے قیمت کا اندازہ','Money Received From Khata':'کھاتے سے ملے پیسے','Items Brought Back':'واپس آیا مال','Names, Rates, Art No':'نام، ریٹ، آرٹ نمبر','How Much Is In The Shop':'دکان میں کتنا مال ہے','Maal Received From Suppliers':'سپلائر سے آیا مال','Who We Buy From, What We Owe':'کس سے خریدتے ہیں، کتنا دینا ہے','Tea, Bills, Rent, Salary':'چائے، بل، کرایہ، تنخواہ','Count The Galla Every Evening':'ہر شام گلہ گنیں','Sale, Profit, Top Items':'سیل، منافع، زیادہ بکنے والی چیزیں','Who Changed What':'کس نے کیا بدلا','Shop Name, Users, PIN':'دکان کا نام، یوزر، پن','Sale':'سیل','Money':'پیسے','Other':'دیگر','Supplier (Optional)':'سپلائر (اختیاری)','Tap To Choose Supplier':'سپلائر چننے کے لیے دبائیں','Paid Now (Rs)':'ابھی ادا (روپے)','Paid Full':'پورا ادا','Paid In Full':'پورا ادا','Add Stock ✓':'اسٹاک شامل کریں ✓','Optional':'اختیاری','Date':'تاریخ','Note':'نوٹ','Amount':'رقم','Search Product, Art No…':'پروڈکٹ یا آرٹ نمبر تلاش کریں','Walk-In Customer':'عام کسٹمر','Tap To Choose Customer':'کسٹمر چننے کے لیے دبائیں','Item':'آئٹم','Walk-In · Not Saved':'عام کسٹمر · محفوظ نہیں','Khata Customer':'کھاتے والا کسٹمر','+ Add':'+ شامل کریں','Received Now (Rs)':'ابھی ملے (روپے)','This Bill':'صرف یہ بل','All Udhaar Too':'سارا ادھار بھی','Nothing · Udhaar':'کچھ نہیں · ادھار','Fully Paid':'پورا ادا','Change To Return':'واپس کرنے ہیں','Clear Bill':'بل صاف کریں','Remove':'ہٹائیں','Rate (Rs)':'ریٹ (روپے)','Own Rate':'اپنا ریٹ','Items':'آئٹمز','Easypaisa':'ایزی پیسہ','Search above and tap a product to add it. Tap again to add one more.':'اوپر تلاش کریں اور پروڈکٹ پر دبائیں۔ دوبارہ دبانے سے ایک اور شامل ہو جائے گا۔'});
-Object.assign(UR_WORDS,{'A quotation only shows prices. Stock and khata do not change. It is kept on this phone only.':'کوٹیشن صرف قیمتیں دکھاتی ہے۔ اسٹاک اور کھاتہ نہیں بدلتا۔ یہ صرف اسی فون پر رہتی ہے۔','Received':'وصول','Open Supplier':'سپلائر کھولیں','Details':'تفصیل','Quotations':'کوٹیشنز','Quotation':'کوٹیشن','Make Bill':'بل بنائیں','Send On WhatsApp':'واٹس ایپ پر بھیجیں','Save As Quotation':'کوٹیشن محفوظ کریں','Open':'کھلی','Billed':'بل بن گیا','Not Billed Yet':'ابھی بل نہیں بنا','Tap To Refresh':'تازہ کرنے کے لیے دبائیں','Data updated.':'ڈیٹا تازہ ہو گیا۔','Updating…':'تازہ ہو رہا ہے…','Udhaar · 30+ Days Quiet':'ادھار · 30+ دن سے خاموش','+ Add Product':'+ پروڈکٹ شامل کریں','Search Customer Or Q-Number':'کسٹمر یا کیو نمبر تلاش کریں','No quotations yet.':'ابھی کوئی کوٹیشن نہیں۔','No quotation matches.':'کوئی کوٹیشن نہیں ملی۔','Loss':'نقصان','Purchase':'قیمت خرید','Stock Value':'اسٹاک ویلیو'});
+Object.assign(UR_WORDS,{'Low Stock List · Send On WhatsApp':'کم اسٹاک کی لسٹ · واٹس ایپ پر بھیجیں','Order List':'آرڈر لسٹ','Friday Order List':'جمعہ کی آرڈر لسٹ','View List':'لسٹ دیکھیں','Copy':'کاپی','No Supplier Yet':'ابھی کوئی سپلائر نہیں','Everything is in stock. Nothing to order.':'سب اسٹاک میں ہے۔ کچھ منگوانے کی ضرورت نہیں۔',"Products at or below their reorder level. Change the quantity, untick what you don't need, then send it on WhatsApp.":'وہ پروڈکٹس جو ری آرڈر لیول تک یا اس سے کم ہیں۔ تعداد بدلیں، جو نہیں چاہیے اس کا نشان ہٹائیں، پھر واٹس ایپ پر بھیجیں۔','In Stock Now':'ابھی اسٹاک','After Save':'محفوظ کرنے کے بعد','Loss (At Cost)':'نقصان (قیمت خرید پر)','Save Adjust ✓':'ایڈجسٹ محفوظ کریں ✓','This Phone':'یہ فون','Goes into this bill now · Owner will approve':'ابھی اس بل میں آئے گی · مالک منظور کرے گا','Product approved.':'پروڈکٹ منظور ہو گئی۔','Add New Product':'نئی پروڈکٹ شامل کریں','Name, rate and stock · Goes into this bill':'نام، ریٹ اور اسٹاک · اسی بل میں آئے گی','Only the owner can add products':'صرف مالک پروڈکٹ شامل کر سکتا ہے','Add New Customer':'نیا کسٹمر شامل کریں','Name and phone for khata':'کھاتے کے لیے نام اور فون','Name and phone for khata · Owner will approve':'کھاتے کے لیے نام اور فون · مالک منظور کرے گا','New customer added to this bill.':'نیا کسٹمر اس بل میں شامل ہو گیا۔','New customer added to this bill. Owner will approve the customer; you can save the bill now.':'نیا کسٹمر اس بل میں شامل ہو گیا۔ مالک کسٹمر کو منظور کرے گا، آپ بل ابھی محفوظ کر سکتے ہیں۔','Price Estimates For Customers':'کسٹمر کے لیے قیمت کا اندازہ','Money Received From Khata':'کھاتے سے ملے پیسے','Items Brought Back':'واپس آیا مال','Names, Rates, Art No':'نام، ریٹ، آرٹ نمبر','How Much Is In The Shop':'دکان میں کتنا مال ہے','Maal Received From Suppliers':'سپلائر سے آیا مال','Who We Buy From, What We Owe':'کس سے خریدتے ہیں، کتنا دینا ہے','Tea, Bills, Rent, Salary':'چائے، بل، کرایہ، تنخواہ','Count The Galla Every Evening':'ہر شام گلہ گنیں','Sale, Profit, Top Items':'سیل، منافع، زیادہ بکنے والی چیزیں','Who Changed What':'کس نے کیا بدلا','Shop Name, Users, PIN':'دکان کا نام، یوزر، پن','Sale':'سیل','Money':'پیسے','Other':'دیگر','Supplier (Optional)':'سپلائر (اختیاری)','Tap To Choose Supplier':'سپلائر چننے کے لیے دبائیں','Paid Now (Rs)':'ابھی ادا (روپے)','Paid Full':'پورا ادا','Paid In Full':'پورا ادا','Add Stock ✓':'اسٹاک شامل کریں ✓','Optional':'اختیاری','Date':'تاریخ','Note':'نوٹ','Amount':'رقم','Search Product, Art No…':'پروڈکٹ یا آرٹ نمبر تلاش کریں','Walk-In Customer':'عام کسٹمر','Tap To Choose Customer':'کسٹمر چننے کے لیے دبائیں','Item':'آئٹم','Walk-In · Not Saved':'عام کسٹمر · محفوظ نہیں','Khata Customer':'کھاتے والا کسٹمر','+ Add':'+ شامل کریں','Received Now (Rs)':'ابھی ملے (روپے)','This Bill':'صرف یہ بل','All Udhaar Too':'سارا ادھار بھی','Nothing · Udhaar':'کچھ نہیں · ادھار','Fully Paid':'پورا ادا','Change To Return':'واپس کرنے ہیں','Clear Bill':'بل صاف کریں','Remove':'ہٹائیں','Rate (Rs)':'ریٹ (روپے)','Own Rate':'اپنا ریٹ','Items':'آئٹمز','Easypaisa':'ایزی پیسہ','Search above and tap a product to add it. Tap again to add one more.':'اوپر تلاش کریں اور پروڈکٹ پر دبائیں۔ دوبارہ دبانے سے ایک اور شامل ہو جائے گا۔'});
+Object.assign(UR_WORDS,{'A quotation only shows prices. Stock and khata do not change. Every phone of the shop can see it.':'کوٹیشن صرف قیمتیں دکھاتی ہے۔ اسٹاک اور کھاتہ نہیں بدلتا۔ دکان کے سب فون اسے دیکھ سکتے ہیں۔','Received':'وصول','Open Supplier':'سپلائر کھولیں','Details':'تفصیل','Quotations':'کوٹیشنز','Quotation':'کوٹیشن','Make Bill':'بل بنائیں','Send On WhatsApp':'واٹس ایپ پر بھیجیں','Save As Quotation':'کوٹیشن محفوظ کریں','Open':'کھلی','Billed':'بل بن گیا','Not Billed Yet':'ابھی بل نہیں بنا','Tap To Refresh':'تازہ کرنے کے لیے دبائیں','Data updated.':'ڈیٹا تازہ ہو گیا۔','Updating…':'تازہ ہو رہا ہے…','Udhaar · 30+ Days Quiet':'ادھار · 30+ دن سے خاموش','+ Add Product':'+ پروڈکٹ شامل کریں','Search Customer Or Q-Number':'کسٹمر یا کیو نمبر تلاش کریں','No quotations yet.':'ابھی کوئی کوٹیشن نہیں۔','No quotation matches.':'کوئی کوٹیشن نہیں ملی۔','Loss':'نقصان','Purchase':'قیمت خرید','Stock Value':'اسٹاک ویلیو'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
