@@ -1131,14 +1131,27 @@ input,textarea{text-transform:none}
 .udrow.bad{background:light-dark(#fef2f2,#3a1d24);color:var(--pink)}.udrow.ok{background:light-dark(#dcfce7,#16301f);color:var(--green)}
 #v-bill .sum .btn.pri{margin-top:10px;background:#16a34a;min-height:46px;font-size:15px}
 .bbar .btn#bBarSave{background:#22c55e}
+#dUdhaar .lnk{text-decoration:none;color:var(--ink);font-weight:600}#dUdhaar .lnk:hover{color:var(--acc)}
+/* ===== Web: one clean bar ===== */
+@media(min-width:701px){
+  .top{padding-top:12px!important;padding-bottom:4px!important}
+  .top h1{font-size:24px!important;letter-spacing:-.01em}
+  nav{flex-wrap:nowrap!important;gap:2px!important;padding-bottom:10px!important;overflow-x:auto}
+  nav a:not(.pc):not(.more){display:none!important}
+  nav a.more{display:flex!important}nav a.more .lg{display:inline}nav a.more .sm{display:none}
+  nav a{font-size:14px!important;padding:6px 14px!important;border-radius:99px!important;min-height:34px!important;font-weight:600}
+  nav a.more.cur{background:#fff;color:#1d4ed8}
+  .qa a{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 10px;font-size:13.5px}
+  .qa a svg{flex:none;margin:0!important}
+  .dhero{padding:18px 22px!important}
+}
 /* ===== Desktop / web ===== */
 @media(min-width:701px){
-  .top{position:relative;justify-content:center;padding-left:56px;padding-right:56px}
-  .top h1{flex:0 1 auto!important;text-align:center}
-  .top .menubtn{position:absolute;right:0;top:50%;transform:translateY(-35%)}
-  nav{justify-content:center}
+  .top{justify-content:flex-start}
+  .top h1{flex:1 1 auto!important;text-align:left}
+  nav{justify-content:flex-start;margin-left:-14px}
+  nav a:not(.cur):hover{background:rgba(255,255,255,.14)}
   .dhero .dh-r{max-width:none}
-  #dUdhaar .lnk{text-decoration:none;color:var(--ink);font-weight:600}#dUdhaar .lnk:hover{color:var(--acc)}
   /* New Bill: one line per item on a wide screen */
   .bi{grid-template-columns:minmax(0,1fr) auto 96px!important;row-gap:0!important}
   .bim{display:block!important;grid-column:1!important}.bim small{margin-top:1px!important}
@@ -1353,7 +1366,8 @@ const NAV=[
  ['history','History','History',0,'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
  ['settings','Settings','Settings',0,'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>']
 ];
-$('nav').innerHTML=NAV.map(([k,l,s,m,ic])=>`<a href="#${k}" class="${m?'m':''}">${svg(ic)}<span class="lg">${l}</span><span class="sm">${s}</span></a>`).join('')+`<a href="#more" class="more m">${svg('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>')}<span class="sm">More</span></a>`;
+const PCK=['dashboard','bill','bills','customers','products','stock','stock-in','reports'];   // pages shown in the top bar on a computer; the rest are under More
+$('nav').innerHTML=NAV.map(([k,l,s,m,ic])=>`<a href="#${k}" class="${m?'m':''}${PCK.includes(k)?' pc':''}">${svg(ic)}<span class="lg">${l}</span><span class="sm">${s}</span></a>`).join('')+`<a href="#more" class="more m">${svg('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>')}<span class="sm">More</span><span class="lg">More ▾</span></a>`;
 /* More sheet: pages in coloured groups */
 const MORE_D={quotes:'Price Estimates For Customers',payments:'Money Received From Khata',returns:'Items Brought Back',products:'Names, Rates, Art No',stock:'How Much Is In The Shop','stock-in':'Maal Received From Suppliers',order:'Low Stock List · Send On WhatsApp',suppliers:'Who We Buy From, What We Owe',expenses:'Tea, Bills, Rent, Salary',cash:'Count The Galla Every Evening',reports:'Sale, Profit, Top Items',history:'Who Changed What',settings:'Shop Name, Users, PIN'};
 const MORE_G=[['Sale',['quotes','payments','returns'],'g1'],['Stock',['products','stock','stock-in','order','suppliers'],'g2'],['Money',['expenses','cash','reports'],'g3'],['Other',['history','settings'],'g4']];
@@ -1362,7 +1376,7 @@ const MORE_G=[['Sale',['quotes','payments','returns'],'g1'],['Stock',['products'
  $('moreList').innerHTML=MORE_G.map(([t,ks,c])=>`<div class="mgrp"><div class="mgrid">${ks.filter(k=>by[k]).map(k=>{const[,l,,,ic]=by[k];return`<a href="#${k}" data-go="${k}" class="mt mr ${c}"><span class="mi">${svg(ic)}</span><span class="mlw"><span class="ml">${l}</span><small>${MORE_D[k]||''}</small></span><span class="mch">›</span></a>`}).join('')}</div></div>`).join('')}
 const views=NAV.map(n=>n[0]);
 let cur='dashboard';
-function route(v){if(v==='dashboard')setTimeout(ordBanner,0);if(v==='more'){document.querySelectorAll('#moreList .mt').forEach(a=>a.classList.toggle('on',a.dataset.go===cur));$('dMore').showModal();return}
+function route(v){if(v==='dashboard')setTimeout(ordBanner,0);if(v!=='more')document.querySelector('nav a.more')?.classList.toggle('cur',!PCK.includes(v));if(v==='more'){document.querySelectorAll('#moreList .mt').forEach(a=>a.classList.toggle('on',a.dataset.go===cur));$('dMore').showModal();return}
   cur=views.includes(v)?v:'dashboard';
   for(const x of views)$('v-'+x).classList.toggle('on',x===cur);
   const inMore=!NAV.find(n=>n[0]===cur)[3];
