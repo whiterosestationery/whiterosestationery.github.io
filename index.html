@@ -1131,6 +1131,25 @@ input,textarea{text-transform:none}
 .udrow.bad{background:light-dark(#fef2f2,#3a1d24);color:var(--pink)}.udrow.ok{background:light-dark(#dcfce7,#16301f);color:var(--green)}
 #v-bill .sum .btn.pri{margin-top:10px;background:#16a34a;min-height:46px;font-size:15px}
 .bbar .btn#bBarSave{background:#22c55e}
+/* ===== Desktop / web ===== */
+@media(min-width:701px){
+  .top{position:relative;justify-content:center;padding-left:56px;padding-right:56px}
+  .top h1{flex:0 1 auto!important;text-align:center}
+  .top .menubtn{position:absolute;right:0;top:50%;transform:translateY(-35%)}
+  nav{justify-content:center}
+  .dhero .dh-r{max-width:none}
+  #dUdhaar .lnk{text-decoration:none;color:var(--ink);font-weight:600}#dUdhaar .lnk:hover{color:var(--acc)}
+  /* New Bill: one line per item on a wide screen */
+  .bi{grid-template-columns:minmax(0,1fr) auto 96px!important;row-gap:0!important}
+  .bim{display:block!important;grid-column:1!important}.bim small{margin-top:1px!important}
+  .bi>.stp{grid-column:2!important}.bi>.bia{grid-column:3!important}
+  /* Stock In / Adjust: the two cards side by side, button under both */
+  .sif{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:14px}
+  .sif[hidden]{display:none!important}
+  .sif>.sisave{grid-column:1/-1;max-width:420px;justify-self:end;width:100%}
+  #adjForm.sif{grid-template-columns:minmax(0,640px)}
+  #adjForm.sif>.sisave{justify-self:start;max-width:640px}
+}
 /* ===== Stock In form (same look as New Bill) ===== */
 .sif{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
 .sicard{background:var(--panel);border-radius:16px;box-shadow:var(--sh);padding:12px;display:flex;flex-direction:column;gap:12px}
@@ -1466,7 +1485,7 @@ function renderBills(){
   const byDay=[...list].sort((a,b)=>(b._local?1:0)-(a._local?1:0)||String(b.date).localeCompare(String(a.date))||billKey(b)-billKey(a));
   const groups=[];for(const b of byDay.slice(0,500)){const k=b._local?'__local':String(b.date);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,items:[]};groups.push(g)}g.items.push(b)}
   $('blBody').innerHTML=groups.map(g=>`<div class="lhead"><span>${g.k==='__local'?'On this phone · not sent yet':dayLabel(g.k)}</span><b>${rs(g.items.reduce((a,b)=>a+num(b.total),0))}</b></div>`+g.items.map(b=>{const d=billDue(b),n=(b.items||[]).length;
-    return`<button type="button" class="lrow" data-inv="${esc(b.no)}"><span class="av ${avc(b.customer)}">${esc(inits(b.customer))}</span><span class="lm"><b>${esc(b.customer)}</b><small>#${esc(b.no)}${b.offNo&&b.offNo!==b.no?' ('+esc(b.offNo)+')':''}${hhmm(b.at)?' · '+hhmm(b.at):''} · ${n} item${n===1?'':'s'}${b.type==='Wholesale'?' · Wholesale':''}</small></span><span class="la"><b>${rs(b.total)}</b>${!approved(b)?`<span class="pill pend">Waiting</span>`:d>0?`<span class="pill low">Udhaar ${rs(d)}</span>`:`<span class="pill ok">${esc(b.payMethod&&b.payMethod!=='Cash'?b.payMethod:'Paid')}</span>`}</span></button>`}).join('')).join('');
+    return`<button type="button" class="lrow" data-inv="${esc(b.no)}"><span class="av ${avc(b.customer)}">${esc(inits(b.customer))}</span><span class="lm"><b>${esc(b.customer)}</b><small>#${esc(b.no)}${b.offNo&&b.offNo!==b.no?' ('+esc(b.offNo)+')':''}${hhmm(b.at)?' · '+hhmm(b.at):''} · ${n} Item${n===1?'':'s'}${b.type==='Wholesale'?' · Wholesale':''}</small></span><span class="la"><b>${rs(b.total)}</b>${!approved(b)?`<span class="pill pend">Waiting</span>`:d>0?`<span class="pill low">Udhaar ${rs(d)}</span>`:`<span class="pill ok">${esc(b.payMethod&&b.payMethod!=='Cash'?b.payMethod:'Paid')}</span>`}</span></button>`}).join('')).join('');
 }
 /* WhatsApp reminder for udhaar: when the last bill was, and how much is still to pay */
 function lastActivity(id){let d='',no='';for(const b of S.bills)if(approved(b)&&b.customerId===id&&String(b.date)>d){d=String(b.date);no=b.no}
