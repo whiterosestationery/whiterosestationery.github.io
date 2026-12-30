@@ -514,6 +514,12 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
           <div class="full"><button class="btn pri" type="submit">Save details</button></div>
         </form>
       </div>
+      <div class="card admin-only" id="rcCard"><h3>Receipt Design</h3>
+        <div class="qrpick"><div class="qrbox lgbox"><img id="rdLogoImg" alt="Logo" hidden><span id="rdLogoNone">No Logo</span></div>
+          <div class="qrtx"><b>Shop Logo</b><span class="note">Shows in the round circle at the top of the receipt. A square picture looks best.</span>
+            <div class="qrbtns"><label class="btn sm">Choose Picture<input type="file" accept="image/*" id="rdLogoFile" hidden></label><button type="button" class="btn sm" id="rdLogoDel" hidden>Remove</button></div></div></div>
+        <div style="margin-top:12px"><button class="btn pri" type="button" id="rdSave">Save Receipt Design</button></div>
+      </div>
       <div class="card admin-only" id="payCard"><h3>Payment Details On Bills</h3>
         <p class="note" style="margin-top:-4px">Customers can pay you by Raast, JazzCash, Easypaisa or bank. These details show at the bottom of the bill.</p>
         <form id="payForm" class="form">
@@ -1160,6 +1166,8 @@ input,textarea{text-transform:none}
 #payForm .lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;font:600 12.5px Inter,sans-serif;cursor:pointer}
+.chips .sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
+.lgbox{border-radius:50%}.lgbox img{object-fit:cover}
 .chips button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
 .dshead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .dslist{display:grid}
@@ -1464,7 +1472,7 @@ function render(){
   const cats=[...new Set(S.products.map(p=>p.category).filter(Boolean))].sort();
   const cs=$('pCat'),cv=cs.value;cs.innerHTML='<option value="">All Categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');cs.value=cats.includes(cv)?cv:'';
   const act=document.activeElement;if(![$('sfName'),$('sfPhone'),$('sfAddr')].includes(act)){$('sfName').value=S.store.name||'';$('sfPhone').value=S.store.phone||'';$('sfAddr').value=S.store.address||''}
-  $('lastBk').textContent=S.store.lastBackup||'not yet';payFill();
+  $('lastBk').textContent=S.store.lastBackup||'not yet';payFill();rdFill();
   $('phOwner').textContent=lsGet('ss-phone-owner')||'not set';
   renderProducts(sm);renderStock(sm);renderStockIn();renderQuotes();renderBills();renderCustomers(bal);renderReturns();renderExpenses();renderPayments();renderDraft(sm);renderSuppliers();renderCash();
   if($('dSView').open&&svId)renderSupView();
@@ -1754,6 +1762,18 @@ async function qrPicture(file){
 $('pfQrFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const r=await qrPicture(f);payQrV=r.url;payQrShow();flash(r.found?'QR found. Press Save Payment Details.':'Picture added. If it shows more than the QR, crop it to only the QR and choose it again.')}
   catch(err){flash('This picture could not be used. Crop it to only the QR and try again.',true)}});
+/* receipt design: logo + colour */
+var rdLogoV=null,rdThemeV=null;
+function rdFill(){const s=S.store||{};if(rdLogoV===null)rdLogoV=s.logo||'';if(rdThemeV===null)rdThemeV=s.rcTheme||'blue';
+  const q=rdLogoV;$('rdLogoImg').hidden=!q;if(q)$('rdLogoImg').src=q;$('rdLogoNone').hidden=!!q;$('rdLogoDel').hidden=!q;
+  }
+$('rdLogoDel').addEventListener('click',()=>{rdLogoV='';rdFill()});
+$('rdLogoFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const img=await createImageBitmap(f),m=Math.min(img.width,img.height),sx=(img.width-m)/2,sy=(img.height-m)/2;let url='';
+    for(const size of[220,180,140,110]){const c=document.createElement('canvas');c.width=c.height=Math.min(size,m);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,sx,sy,m,m,0,0,c.width,c.height);
+      for(const t of['image/png','image/jpeg']){const u=c.toDataURL(t,.85);if(u.length<45000){url=u;break}}if(url)break}
+    if(!url)throw 0;rdLogoV=url;rdFill();flash('Logo added. Press Save Receipt Design.')}catch(err){flash('This picture could not be used. Try another one.',true)}});
+$('rdSave').addEventListener('click',async()=>{const d={logo:rdLogoV||'',rcTheme:'blue'};if(await write('saveStore',[d],'Receipt design saved.')){Object.assign(S.store,d)}});
 $('payForm').addEventListener('submit',async e=>{e.preventDefault();const on=[...$('pfOn').children].find(x=>x.classList.contains('on'));
   const d={payRaast:$('pfRaast').value.trim(),payIban:$('pfIban').value.replace(/\s+/g,' ').trim().toUpperCase(),payTitle:$('pfTitle').value.trim(),payBank:$('pfBank').value.trim(),payOn:on?on.dataset.v:'due',payQr:payQrV||''};
   const raw=d.payIban.replace(/ /g,'');if(raw&&!/^PK\d{2}[A-Z]{4}\d{16}$/.test(raw)&&!confirm('This IBAN does not look right. It should start with PK and have 24 letters and numbers. Save anyway?'))return;
@@ -2042,14 +2062,29 @@ $('editCancel').addEventListener('click',()=>{draft=newDraft();saveDraft();rende
 $('bSave').addEventListener('click',async()=>{
   if(!draft.items.length){flash('Add at least one item first.',true);return}
   const t=draftTotals();if(t.billDue>0&&!draft.customerId){flash('For udhaar, choose or add a saved customer first.',true);return}
-  const btn=$('bSave');btn.disabled=true;btn.textContent='Saving…';
+  const btn=$('bSave');btn.disabled=true;btn.textContent='Saving…';acUnlock();
   const payload={no:draft.editNo||0,customerId:draft.customerId,customer:draft.customer,type:draft.type,date:draft.date,discount:draft.discount,paid:t.paid,prev:draft.customerId&&draft.prevOn?t.prevAll:null,prevPaid:t.prevPaid,payMethod:draft.payMethod||'Cash',items:draft.items.map(it=>({sku:it.sku,qty:it.qty,rate:it.rate,cost:it.cost||0,unit:it.unit||'',factor:fac(it)}))};
   const bill=await write('saveBill',[payload],null);
   btn.disabled=false;btn.textContent='Save bill';
   if(bill&&bill.no&&draft.fromQuote){const fq=draft.fromQuote;if(fq.startsWith('L:')){const q=LQ.find(x=>'L:'+x.no===fq);if(q){q.billNo=String(bill.no);saveQuotes()}}else{const q=(S.quotes||[]).find(x=>x.no===fq);if(q)q.billNo=String(bill.no);call('quoteBilled',S.token,fq,String(bill.no)).catch(()=>{})}}
-  if(bill&&bill.no){flash('Bill #'+bill.no+(draft.editNo?' updated.':' saved.')+(bill.status==='Pending'?' It will go into the khata after an admin approves it.':''));draft=newDraft(draft.editNo?'Retail':draft.type);saveDraft();
+  if(bill&&bill.no){successSound();flash('Bill #'+bill.no+(draft.editNo?' updated.':' saved.')+(bill.status==='Pending'?' It will go into the khata after an admin approves it.':''));draft=newDraft(draft.editNo?'Retail':draft.type);saveDraft();
     S.bills=S.bills.filter(b=>b.no!==bill.no).concat([bill]);render();openInv(bill.no)}
 });
+
+/* ---------- success sound when a bill is saved (made in the browser, no sound file needed) ---------- */
+var _ac=null;
+function acUnlock(){try{_ac=_ac||new(window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume()}catch(e){}}
+function successSound(){try{acUnlock();const ac=_ac;if(!ac)return;const t0=ac.currentTime+.03;
+  // "Wallet Success": three quick marimba notes going up (C6 E6 G6) and a bright bell on C7, with a little room echo
+  const out=ac.createGain();out.gain.value=.32;out.connect(ac.destination);
+  const bus=ac.createGain();bus.connect(out);
+  [[.031,.5],[.047,.4],[.071,.32],[.097,.25],[.13,.18]].forEach(([d,g])=>{const dl=ac.createDelay(.2),gg=ac.createGain();dl.delayTime.value=d;gg.gain.value=g*.5;bus.connect(dl);dl.connect(gg);gg.connect(out)});
+  const part=(f,at,vol,dec,len)=>{const o=ac.createOscillator(),g=ac.createGain(),st=t0+at;o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol,st+.004);g.gain.setTargetAtTime(0,st+.004,1/dec);o.connect(g);g.connect(bus);o.start(st);o.stop(st+len)};
+  const marimba=(f,at)=>{part(f,at,.7,12,.35);part(f*4,at,.35,40,.15)};
+  const bell=(f,at)=>{part(f,at,1,4.5,1.1);part(f*2,at,.35,12,.5);part(f*3,at,.12,20,.3)};
+  marimba(1046.5,0);marimba(1318.5,.075);marimba(1568,.15);bell(2093,.225);
+  if(navigator.vibrate)navigator.vibrate([35,45,70])}catch(e){}}
 
 /* ---------- Quotations: kept in the Google Sheet so every phone sees them (stock and khata do not change).
    Made without internet, or before the new Code.gs: kept on this phone (LQ) and sent to the Sheet later. ---------- */
@@ -2287,7 +2322,10 @@ async function receiptBlob(b,l){
   l=l||RL;const ur=l==='ur',T=s=>rt(s,l),cust=b.customer==='Walk-in customer'?T('Walk-in customer'):b.customer;
   try{await document.fonts.ready;if(ur)await document.fonts.load("600 16px 'Noto Nastaliq Urdu'")}catch(e){}
   const isQ=!!b.quote,st=S.store,items=b.items||[],W=600,M=16,P=40,F='Inter, Arial, sans-serif',FT='Outfit, Arial, sans-serif',LF=ur?UF:F,money=isQ?quoteMoney(b,l):billMoney(b,l);
-  const LH=ur?40:32,BLUE='#1d4ed8',INK='#1d1d1f',MUTE='#6b7280';
+  const LH=ur?40:32,INK='#1d1d1f',MUTE='#6b7280';
+  const TH=false?{g:['#881337','#be123c','#fb7185'],acc:'#be123c',soft:'#fff1f3',card:'#fdf5f7',line:'#fbcfd8',sub:'#ffe4e9',big:['#9f1239','#e11d48'],bg:'#fbeef1'}
+    :{g:['#1e3a8a','#1d4ed8','#3b82f6'],acc:'#1d4ed8',soft:'#eef3ff',card:'#f3f6fd',line:'#c7d5fb',sub:'#dbe4ff',big:['#1e40af','#2563eb'],bg:'#e8eefb'},BLUE=TH.acc;
+  const logoImg=st.logo?await loadImg(st.logo):null,disc=num(b.discount);
   const pay=payFor(b),pL=pay?payLines(pay,'en'):[],qImg=pay&&pay.qr?await loadImg(pay.qr):null,qs=qImg?108:0;
   const payBox=pay?Math.max(qs+28,16+(ur?34:24)+pL.length*22+(qImg?20:0)+12):0;
   const meas=document.createElement('canvas').getContext('2d');
@@ -2298,21 +2336,22 @@ async function receiptBlob(b,l){
   const subL=sub?wrap(sub,'14px '+F,W-2*P-LOGO-16):[];
   const rows=items.map(it=>({it,lines:wrap(it.name,itemF,colItem)}));
   const bandH=Math.max(LOGO+44,30+nameL.length*33+subL.length*20+24);
-  const Hmax=bandH+400+rows.reduce((a,r)=>a+r.lines.length*21+22,0)+money.length*(LH+16)+payBox+300;
+  const Hmax=bandH+560+rows.reduce((a,r)=>a+r.lines.length*21+22,0)+money.length*(LH+16)+payBox+300;
   const c=document.createElement('canvas');c.width=W*2;c.height=Hmax*2;const x=c.getContext('2d');x.scale(2,2);x.textBaseline='top';
   const rr=(x0,y0,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(x0,y0,w,h,r);else x.rect(x0,y0,w,h)};
   const S_=(t,yy,xx)=>{x.direction=ur?'rtl':'ltr';x.textAlign=ur?'right':'left';x.fillText(t,xx??(ur?W-P:P),yy);x.direction='ltr';x.textAlign='left'};
   const E_=(t,yy,xx)=>{x.direction='ltr';x.textAlign=ur?'left':'right';x.fillText(t,xx??(ur?P:W-P),yy);x.textAlign='left'};
   const AT=(t,xx,yy,al)=>{x.textAlign=al;x.fillText(t,xx,yy);x.textAlign='left'};
   // ---- header band (gradient) with round logo ----
-  const g=x.createLinearGradient(0,0,W,bandH);g.addColorStop(0,'#1e3a8a');g.addColorStop(.55,'#1d4ed8');g.addColorStop(1,'#3b82f6');
+  const g=x.createLinearGradient(0,0,W,bandH);g.addColorStop(0,TH.g[0]);g.addColorStop(.55,TH.g[1]);g.addColorStop(1,TH.g[2]);
   x.save();rr(M,M,W-2*M,bandH,[18,18,0,0]);x.clip();x.fillStyle=g;x.fillRect(M,M,W-2*M,bandH);
   x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.arc(W-M-40,M+10,90,0,7);x.fill();x.beginPath();x.arc(W-M-150,M+bandH+30,70,0,7);x.fill();x.restore();
   const lx=ur?W-P-LOGO:P,ly=M+(bandH-LOGO)/2;x.fillStyle='#fff';x.beginPath();x.arc(lx+LOGO/2,ly+LOGO/2,LOGO/2,0,7);x.fill();
   const ini=(st.name||'White Rose').split(/\s+/).filter(w=>/[A-Za-z0-9]/.test(w[0]||'')).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'WR';
-  x.fillStyle=BLUE;x.font='800 21px '+FT;x.textBaseline='middle';AT(ini,lx+LOGO/2,ly+LOGO/2+1,'center');x.textBaseline='top';
+  if(logoImg){x.save();x.beginPath();x.arc(lx+LOGO/2,ly+LOGO/2,LOGO/2-3,0,7);x.clip();const k=Math.max(LOGO/logoImg.width,LOGO/logoImg.height);x.drawImage(logoImg,lx+(LOGO-logoImg.width*k)/2,ly+(LOGO-logoImg.height*k)/2,logoImg.width*k,logoImg.height*k);x.restore()}
+  else{x.fillStyle=BLUE;x.font='800 21px '+FT;x.textBaseline='middle';AT(ini,lx+LOGO/2,ly+LOGO/2+1,'center');x.textBaseline='top'}
   const tx0=ur?W-P-LOGO-16:P+LOGO+16;let y=M+(bandH-(nameL.length*33+subL.length*20))/2;
-  x.fillStyle='#fff';x.font=nameF;nameL.forEach(t=>{S_(t,y,tx0);y+=33});x.font='14px '+F;x.fillStyle='#dbe4ff';subL.forEach(t=>{S_(t,y,tx0);y+=20});
+  x.fillStyle='#fff';x.font=nameF;nameL.forEach(t=>{S_(t,y,tx0);y+=33});x.font='14px '+F;x.fillStyle=TH.sub;subL.forEach(t=>{S_(t,y,tx0);y+=20});
   // ---- paper ----
   const top=M+bandH;x.fillStyle='#fff';x.fillRect(M,top,W-2*M,Hmax);   // trimmed later
   y=top+24;
@@ -2320,18 +2359,20 @@ async function receiptBlob(b,l){
   x.fillStyle=INK;x.font='700 21px '+(ur?UF:FT);S_(isQ?(ur?'کوٹیشن '+b.no:'Quotation '+b.no):(ur?'بل نمبر '+b.no:'Bill #'+b.no),y);
   x.fillStyle=MUTE;x.font='14px '+F;AT(plainDate(b.date),ur?W-P:P,y+(ur?38:29),ur?'right':'left');
   const paidN=num(b.paid),totN=num(b.total);
-  const [stT,stC,stBg]=isQ?[ur?'کوٹیشن':'Estimate','#b45309','#fff4e5']:paidN>=totN-0.5?[ur?'ادا شدہ':'Paid','#047857','#e6f6ef']:paidN>0?[ur?'کچھ ادا':'Part Paid','#b45309','#fff4e5']:[ur?'ادھار':'Udhaar','#c62a2a','#fdecec'];
-  x.font='700 13px '+(ur?UF:F);const pw=x.measureText(stT).width+28,px=ur?P:W-P-pw;x.fillStyle=stBg;rr(px,y+4,pw,30,15);x.fill();x.fillStyle=stC;x.textBaseline='middle';AT(stT,px+pw/2,y+19,'center');x.textBaseline='top';
+  const [stT,stC]=billHasDue(b)?['DUE','#dc2626']:['PAID','#059669'];
+  if(!isQ){x.save();x.font='800 22px '+FT;const sw=x.measureText(stT).width+22*0+30,sh=42,cx=ur?P+sw/2+16:W-P-sw/2-16,cy=y+24;x.translate(cx,cy);x.rotate(-0.21);x.globalAlpha=.88;
+   x.strokeStyle=stC;x.lineWidth=3;rr(-sw/2,-sh/2,sw,sh,8);x.stroke();x.lineWidth=1.2;rr(-sw/2+5,-sh/2+5,sw-10,sh-10,5);x.stroke();
+   x.fillStyle=stC;x.textBaseline='middle';x.textAlign='center';x.fillText(stT,0,2);x.restore()}
   y+=ur?74:60;
   // customer card
-  const ch=ur?64:56;x.fillStyle='#f3f6fd';rr(P,y,W-2*P,ch,12);x.fill();
+  const ch=ur?64:56;x.fillStyle=TH.card;rr(P,y,W-2*P,ch,12);x.fill();
   x.fillStyle=MUTE;x.font=(ur?'13px ':'600 11.5px ')+LF;S_(ur?T('Customer'):T('Customer').toUpperCase(),y+(ur?6:10),ur?W-P-14:P+14);
   x.fillStyle=INK;x.font='700 16.5px '+LF;S_(cust,y+(ur?30:27),ur?W-P-14:P+14);
-  x.font='600 12.5px '+LF;const tt=T(b.type),tw=x.measureText(tt).width+22,tX=ur?P+14:W-P-14-tw;x.fillStyle='#fff';rr(tX,y+(ch-26)/2,tw,26,13);x.fill();x.strokeStyle='#d6def3';x.lineWidth=1;x.stroke();x.fillStyle=BLUE;x.textBaseline='middle';AT(tt,tX+tw/2,y+ch/2,'center');x.textBaseline='top';
+  x.font='600 12.5px '+LF;const tt=T(b.type),tw=x.measureText(tt).width+22,tX=ur?P+14:W-P-14-tw;x.fillStyle='#fff';rr(tX,y+(ch-26)/2,tw,26,13);x.fill();x.strokeStyle=TH.line;x.lineWidth=1;x.stroke();x.fillStyle=BLUE;x.textBaseline='middle';AT(tt,tX+tw/2,y+ch/2,'center');x.textBaseline='top';
   y+=ch+18;
   // items table
   const cQ=ur?P+270:W-P-270,cU=ur?P+254:W-P-254,cR=ur?P+100:W-P-100,cA=ur?P+10:W-P-10,nAl=ur?'left':'right',uAl=ur?'right':'left',IX=ur?W-P-10:P+10;
-  x.fillStyle='#eef3ff';rr(P,y,W-2*P,ur?40:34,10);x.fill();
+  x.fillStyle=TH.soft;rr(P,y,W-2*P,ur?40:34,10);x.fill();
   x.font=(ur?'600 14px ':'700 12px ')+LF;x.fillStyle=BLUE;const hy=y+(ur?6:11),UP=t=>ur?t:t.toUpperCase();
   S_(UP(T('Item')),hy,IX);AT(UP(T('Qty')),cQ,hy,nAl);AT(UP(T('Unit')),cU,hy,uAl);AT(UP(T('Rate')),cR,hy,nAl);AT(UP(T('Amount')),cA,hy,nAl);y+=(ur?40:34)+4;
   rows.forEach(({it,lines},ri)=>{const rh=lines.length*21+20;if(ri%2){x.fillStyle='#fafbfe';rr(P,y,W-2*P,rh,8);x.fill()}
@@ -2342,12 +2383,16 @@ async function receiptBlob(b,l){
   x.fillStyle=MUTE;x.font='13px '+LF;S_(items.length+' '+(ur?'آئٹم':(items.length===1?'Item':'Items')),y+16,ur?W-P-18:P+18);y+=46;
   // money
   for(const[lb,v,k]of money){
-    if(k==='big'){y+=4;const bh=ur?62:54,gg=x.createLinearGradient(P,0,W-P,0);gg.addColorStop(0,'#1e40af');gg.addColorStop(1,'#2563eb');x.fillStyle=gg;rr(P,y,W-2*P,bh,14);x.fill();
+    if(k==='big'){y+=4;const bh=ur?62:54,gg=x.createLinearGradient(P,0,W-P,0);gg.addColorStop(0,TH.big[0]);gg.addColorStop(1,TH.big[1]);x.fillStyle=gg;rr(P,y,W-2*P,bh,14);x.fill();
       x.fillStyle='#fff';x.textBaseline='middle';x.font='700 21px '+(ur?UF:FT);S_(lb,y+bh/2+(ur?4:1),ur?W-P-18:P+18);x.font='800 25px '+FT;E_(v,y+bh/2+1,ur?P+18:W-P-18);x.textBaseline='top';y+=bh+14;continue}
     if(k==='due'){y+=4;const bh=ur?52:44;x.fillStyle='#fdecec';rr(P,y,W-2*P,bh,12);x.fill();x.fillStyle='#c62a2a';x.textBaseline='middle';x.font='700 16.5px '+LF;S_(lb,y+bh/2+(ur?3:1),ur?W-P-18:P+18);x.font='800 18px '+F;E_(v,y+bh/2+1,ur?P+18:W-P-18);x.textBaseline='top';y+=bh+10;continue}
     x.fillStyle=k?INK:'#4b5563';x.font=(k?'700 ':'')+'15.5px '+LF;S_(lb,y,ur?W-P-18:P+18);x.fillStyle=INK;x.font=(k?'700 ':'600 ')+'15.5px '+F;E_(v,y,ur?P+18:W-P-18);y+=LH}
+  // savings
+  if(disc>0){y+=8;const bh=ur?50:42;x.fillStyle='#e8f7ef';rr(P,y,W-2*P,bh,12);x.fill();
+    const ccx=ur?W-P-28:P+28,ccy=y+bh/2;x.fillStyle='#059669';x.beginPath();x.arc(ccx,ccy,10,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2.4;x.beginPath();x.moveTo(ccx-4.5,ccy);x.lineTo(ccx-1,ccy+3.5);x.lineTo(ccx+5,ccy-3.5);x.stroke();
+    x.fillStyle='#047857';x.textBaseline='middle';x.font='700 15.5px '+LF;S_(ur?'اس بل پر آپ نے '+rs(disc)+' بچائے':'You Saved '+rs(disc)+' On This Bill',y+bh/2+(ur?3:1),ur?W-P-48:P+48);x.textBaseline='top';y+=bh+6}
   // payment box
-  if(pay){y+=10;const bx=P,bw=W-2*P;x.fillStyle='#f5f8ff';rr(bx,y,bw,payBox,14);x.fill();x.strokeStyle='#c7d5fb';x.lineWidth=1.5;x.stroke();
+  if(pay){y+=10;const bx=P,bw=W-2*P;x.fillStyle=TH.soft;rr(bx,y,bw,payBox,14);x.fill();x.strokeStyle=TH.line;x.lineWidth=1.5;x.stroke();
     let tx=bx+16;if(qImg){const k=Math.min(qs/qImg.width,qs/qImg.height),iw=qImg.width*k,ih=qImg.height*k,iy=y+(payBox-qs)/2;x.fillStyle='#fff';rr(bx+14,iy,qs,qs,8);x.fill();x.drawImage(qImg,bx+14+(qs-iw)/2,iy+(qs-ih)/2,iw,ih);tx=bx+14+qs+16}
     let ty=y+16;x.textAlign='left';x.fillStyle=BLUE;x.font='700 16px '+(ur?UF:F);if(ur){x.direction='rtl';x.textAlign='right';x.fillText(payTitleT(l),bx+bw-16,ty);x.textAlign='left';x.direction='ltr'}else x.fillText(payTitleT(l),tx,ty);ty+=ur?34:24;
     const maxW=bx+bw-16-tx;for(const[a,v]of pL){x.font='14px '+F;x.fillStyle=MUTE;x.fillText(a+':',tx,ty);const aw=x.measureText(a+': ').width;x.font='700 14px '+F;x.fillStyle=INK;let vv=v;while(vv.length>4&&x.measureText(vv).width>maxW-aw)vv=vv.slice(0,-1);x.fillText(vv,tx+aw,ty);ty+=22}
@@ -2357,11 +2402,12 @@ async function receiptBlob(b,l){
   y+=22;x.strokeStyle='#d1d5db';x.setLineDash([4,5]);x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();x.setLineDash([]);y+=18;
   x.font='600 15px '+LF;x.fillStyle=BLUE;x.textAlign='center';x.direction=ur?'rtl':'ltr';
   x.fillText(isQ?(ur?'یہ صرف قیمتوں کا اندازہ ہے، بل نہیں۔ شکریہ!':'This is a price quotation, not a bill. Thank you!'):T('Thank You For Your Purchase!'),W/2,y);
-  x.font='12.5px '+LF;x.fillStyle='#9ca3af';if(!isQ&&!ur)x.fillText('Please Visit Again',W/2,y+24);x.textAlign='left';x.direction='ltr';y+=ur?50:54;
+  x.font='12.5px '+LF;x.fillStyle='#9ca3af';if(!isQ&&!ur)x.fillText('Please Visit Again',W/2,y+24);y+=ur?50:54;
+  x.textAlign='left';x.direction='ltr';
   // torn (zigzag) bottom edge, then trim
   const Z=10,end=y;x.clearRect(0,end,W,Hmax);x.fillStyle='#fff';x.beginPath();x.moveTo(M,end);for(let zx=M;zx<W-M;zx+=Z*2){x.lineTo(zx+Z,end+Z);x.lineTo(Math.min(zx+Z*2,W-M),end)}x.lineTo(W-M,end);x.closePath();x.fill();
   const H=end+Z+M;const o=document.createElement('canvas');o.width=W*2;o.height=H*2;const ox=o.getContext('2d');
-  ox.fillStyle='#e8eefb';ox.fillRect(0,0,o.width,o.height);
+  ox.fillStyle=TH.bg;ox.fillRect(0,0,o.width,o.height);
   ox.drawImage(c,0,0,W*2,H*2,0,0,W*2,H*2);
   return await new Promise(r=>o.toBlob(r,'image/png'));
 }
@@ -3021,6 +3067,7 @@ Object.assign(UR_WORDS,{'To collect':'لینا ہے','Settled':'برابر','No 
 Object.assign(UR_WORDS,{'Low Stock List · Send On WhatsApp':'کم اسٹاک کی لسٹ · واٹس ایپ پر بھیجیں','Order List':'آرڈر لسٹ','Friday Order List':'جمعہ کی آرڈر لسٹ','View List':'لسٹ دیکھیں','Copy':'کاپی','No Supplier Yet':'ابھی کوئی سپلائر نہیں','Everything is in stock. Nothing to order.':'سب اسٹاک میں ہے۔ کچھ منگوانے کی ضرورت نہیں۔',"Products at or below their reorder level. Change the quantity, untick what you don't need, then send it on WhatsApp.":'وہ پروڈکٹس جو ری آرڈر لیول تک یا اس سے کم ہیں۔ تعداد بدلیں، جو نہیں چاہیے اس کا نشان ہٹائیں، پھر واٹس ایپ پر بھیجیں۔','In Stock Now':'ابھی اسٹاک','After Save':'محفوظ کرنے کے بعد','Loss (At Cost)':'نقصان (قیمت خرید پر)','Save Adjust ✓':'ایڈجسٹ محفوظ کریں ✓','This Phone':'یہ فون','Goes into this bill now · Owner will approve':'ابھی اس بل میں آئے گی · مالک منظور کرے گا','Product approved.':'پروڈکٹ منظور ہو گئی۔','Add New Product':'نئی پروڈکٹ شامل کریں','Name, rate and stock · Goes into this bill':'نام، ریٹ اور اسٹاک · اسی بل میں آئے گی','Only the owner can add products':'صرف مالک پروڈکٹ شامل کر سکتا ہے','Add New Customer':'نیا کسٹمر شامل کریں','Name and phone for khata':'کھاتے کے لیے نام اور فون','Name and phone for khata · Owner will approve':'کھاتے کے لیے نام اور فون · مالک منظور کرے گا','New customer added to this bill.':'نیا کسٹمر اس بل میں شامل ہو گیا۔','New customer added to this bill. Owner will approve the customer; you can save the bill now.':'نیا کسٹمر اس بل میں شامل ہو گیا۔ مالک کسٹمر کو منظور کرے گا، آپ بل ابھی محفوظ کر سکتے ہیں۔','Price Estimates For Customers':'کسٹمر کے لیے قیمت کا اندازہ','Money Received From Khata':'کھاتے سے ملے پیسے','Items Brought Back':'واپس آیا مال','Names, Rates, Art No':'نام، ریٹ، آرٹ نمبر','How Much Is In The Shop':'دکان میں کتنا مال ہے','Maal Received From Suppliers':'سپلائر سے آیا مال','Who We Buy From, What We Owe':'کس سے خریدتے ہیں، کتنا دینا ہے','Tea, Bills, Rent, Salary':'چائے، بل، کرایہ، تنخواہ','Count The Galla Every Evening':'ہر شام گلہ گنیں','Sale, Profit, Top Items':'سیل، منافع، زیادہ بکنے والی چیزیں','Who Changed What':'کس نے کیا بدلا','Shop Name, Users, PIN':'دکان کا نام، یوزر، پن','Sale':'سیل','Money':'پیسے','Other':'دیگر','Supplier (Optional)':'سپلائر (اختیاری)','Tap To Choose Supplier':'سپلائر چننے کے لیے دبائیں','Paid Now (Rs)':'ابھی ادا (روپے)','Paid Full':'پورا ادا','Paid In Full':'پورا ادا','Add Stock ✓':'اسٹاک شامل کریں ✓','Optional':'اختیاری','Date':'تاریخ','Note':'نوٹ','Amount':'رقم','Search Product, Art No…':'پروڈکٹ یا آرٹ نمبر تلاش کریں','Walk-In Customer':'عام کسٹمر','Tap To Choose Customer':'کسٹمر چننے کے لیے دبائیں','Item':'آئٹم','Walk-In · Not Saved':'عام کسٹمر · محفوظ نہیں','Khata Customer':'کھاتے والا کسٹمر','+ Add':'+ شامل کریں','Received Now (Rs)':'ابھی ملے (روپے)','This Bill':'صرف یہ بل','All Udhaar Too':'سارا ادھار بھی','Nothing · Udhaar':'کچھ نہیں · ادھار','Fully Paid':'پورا ادا','Change To Return':'واپس کرنے ہیں','Clear Bill':'بل صاف کریں','Remove':'ہٹائیں','Rate (Rs)':'ریٹ (روپے)','Own Rate':'اپنا ریٹ','Items':'آئٹمز','Easypaisa':'ایزی پیسہ','Search above and tap a product to add it. Tap again to add one more.':'اوپر تلاش کریں اور پروڈکٹ پر دبائیں۔ دوبارہ دبانے سے ایک اور شامل ہو جائے گا۔'});
 Object.assign(UR_WORDS,{'A quotation only shows prices. Stock and khata do not change. Every phone of the shop can see it.':'کوٹیشن صرف قیمتیں دکھاتی ہے۔ اسٹاک اور کھاتہ نہیں بدلتا۔ دکان کے سب فون اسے دیکھ سکتے ہیں۔','Received':'وصول','Open Supplier':'سپلائر کھولیں','Details':'تفصیل','Quotations':'کوٹیشنز','Quotation':'کوٹیشن','Make Bill':'بل بنائیں','Send On WhatsApp':'واٹس ایپ پر بھیجیں','Save As Quotation':'کوٹیشن محفوظ کریں','Open':'کھلی','Billed':'بل بن گیا','Not Billed Yet':'ابھی بل نہیں بنا','Tap To Refresh':'تازہ کرنے کے لیے دبائیں','Data updated.':'ڈیٹا تازہ ہو گیا۔','Updating…':'تازہ ہو رہا ہے…','Udhaar · 30+ Days Quiet':'ادھار · 30+ دن سے خاموش','+ Add Product':'+ پروڈکٹ شامل کریں','Search Customer Or Q-Number':'کسٹمر یا کیو نمبر تلاش کریں','No quotations yet.':'ابھی کوئی کوٹیشن نہیں۔','No quotation matches.':'کوئی کوٹیشن نہیں ملی۔','Loss':'نقصان','Purchase':'قیمت خرید','Stock Value':'اسٹاک ویلیو'});
 Object.assign(UR_WORDS,{'Payment Details On Bills':'بل پر ادائیگی کی تفصیل','Account No.':'اکاؤنٹ نمبر','Account Title':'اکاؤنٹ ٹائٹل','Bank / Wallet':'بینک / والٹ','Raast QR':'راست کیو آر','Use My Bank\'s QR':'بینک والا کیو آر لگائیں','Use IBAN QR':'آئی بین والا کیو آر','Made From Your IBAN':'آپ کے آئی بین سے بنا','Show On':'کہاں دکھائیں','Only Bills With Udhaar':'صرف ادھار والے بل','Every Bill':'ہر بل','Don\'t Show':'نہ دکھائیں','Save Payment Details':'ادائیگی کی تفصیل محفوظ کریں','No QR':'کیو آر نہیں','Na Bikne Wala Maal (Dead Stock)':'نہ بکنے والا مال','30 Days':'30 دن','60 Days':'60 دن','90 Days':'90 دن','At Cost':'قیمتِ خرید پر','At Sale Price':'قیمتِ فروخت پر','Never Sold':'کبھی نہیں بکا'});
+Object.assign(UR_WORDS,{'Receipt Design':'رسید کا ڈیزائن','Shop Logo':'دکان کا لوگو','No Logo':'لوگو نہیں','Colour':'رنگ','Blue':'نیلا','Rose':'گلابی','Save Receipt Design':'رسید کا ڈیزائن محفوظ کریں'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
