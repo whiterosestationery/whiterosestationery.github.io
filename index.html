@@ -494,6 +494,10 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
       <div class="card"><h3>Profit and loss</h3><table class="pl"><tbody id="rpPL"></tbody></table><p class="note">Profit uses each item's purchase price at the time of sale.</p></div>
       <div class="card"><h3>Top products</h3><div class="scroll"><table><thead><tr><th>Product</th><th class="n">Sold</th><th class="n">Sales</th><th class="n">Profit</th></tr></thead><tbody id="rpTop"></tbody></table></div><p class="note">Bill discounts are not split per product.</p></div>
       <div class="card"><h3>Sales by day</h3><div class="bars" id="rpDays"></div></div>
+      <div class="card dscard" style="grid-column:1/-1"><div class="dshead"><div><h3 style="margin:0">Na Bikne Wala Maal (Dead Stock)</h3><span class="note" id="dsSum"></span></div>
+        <div class="chips" id="dsDays"><button type="button" data-d="30">30 Days</button><button type="button" data-d="60" class="on">60 Days</button><button type="button" data-d="90">90 Days</button></div></div>
+        <div id="dsList" class="dslist"></div>
+        <p class="note">Items in stock that have not sold in this many days. Lower the price or offer them to regular customers to free up the money.</p></div>
       <div class="card"><h3>Expenses by category</h3><div class="scroll"><table><tbody id="rpEx"></tbody></table></div></div>
     </div>
   </section>
@@ -508,6 +512,20 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
           <label>Phone<input id="sfPhone" inputmode="tel"></label>
           <label>Address<input id="sfAddr"></label>
           <div class="full"><button class="btn pri" type="submit">Save details</button></div>
+        </form>
+      </div>
+      <div class="card admin-only" id="payCard"><h3>Payment Details On Bills</h3>
+        <p class="note" style="margin-top:-4px">Customers can pay you by Raast, JazzCash, Easypaisa or bank. These details show at the bottom of the bill.</p>
+        <form id="payForm" class="form">
+          <label>Raast ID (Mobile No.)<input id="pfRaast" inputmode="tel" placeholder="03XX XXXXXXX"></label>
+          <label>Account Title<input id="pfTitle" placeholder="Name On The Account"></label>
+          <label>Bank / Wallet<input id="pfBank" placeholder="Meezan Bank, JazzCash…"></label>
+          <label>IBAN<input id="pfIban" placeholder="PK00 XXXX 0000 0000 0000 0000" style="text-transform:uppercase"></label>
+          <div class="full qrpick"><div class="qrbox"><img id="pfQrImg" alt="Raast QR" hidden><span id="pfQrNone">No QR</span></div>
+            <div class="qrtx"><b>Raast QR</b><span class="note">Take a screenshot of your QR in your bank app and choose it here. The app cuts out the QR by itself.</span>
+              <div class="qrbtns"><label class="btn sm">Choose Picture<input type="file" accept="image/*" id="pfQrFile" hidden></label><button type="button" class="btn sm" id="pfQrDel" hidden>Remove</button></div></div></div>
+          <div class="full"><span class="lbl">Show On</span><div class="chips" id="pfOn"><button type="button" data-v="due">Only Bills With Udhaar</button><button type="button" data-v="all">Every Bill</button><button type="button" data-v="off">Don't Show</button></div></div>
+          <div class="full"><button class="btn pri" type="submit">Save Payment Details</button></div>
         </form>
       </div>
       <div class="card"><h3>Backup</h3>
@@ -1132,6 +1150,25 @@ input,textarea{text-transform:none}
 #v-bill .sum .btn.pri{margin-top:10px;background:#16a34a;min-height:46px;font-size:15px}
 .bbar .btn#bBarSave{background:#22c55e}
 #dUdhaar .lnk{text-decoration:none;color:var(--ink);font-weight:600}#dUdhaar .lnk:hover{color:var(--acc)}
+
+/* ===== Payment details (Raast) + Dead stock ===== */
+.qrpick{display:flex;gap:14px;align-items:center;padding:10px;border:1px dashed var(--line);border-radius:12px;background:var(--panel)}
+.qrbox{width:96px;height:96px;flex:none;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.qrbox img{width:100%;height:100%;object-fit:contain}.qrbox span{font-size:12px;color:var(--mute)}
+.qrtx{display:grid;gap:4px;min-width:0}.qrtx .note{font-size:12px}.qrbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+#payForm .lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;font:600 12.5px Inter,sans-serif;cursor:pointer}
+.chips button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.dshead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.dslist{display:grid}
+.dsr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}
+.dsr:last-child{border-bottom:0}
+.dsr .dsi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 12px Inter,sans-serif;background:#fff4e5;color:#b45309}
+.dsr .dsi.red{background:#fde8ea;color:#c62a2a}
+.dsr b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsr small{display:block;font-size:12px;color:var(--mute)}
+.dsr .dsv{text-align:right;font-weight:700;font-size:14px;white-space:nowrap}.dsr .dsv small{font-weight:400}
 /* ===== Web: one clean bar ===== */
 @media(min-width:701px){
   .top{padding-top:12px!important;padding-bottom:4px!important}
@@ -1426,7 +1463,7 @@ function render(){
   const cats=[...new Set(S.products.map(p=>p.category).filter(Boolean))].sort();
   const cs=$('pCat'),cv=cs.value;cs.innerHTML='<option value="">All Categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');cs.value=cats.includes(cv)?cv:'';
   const act=document.activeElement;if(![$('sfName'),$('sfPhone'),$('sfAddr')].includes(act)){$('sfName').value=S.store.name||'';$('sfPhone').value=S.store.phone||'';$('sfAddr').value=S.store.address||''}
-  $('lastBk').textContent=S.store.lastBackup||'not yet';
+  $('lastBk').textContent=S.store.lastBackup||'not yet';payFill();
   $('phOwner').textContent=lsGet('ss-phone-owner')||'not set';
   renderProducts(sm);renderStock(sm);renderStockIn();renderQuotes();renderBills();renderCustomers(bal);renderReturns();renderExpenses();renderPayments();renderDraft(sm);renderSuppliers();renderCash();
   if($('dSView').open&&svId)renderSupView();
@@ -1509,6 +1546,7 @@ function remindText(c,bal){const a=lastActivity(c.id),shop=S.store.name||'Our sh
   let t=`Assalam o Alaikum ${c.name},\n${shop} ki taraf se yaad-dahani:\nAap ka baqaya *${rs(Math.max(0,bal))}* hai.`;
   if(a.billNo)t+=`\nAakhri bill: #${a.billNo} (${plainDate(a.billDate)})`;
   if(a.payDate)t+=`\nAakhri payment: ${plainDate(a.payDate)}`;
+  {const p=payInfo();if(p.any)t+='\n'+payText(p)+'\n'}
   t+=`\nMeharbani kar ke jald ada kar dein.${S.store.phone?'\nRabta: '+S.store.phone:''}\nShukriya.`;return t}
 const waLink=(c,bal)=>{const w=waNum(c.phone);return w?'https://wa.me/'+w+'?text='+encodeURIComponent(remindText(c,bal)):''};
 const isOld=c=>{const a=lastActivity(c.id),last=[a.billDate,a.payDate].sort().pop();return !last||daysAgo(last)>=30};
@@ -1603,9 +1641,66 @@ function renderReports(){
   const dk=Object.keys(days).sort().reverse().slice(0,31),mx=Math.max(1,...dk.map(k=>days[k]));
   $('rpDays').innerHTML=dk.length?dk.map(k=>`<div class="r"><span>${esc(nice(k).replace(/ \d{4}(?=\u2069?$)/,''))}</span><span class="t"><i style="width:${Math.max(0,days[k])/mx*100}%"></i></span><b style="font-weight:600;white-space:nowrap">${rs(days[k])}</b></div>`).join(''):'<p class="note">No sales in this period.</p>';
   const ec={};c.exps.forEach(x=>ec[x.category]=(ec[x.category]||0)+num(x.amount));
+  renderDead();
   $('rpEx').innerHTML=Object.keys(ec).length?Object.entries(ec).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${rs(v)}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td class="n"><b>${rs(c.exp)}</b></td></tr>`:'<tr><td class="empty">No expenses in this period.</td></tr>';
 }
 ['rpPeriod','rpFrom','rpTo'].forEach(id=>$(id).addEventListener('input',renderReports));
+/* ---------- dead stock: items in stock that have not sold for N days ---------- */
+var dsDaysV=60;
+function deadStock(days){
+  const m=stockMap(),last={},inD={};
+  for(const b of S.bills)for(const it of (b.items||[]))if(String(b.date)>(last[it.sku]||''))last[it.sku]=String(b.date);
+  for(const x of S.stockin)if(String(x.date)>(inD[x.sku]||''))inD[x.sku]=String(x.date);
+  const out=[];
+  for(const p of S.products){if(!approved(p))continue;const q=num(m[p.sku]);if(q<=0)continue;
+    const ls=last[p.sku]||'',ref=ls||inD[p.sku]||'',d=ref?daysAgo(ref):null;
+    if(d!==null&&d<days)continue;   // sold (or new stock came) recently
+    out.push({p,q,last:ls,d,val:q*num(p.purchase),sale:q*num(p.sale)})}
+  return out.sort((a,b)=>(b.val-a.val)||((b.d??1e9)-(a.d??1e9)))}
+function renderDead(){const L=deadStock(dsDaysV),adm=isAdmin(),tot=L.reduce((a,x)=>a+(adm?x.val:x.sale),0);
+  for(const x of $('dsDays').children)x.classList.toggle('on',+x.dataset.d===dsDaysV);
+  $('dsSum').textContent=L.length?L.length+' Item'+(L.length===1?'':'s')+' · '+rs(tot)+(adm?' Stuck (At Cost)':' At Sale Price'):'';
+  $('dsList').innerHTML=L.length?L.map(x=>{const old=x.d===null||x.d>=90;
+    const when=x.last?'Last Sold '+x.d+' Days Ago':'Never Sold'+(x.d!==null?' · In Shop '+x.d+' Days':'');
+    return`<div class="dsr"><span class="dsi${old?' red':''}">${x.d===null?'—':x.d+'d'}</span><span><b>${esc(x.p.name)}</b><small>${when} · ${fmt(x.q)} ${esc(baseUnit(x.p))} In Stock</small></span><span class="dsv">${rs(adm?x.val:x.sale)}<small>${adm?'At Cost':'At Sale Price'}</small></span></div>`}).join(''):'<p class="note" style="margin:6px 0">Everything in stock sold at least once in the last '+dsDaysV+' days. Good!</p>'}
+$('dsDays').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;dsDaysV=+b.dataset.d;renderDead()});
+
+/* ---------- payment details (Raast / IBAN) on bills ---------- */
+function payInfo(){const s=S.store||{},o={raast:s.payRaast||'',iban:String(s.payIban||'').toUpperCase(),title:s.payTitle||'',bank:s.payBank||'',qr:s.payQr||'',on:s.payOn||'due'};o.any=!!(o.raast||o.iban||o.qr)&&o.on!=='off';return o}
+const billHasDue=b=>billMoney(b,'en').some(x=>x[2]==='due');
+const payFor=b=>{const p=payInfo();return p.any&&(p.on==='all'||(!b.quote&&billHasDue(b)))?p:null};
+function payLines(p,l){const ur=l==='ur',o=[];
+  if(p.raast)o.push([ur?'راست آئی ڈی':'Raast ID',p.raast]);if(p.iban)o.push(['IBAN',p.iban]);
+  if(p.title)o.push([ur?'اکاؤنٹ ٹائٹل':'Account Title',p.title]);if(p.bank)o.push([ur?'بینک':'Bank',p.bank]);return o}
+const payTitleT=l=>l==='ur'?'راست / بینک سے ادائیگی':'Pay By Raast / Bank';
+const payText=p=>p?'\nOnline Payment (Raast / Bank):\n'+payLines(p,'en').map(([a,b])=>a+': '+b).join('\n'):'';
+function payHTML(b,l){const p=payFor(b);if(!p)return'';
+  return`<div dir="ltr" style="margin-top:14px;display:flex;gap:12px;align-items:center;border:1.5px dashed #9db4f5;background:#f5f8ff;border-radius:12px;padding:10px 12px;text-transform:none">${p.qr?`<img src="${esc(p.qr)}" alt="Raast QR" style="width:92px;height:92px;object-fit:contain;background:#fff;border-radius:8px;flex:none">`:''}<div style="font-size:13px;line-height:1.55;min-width:0"><div style="font-weight:700;color:#1d4ed8;font-size:14px;${l==='ur'?'font-family:'+UF:''}">${payTitleT(l)}</div>${payLines(p,'en').map(([a,v])=>`<div><span style="color:#66666b">${a}:</span> <b style="overflow-wrap:anywhere">${esc(v)}</b></div>`).join('')}${p.qr?'<div style="font-size:11.5px;color:#66666b">Scan With Any Bank Or Wallet App</div>':''}</div></div>`}
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+/* settings form */
+var payQrV=null;
+function payFill(){if(!$('payForm'))return;const act=document.activeElement;const p=payInfo(),s=S.store||{};
+  if(!$('payForm').contains(act)){$('pfRaast').value=s.payRaast||'';$('pfIban').value=s.payIban||'';$('pfTitle').value=s.payTitle||'';$('pfBank').value=s.payBank||'';payQrV=s.payQr||'';
+    for(const x of $('pfOn').children)x.classList.toggle('on',x.dataset.v===(s.payOn||'due'))}
+  payQrShow()}
+function payQrShow(){const q=payQrV||'';$('pfQrImg').hidden=!q;if(q)$('pfQrImg').src=q;$('pfQrNone').hidden=!!q;$('pfQrDel').hidden=!q}
+$('pfOn').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;for(const x of $('pfOn').children)x.classList.toggle('on',x===b)});
+$('pfQrDel').addEventListener('click',()=>{payQrV='';payQrShow()});
+async function qrPicture(file){
+  const img=await createImageBitmap(file);let sx=0,sy=0,sw=img.width,sh=img.height,found=false;
+  try{if('BarcodeDetector' in window){const r=await new BarcodeDetector({formats:['qr_code']}).detect(img);
+    if(r&&r[0]){const bb=r[0].boundingBox,pd=Math.max(bb.width,bb.height)*.07;sx=Math.max(0,bb.x-pd);sy=Math.max(0,bb.y-pd);sw=Math.min(img.width-sx,bb.width+2*pd);sh=Math.min(img.height-sy,bb.height+2*pd);found=true}}}catch(e){}
+  for(const size of[360,300,240,200,160]){const k=Math.min(1,size/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingEnabled=k<1;x.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
+    for(const t of['image/png','image/jpeg']){const u=c.toDataURL(t,.85);if(u.length<45000)return{url:u,found}}}
+  throw new Error('big')}
+$('pfQrFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const r=await qrPicture(f);payQrV=r.url;payQrShow();flash(r.found?'QR found. Press Save Payment Details.':'Picture added. If it shows more than the QR, crop it to only the QR and choose it again.')}
+  catch(err){flash('This picture could not be used. Crop it to only the QR and try again.',true)}});
+$('payForm').addEventListener('submit',async e=>{e.preventDefault();const on=[...$('pfOn').children].find(x=>x.classList.contains('on'));
+  const d={payRaast:$('pfRaast').value.trim(),payIban:$('pfIban').value.replace(/\s+/g,' ').trim().toUpperCase(),payTitle:$('pfTitle').value.trim(),payBank:$('pfBank').value.trim(),payOn:on?on.dataset.v:'due',payQr:payQrV||''};
+  const raw=d.payIban.replace(/ /g,'');if(raw&&!/^PK\d{2}[A-Z]{4}\d{16}$/.test(raw)&&!confirm('This IBAN does not look right. It should start with PK and have 24 letters and numbers. Save anyway?'))return;
+  if(await write('saveStore',[d],'Payment details saved.')){Object.assign(S.store,d);payFill()}});
 
 /* ---------- bill draft ---------- */
 /* customer's earlier balance: approved khata + their bills still waiting for approval (not counting the bill being edited) */
@@ -2110,10 +2205,10 @@ function invHTML(b,l){
   <table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:${start}">#</th><th style="text-align:${start}">${T('Product')}</th><th style="text-align:${end}">${T('Qty')}</th><th style="text-align:${start};padding-${start}:14px">${T('Unit')}</th><th style="text-align:${end}">${T('Rate')}</th><th style="text-align:${end}">${T('Amount')}</th></tr></thead><tbody>${rows.replace(/class="n"/g,`style="text-align:${end};white-space:nowrap;padding-${start}:12px"`).replace(/class="u"/g,`style="text-align:${start};white-space:nowrap;padding-${start}:14px"`)}</tbody></table>
   <div style="margin-top:12px;margin-${start==='left'?'left':'right'}:auto;max-width:300px;font-size:15px">
   ${billMoney(b,l).map(([lb,v,k])=>k==='big'?L(lb,v,'font-weight:700;font-size:20px;margin-top:6px;border-top:2px solid #1d1d1f;padding-top:6px'):k==='bold'?L('<b>'+lb+'</b>','<b>'+v+'</b>'):k==='due'?L('<b>'+lb+'</b>','<b>'+v+'</b>','color:#c62a2a'):L(lb,v)).join('')}
-  ${retAmt?L(T('Returned Later'),'− '+rs(retAmt),'color:#66666b;font-size:13px'):''}</div>${b.by?`<div style="margin-top:12px;font-size:12px;color:${approved(b)?'#66666b':'#8a5a00'}">${T('Made By')} ${esc(b.by)}${approved(b)?(b.approvedBy&&b.approvedBy!==b.by?' · '+T('Approved By')+' '+esc(b.approvedBy):''):' · '+T('Waiting For Admin Approval')}</div>`:''}</div>`;
+  ${retAmt?L(T('Returned Later'),'− '+rs(retAmt),'color:#66666b;font-size:13px'):''}</div>${payHTML(b,l)}${b.by?`<div style="margin-top:12px;font-size:12px;color:${approved(b)?'#66666b':'#8a5a00'}">${T('Made By')} ${esc(b.by)}${approved(b)?(b.approvedBy&&b.approvedBy!==b.by?' · '+T('Approved By')+' '+esc(b.approvedBy):''):' · '+T('Waiting For Admin Approval')}</div>`:''}</div>`;
 }
 const invText=(b,l)=>{l=l||RL;const T=s=>rt(s,l),cust=b.customer==='Walk-in customer'?T('Walk-in customer'):b.customer;
-  return[`${S.store.name||'White Rose'}`,`${l==='ur'?'بل نمبر '+b.no:'Bill #'+b.no}  ${plainDate(b.date)}`,`${T('Customer')}: ${cust} (${T(b.type)})`,'',...(b.items||[]).map((it,i)=>`${i+1}. ${it.name}  ${qtyU(it)} x ${fmt(it.rate)} = ${fmt(it.qty*it.rate)}`),'',...billMoney(b,l).map(([lb,v])=>`${lb}: ${v}`),'',T('Thank You For Shopping With Us!')].join('\n')};
+  return[`${S.store.name||'White Rose'}`,`${l==='ur'?'بل نمبر '+b.no:'Bill #'+b.no}  ${plainDate(b.date)}`,`${T('Customer')}: ${cust} (${T(b.type)})`,'',...(b.items||[]).map((it,i)=>`${i+1}. ${it.name}  ${qtyU(it)} x ${fmt(it.rate)} = ${fmt(it.qty*it.rate)}`),'',...billMoney(b,l).map(([lb,v])=>`${lb}: ${v}`),'',...(payFor(b)?[payText(payFor(b)).trim(),'']:[]),T('Thank You For Shopping With Us!')].join('\n')};
 let invCur=null;
 /* profit of one bill: every item (sale − cost), minus the discount and anything returned later */
 function billProfit(b){const lines=(b.items||[]).map(it=>({name:it.name,qty:num(it.qty),unit:it.unit||'',sale:num(it.qty)*num(it.rate),cost:num(it.qty)*num(it.cost),profit:num(it.qty)*(num(it.rate)-num(it.cost))}));
@@ -2136,6 +2231,8 @@ async function receiptBlob(b,l){
   try{await document.fonts.ready;if(ur)await document.fonts.load("600 16px 'Noto Nastaliq Urdu'")}catch(e){}
   const isQ=!!b.quote,st=S.store,items=b.items||[],W=600,pad=32,F='Inter, Arial, sans-serif',FT='Outfit, Arial, sans-serif',LF=ur?UF:F,money=isQ?quoteMoney(b,l):billMoney(b,l);
   const LH=ur?40:30;   // Urdu (Nastaliq) needs taller lines
+  const pay=payFor(b),pL=pay?payLines(pay,'en'):[],qImg=pay&&pay.qr?await loadImg(pay.qr):null,qs=qImg?108:0;
+  const payBox=pay?Math.max(qs+28,16+(ur?34:24)+pL.length*22+(qImg?20:0)+12):0,payH=pay?payBox+18:0;
   const meas=document.createElement('canvas').getContext('2d');
   const wrap=(t,font,max)=>{meas.font=font;const out=[];let line='';for(const w of String(t).split(/\s+/)){const tryL=line?line+' '+w:w;if(meas.measureText(tryL).width>max&&line){out.push(line);line=w}else line=tryL}if(line)out.push(line);return out.length?out:['']};
   const nameF='600 30px '+FT,itemF='16px '+F,colItem=190;
@@ -2144,7 +2241,7 @@ async function receiptBlob(b,l){
   const subL=sub?wrap(sub,'15px '+F,W-pad*2):[];
   const rows=items.map(it=>({it,lines:wrap(it.name,itemF,colItem)}));
   const bandH=28+nameL.length*36+subL.length*21+18;
-  let H=bandH+28+(ur?36:26)+(ur?34:26)+22+(ur?40:34)+rows.reduce((a,r)=>a+r.lines.length*22+14,0)+20+money.length*LH+40+(ur?80:60);
+  let H=bandH+28+(ur?36:26)+(ur?34:26)+22+(ur?40:34)+rows.reduce((a,r)=>a+r.lines.length*22+14,0)+20+money.length*LH+40+(ur?80:60)+payH;
   const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#1d4ed8';x.fillRect(0,0,W,bandH);
@@ -2172,6 +2269,12 @@ async function receiptBlob(b,l){
   for(const[lb,v,k]of money){
     if(k==='big'){x.fillStyle='#1d1d1f';x.fillRect(pad,y,W-pad*2,2);y+=12;x.font='700 26px '+(ur?UF:FT);S_(lb,y);x.font='700 26px '+FT;E_(v,y);y+=ur?52:44;continue}
     line(lb,v,!!k,k==='due'?'#c62a2a':null)}
+  if(pay){y+=2;const bx=pad,bw=W-pad*2;x.save();x.fillStyle='#f5f8ff';x.strokeStyle='#9db4f5';x.lineWidth=1.5;x.setLineDash([6,4]);x.beginPath();if(x.roundRect)x.roundRect(bx,y,bw,payBox,12);else x.rect(bx,y,bw,payBox);x.fill();x.stroke();x.restore();
+    let tx=bx+16;if(qImg){const k=Math.min(qs/qImg.width,qs/qImg.height),iw=qImg.width*k,ih=qImg.height*k,iy=y+(payBox-qs)/2;x.fillStyle='#fff';x.fillRect(bx+14,iy,qs,qs);x.drawImage(qImg,bx+14+(qs-iw)/2,iy+(qs-ih)/2,iw,ih);tx=bx+14+qs+16}
+    let ty=y+16;x.textAlign='left';x.direction=ur?'rtl':'ltr';x.fillStyle='#1d4ed8';x.font='700 16px '+(ur?UF:F);if(ur){x.textAlign='right';x.fillText(payTitleT(l),bx+bw-16,ty);x.textAlign='left'}else x.fillText(payTitleT(l),tx,ty);x.direction='ltr';ty+=ur?34:24;
+    const maxW=bx+bw-16-tx;for(const[a,v]of pL){x.font='14px '+F;x.fillStyle='#66666b';x.fillText(a+':',tx,ty);const aw=x.measureText(a+': ').width;x.font='700 14px '+F;x.fillStyle='#1d1d1f';let vv=v;while(vv.length>4&&x.measureText(vv).width>maxW-aw)vv=vv.slice(0,-1);x.fillText(vv,tx+aw,ty);ty+=22}
+    if(qImg){x.font='12px '+F;x.fillStyle='#77777c';x.fillText('Scan With Any Bank Or Wallet App',tx,ty+2)}
+    y+=payBox+18}
   x.font='14px '+LF;x.fillStyle='#77777c';x.textAlign='center';x.direction=ur?'rtl':'ltr';x.fillText(isQ?(ur?'یہ صرف قیمتوں کا اندازہ ہے، بل نہیں۔ شکریہ!':'This is a price quotation, not a bill. Thank you!'):T('Thank You For Shopping With Us!'),W/2,y+10);x.textAlign='left';x.direction='ltr';
   return await new Promise(r=>c.toBlob(r,'image/png'));
 }
@@ -2830,6 +2933,7 @@ const UR_WORDS={
 Object.assign(UR_WORDS,{'To collect':'لینا ہے','Settled':'برابر','No phone':'فون نہیں','+ New Bill':'+ نیا بل','+ Add Customer':'+ کسٹمر شامل کریں','On this phone · not sent yet':'اس فون پر · ابھی نہیں بھیجا','No bills found.':'کوئی بل نہیں ملا۔','No bills yet.':'ابھی کوئی بل نہیں۔','Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804','Like 804':'مثلاً 804','Tap To Search, Like Pen':'تلاش کے لیے ٹیپ کریں، مثلاً pen','Like Rubber, Mitane Wala':'مثلاً ربڑ، مٹانے والا'});
 Object.assign(UR_WORDS,{'Low Stock List · Send On WhatsApp':'کم اسٹاک کی لسٹ · واٹس ایپ پر بھیجیں','Order List':'آرڈر لسٹ','Friday Order List':'جمعہ کی آرڈر لسٹ','View List':'لسٹ دیکھیں','Copy':'کاپی','No Supplier Yet':'ابھی کوئی سپلائر نہیں','Everything is in stock. Nothing to order.':'سب اسٹاک میں ہے۔ کچھ منگوانے کی ضرورت نہیں۔',"Products at or below their reorder level. Change the quantity, untick what you don't need, then send it on WhatsApp.":'وہ پروڈکٹس جو ری آرڈر لیول تک یا اس سے کم ہیں۔ تعداد بدلیں، جو نہیں چاہیے اس کا نشان ہٹائیں، پھر واٹس ایپ پر بھیجیں۔','In Stock Now':'ابھی اسٹاک','After Save':'محفوظ کرنے کے بعد','Loss (At Cost)':'نقصان (قیمت خرید پر)','Save Adjust ✓':'ایڈجسٹ محفوظ کریں ✓','This Phone':'یہ فون','Goes into this bill now · Owner will approve':'ابھی اس بل میں آئے گی · مالک منظور کرے گا','Product approved.':'پروڈکٹ منظور ہو گئی۔','Add New Product':'نئی پروڈکٹ شامل کریں','Name, rate and stock · Goes into this bill':'نام، ریٹ اور اسٹاک · اسی بل میں آئے گی','Only the owner can add products':'صرف مالک پروڈکٹ شامل کر سکتا ہے','Add New Customer':'نیا کسٹمر شامل کریں','Name and phone for khata':'کھاتے کے لیے نام اور فون','Name and phone for khata · Owner will approve':'کھاتے کے لیے نام اور فون · مالک منظور کرے گا','New customer added to this bill.':'نیا کسٹمر اس بل میں شامل ہو گیا۔','New customer added to this bill. Owner will approve the customer; you can save the bill now.':'نیا کسٹمر اس بل میں شامل ہو گیا۔ مالک کسٹمر کو منظور کرے گا، آپ بل ابھی محفوظ کر سکتے ہیں۔','Price Estimates For Customers':'کسٹمر کے لیے قیمت کا اندازہ','Money Received From Khata':'کھاتے سے ملے پیسے','Items Brought Back':'واپس آیا مال','Names, Rates, Art No':'نام، ریٹ، آرٹ نمبر','How Much Is In The Shop':'دکان میں کتنا مال ہے','Maal Received From Suppliers':'سپلائر سے آیا مال','Who We Buy From, What We Owe':'کس سے خریدتے ہیں، کتنا دینا ہے','Tea, Bills, Rent, Salary':'چائے، بل، کرایہ، تنخواہ','Count The Galla Every Evening':'ہر شام گلہ گنیں','Sale, Profit, Top Items':'سیل، منافع، زیادہ بکنے والی چیزیں','Who Changed What':'کس نے کیا بدلا','Shop Name, Users, PIN':'دکان کا نام، یوزر، پن','Sale':'سیل','Money':'پیسے','Other':'دیگر','Supplier (Optional)':'سپلائر (اختیاری)','Tap To Choose Supplier':'سپلائر چننے کے لیے دبائیں','Paid Now (Rs)':'ابھی ادا (روپے)','Paid Full':'پورا ادا','Paid In Full':'پورا ادا','Add Stock ✓':'اسٹاک شامل کریں ✓','Optional':'اختیاری','Date':'تاریخ','Note':'نوٹ','Amount':'رقم','Search Product, Art No…':'پروڈکٹ یا آرٹ نمبر تلاش کریں','Walk-In Customer':'عام کسٹمر','Tap To Choose Customer':'کسٹمر چننے کے لیے دبائیں','Item':'آئٹم','Walk-In · Not Saved':'عام کسٹمر · محفوظ نہیں','Khata Customer':'کھاتے والا کسٹمر','+ Add':'+ شامل کریں','Received Now (Rs)':'ابھی ملے (روپے)','This Bill':'صرف یہ بل','All Udhaar Too':'سارا ادھار بھی','Nothing · Udhaar':'کچھ نہیں · ادھار','Fully Paid':'پورا ادا','Change To Return':'واپس کرنے ہیں','Clear Bill':'بل صاف کریں','Remove':'ہٹائیں','Rate (Rs)':'ریٹ (روپے)','Own Rate':'اپنا ریٹ','Items':'آئٹمز','Easypaisa':'ایزی پیسہ','Search above and tap a product to add it. Tap again to add one more.':'اوپر تلاش کریں اور پروڈکٹ پر دبائیں۔ دوبارہ دبانے سے ایک اور شامل ہو جائے گا۔'});
 Object.assign(UR_WORDS,{'A quotation only shows prices. Stock and khata do not change. Every phone of the shop can see it.':'کوٹیشن صرف قیمتیں دکھاتی ہے۔ اسٹاک اور کھاتہ نہیں بدلتا۔ دکان کے سب فون اسے دیکھ سکتے ہیں۔','Received':'وصول','Open Supplier':'سپلائر کھولیں','Details':'تفصیل','Quotations':'کوٹیشنز','Quotation':'کوٹیشن','Make Bill':'بل بنائیں','Send On WhatsApp':'واٹس ایپ پر بھیجیں','Save As Quotation':'کوٹیشن محفوظ کریں','Open':'کھلی','Billed':'بل بن گیا','Not Billed Yet':'ابھی بل نہیں بنا','Tap To Refresh':'تازہ کرنے کے لیے دبائیں','Data updated.':'ڈیٹا تازہ ہو گیا۔','Updating…':'تازہ ہو رہا ہے…','Udhaar · 30+ Days Quiet':'ادھار · 30+ دن سے خاموش','+ Add Product':'+ پروڈکٹ شامل کریں','Search Customer Or Q-Number':'کسٹمر یا کیو نمبر تلاش کریں','No quotations yet.':'ابھی کوئی کوٹیشن نہیں۔','No quotation matches.':'کوئی کوٹیشن نہیں ملی۔','Loss':'نقصان','Purchase':'قیمت خرید','Stock Value':'اسٹاک ویلیو'});
+Object.assign(UR_WORDS,{'Payment Details On Bills':'بل پر ادائیگی کی تفصیل','Raast ID (Mobile No.)':'راست آئی ڈی (موبائل نمبر)','Account Title':'اکاؤنٹ ٹائٹل','Bank / Wallet':'بینک / والٹ','Raast QR':'راست کیو آر','Choose Picture':'تصویر چنیں','Remove':'ہٹائیں','Show On':'کہاں دکھائیں','Only Bills With Udhaar':'صرف ادھار والے بل','Every Bill':'ہر بل','Don\'t Show':'نہ دکھائیں','Save Payment Details':'ادائیگی کی تفصیل محفوظ کریں','No QR':'کیو آر نہیں','Na Bikne Wala Maal (Dead Stock)':'نہ بکنے والا مال','30 Days':'30 دن','60 Days':'60 دن','90 Days':'90 دن','At Cost':'قیمتِ خرید پر','At Sale Price':'قیمتِ فروخت پر','Never Sold':'کبھی نہیں بکا'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
