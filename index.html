@@ -2286,54 +2286,84 @@ $('rcLang').addEventListener('click',e=>{const l=e.target.closest('button')?.dat
 async function receiptBlob(b,l){
   l=l||RL;const ur=l==='ur',T=s=>rt(s,l),cust=b.customer==='Walk-in customer'?T('Walk-in customer'):b.customer;
   try{await document.fonts.ready;if(ur)await document.fonts.load("600 16px 'Noto Nastaliq Urdu'")}catch(e){}
-  const isQ=!!b.quote,st=S.store,items=b.items||[],W=600,pad=32,F='Inter, Arial, sans-serif',FT='Outfit, Arial, sans-serif',LF=ur?UF:F,money=isQ?quoteMoney(b,l):billMoney(b,l);
-  const LH=ur?40:30;   // Urdu (Nastaliq) needs taller lines
+  const isQ=!!b.quote,st=S.store,items=b.items||[],W=600,M=16,P=40,F='Inter, Arial, sans-serif',FT='Outfit, Arial, sans-serif',LF=ur?UF:F,money=isQ?quoteMoney(b,l):billMoney(b,l);
+  const LH=ur?40:32,BLUE='#1d4ed8',INK='#1d1d1f',MUTE='#6b7280';
   const pay=payFor(b),pL=pay?payLines(pay,'en'):[],qImg=pay&&pay.qr?await loadImg(pay.qr):null,qs=qImg?108:0;
-  const payBox=pay?Math.max(qs+28,16+(ur?34:24)+pL.length*22+(qImg?20:0)+12):0,payH=pay?payBox+18:0;
+  const payBox=pay?Math.max(qs+28,16+(ur?34:24)+pL.length*22+(qImg?20:0)+12):0;
   const meas=document.createElement('canvas').getContext('2d');
   const wrap=(t,font,max)=>{meas.font=font;const out=[];let line='';for(const w of String(t).split(/\s+/)){const tryL=line?line+' '+w:w;if(meas.measureText(tryL).width>max&&line){out.push(line);line=w}else line=tryL}if(line)out.push(line);return out.length?out:['']};
-  const nameF='600 30px '+FT,itemF='16px '+F,colItem=190;
-  const nameL=wrap(st.name||'White Rose',nameF,W-pad*2);
+  const nameF='700 27px '+FT,itemF='600 15.5px '+F,colItem=185,LOGO=56;
+  const nameL=wrap(st.name||'White Rose',nameF,W-2*P-LOGO-16);
   const sub=[st.address,st.phone].filter(Boolean).join('  ·  ');
-  const subL=sub?wrap(sub,'15px '+F,W-pad*2):[];
+  const subL=sub?wrap(sub,'14px '+F,W-2*P-LOGO-16):[];
   const rows=items.map(it=>({it,lines:wrap(it.name,itemF,colItem)}));
-  const bandH=28+nameL.length*36+subL.length*21+18;
-  let H=bandH+28+(ur?36:26)+(ur?34:26)+22+(ur?40:34)+rows.reduce((a,r)=>a+r.lines.length*22+14,0)+20+money.length*LH+40+(ur?80:60)+payH;
-  const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);
-  x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  x.fillStyle='#1d4ed8';x.fillRect(0,0,W,bandH);
-  x.fillStyle='#ffffff';x.textBaseline='top';
-  let y=28;x.font=nameF;nameL.forEach(t=>{x.fillText(t,pad,y);y+=36});
-  x.font='15px '+F;x.fillStyle='#dbe4ff';subL.forEach(t=>{x.fillText(t,pad,y);y+=21});
-  y=bandH+28;x.fillStyle='#1d1d1f';
-  // S = start side (left in English, right in Urdu); E = end side
-  const S_=(t,yy)=>{x.direction=ur?'rtl':'ltr';x.textAlign=ur?'right':'left';x.fillText(t,ur?W-pad:pad,yy);x.direction='ltr';x.textAlign='left'};
-  const E_=(t,yy)=>{x.direction='ltr';x.textAlign=ur?'left':'right';x.fillText(t,ur?pad:W-pad,yy);x.textAlign='left'};
+  const bandH=Math.max(LOGO+44,30+nameL.length*33+subL.length*20+24);
+  const Hmax=bandH+400+rows.reduce((a,r)=>a+r.lines.length*21+22,0)+money.length*(LH+16)+payBox+300;
+  const c=document.createElement('canvas');c.width=W*2;c.height=Hmax*2;const x=c.getContext('2d');x.scale(2,2);x.textBaseline='top';
+  const rr=(x0,y0,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(x0,y0,w,h,r);else x.rect(x0,y0,w,h)};
+  const S_=(t,yy,xx)=>{x.direction=ur?'rtl':'ltr';x.textAlign=ur?'right':'left';x.fillText(t,xx??(ur?W-P:P),yy);x.direction='ltr';x.textAlign='left'};
+  const E_=(t,yy,xx)=>{x.direction='ltr';x.textAlign=ur?'left':'right';x.fillText(t,xx??(ur?P:W-P),yy);x.textAlign='left'};
   const AT=(t,xx,yy,al)=>{x.textAlign=al;x.fillText(t,xx,yy);x.textAlign='left'};
-  x.font='700 20px '+(ur?UF:F);S_(isQ?(ur?'کوٹیشن '+b.no:'Quotation '+b.no):(ur?'بل نمبر '+b.no:'Bill #'+b.no),y);x.font='16px '+F;E_(plainDate(b.date),y+3);y+=ur?36:26;
-  x.fillStyle='#55555a';x.font='16px '+LF;S_(T('Customer')+': '+cust+'  ('+T(b.type)+')',y);y+=(ur?34:26)+6;
-  const dash=yy=>{x.strokeStyle='#bbb';x.setLineDash([5,4]);x.beginPath();x.moveTo(pad,yy);x.lineTo(W-pad,yy);x.stroke();x.setLineDash([])};
-  dash(y);y+=12;
-  // columns: item name on the start side, numbers toward the end side
-  const cQ=ur?pad+300:W-pad-300,cU=ur?pad+272:W-pad-272,cR=ur?pad+110:W-pad-110,cA=ur?pad:W-pad,nAl=ur?'left':'right',uAl=ur?'right':'left';
-  x.font=(ur?'600 14px ':'600 13px ')+LF;x.fillStyle='#77777c';S_(T('Item'),y);AT(T('Qty'),cQ,y,nAl);AT(T('Unit'),cU,y,uAl);AT(T('Rate'),cR,y,nAl);AT(T('Amount'),cA,y,nAl);y+=ur?40:24;
-  x.fillStyle='#1d1d1f';
-  rows.forEach(({it,lines})=>{x.font=itemF;lines.forEach((t,i)=>{x.textAlign=ur?'right':'left';x.fillText(t,ur?W-pad:pad,y+i*22);x.textAlign='left'});
-    x.font=itemF;AT(String(num(it.qty)),cQ,y,nAl);AT(ucf(it.unit||''),cU,y,uAl);AT(rs(it.rate),cR,y,nAl);x.font='600 16px '+F;AT(rs(num(it.qty)*num(it.rate)),cA,y,nAl);
-    y+=lines.length*22+14});
-  dash(y);y+=16;
-  const line=(lb,v,bold,col)=>{x.fillStyle=col||'#1d1d1f';x.font=(bold?'700 ':'')+'16px '+LF;S_(lb,y);x.font=(bold?'700 ':'')+'16px '+F;E_(v,y);y+=LH};
+  // ---- header band (gradient) with round logo ----
+  const g=x.createLinearGradient(0,0,W,bandH);g.addColorStop(0,'#1e3a8a');g.addColorStop(.55,'#1d4ed8');g.addColorStop(1,'#3b82f6');
+  x.save();rr(M,M,W-2*M,bandH,[18,18,0,0]);x.clip();x.fillStyle=g;x.fillRect(M,M,W-2*M,bandH);
+  x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.arc(W-M-40,M+10,90,0,7);x.fill();x.beginPath();x.arc(W-M-150,M+bandH+30,70,0,7);x.fill();x.restore();
+  const lx=ur?W-P-LOGO:P,ly=M+(bandH-LOGO)/2;x.fillStyle='#fff';x.beginPath();x.arc(lx+LOGO/2,ly+LOGO/2,LOGO/2,0,7);x.fill();
+  const ini=(st.name||'White Rose').split(/\s+/).filter(w=>/[A-Za-z0-9]/.test(w[0]||'')).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'WR';
+  x.fillStyle=BLUE;x.font='800 21px '+FT;x.textBaseline='middle';AT(ini,lx+LOGO/2,ly+LOGO/2+1,'center');x.textBaseline='top';
+  const tx0=ur?W-P-LOGO-16:P+LOGO+16;let y=M+(bandH-(nameL.length*33+subL.length*20))/2;
+  x.fillStyle='#fff';x.font=nameF;nameL.forEach(t=>{S_(t,y,tx0);y+=33});x.font='14px '+F;x.fillStyle='#dbe4ff';subL.forEach(t=>{S_(t,y,tx0);y+=20});
+  // ---- paper ----
+  const top=M+bandH;x.fillStyle='#fff';x.fillRect(M,top,W-2*M,Hmax);   // trimmed later
+  y=top+24;
+  // bill no + date, status pill on the other side
+  x.fillStyle=INK;x.font='700 21px '+(ur?UF:FT);S_(isQ?(ur?'کوٹیشن '+b.no:'Quotation '+b.no):(ur?'بل نمبر '+b.no:'Bill #'+b.no),y);
+  x.fillStyle=MUTE;x.font='14px '+F;AT(plainDate(b.date),ur?W-P:P,y+(ur?38:29),ur?'right':'left');
+  const paidN=num(b.paid),totN=num(b.total);
+  const [stT,stC,stBg]=isQ?[ur?'کوٹیشن':'Estimate','#b45309','#fff4e5']:paidN>=totN-0.5?[ur?'ادا شدہ':'Paid','#047857','#e6f6ef']:paidN>0?[ur?'کچھ ادا':'Part Paid','#b45309','#fff4e5']:[ur?'ادھار':'Udhaar','#c62a2a','#fdecec'];
+  x.font='700 13px '+(ur?UF:F);const pw=x.measureText(stT).width+28,px=ur?P:W-P-pw;x.fillStyle=stBg;rr(px,y+4,pw,30,15);x.fill();x.fillStyle=stC;x.textBaseline='middle';AT(stT,px+pw/2,y+19,'center');x.textBaseline='top';
+  y+=ur?74:60;
+  // customer card
+  const ch=ur?64:56;x.fillStyle='#f3f6fd';rr(P,y,W-2*P,ch,12);x.fill();
+  x.fillStyle=MUTE;x.font=(ur?'13px ':'600 11.5px ')+LF;S_(ur?T('Customer'):T('Customer').toUpperCase(),y+(ur?6:10),ur?W-P-14:P+14);
+  x.fillStyle=INK;x.font='700 16.5px '+LF;S_(cust,y+(ur?30:27),ur?W-P-14:P+14);
+  x.font='600 12.5px '+LF;const tt=T(b.type),tw=x.measureText(tt).width+22,tX=ur?P+14:W-P-14-tw;x.fillStyle='#fff';rr(tX,y+(ch-26)/2,tw,26,13);x.fill();x.strokeStyle='#d6def3';x.lineWidth=1;x.stroke();x.fillStyle=BLUE;x.textBaseline='middle';AT(tt,tX+tw/2,y+ch/2,'center');x.textBaseline='top';
+  y+=ch+18;
+  // items table
+  const cQ=ur?P+270:W-P-270,cU=ur?P+254:W-P-254,cR=ur?P+100:W-P-100,cA=ur?P+10:W-P-10,nAl=ur?'left':'right',uAl=ur?'right':'left',IX=ur?W-P-10:P+10;
+  x.fillStyle='#eef3ff';rr(P,y,W-2*P,ur?40:34,10);x.fill();
+  x.font=(ur?'600 14px ':'700 12px ')+LF;x.fillStyle=BLUE;const hy=y+(ur?6:11),UP=t=>ur?t:t.toUpperCase();
+  S_(UP(T('Item')),hy,IX);AT(UP(T('Qty')),cQ,hy,nAl);AT(UP(T('Unit')),cU,hy,uAl);AT(UP(T('Rate')),cR,hy,nAl);AT(UP(T('Amount')),cA,hy,nAl);y+=(ur?40:34)+4;
+  rows.forEach(({it,lines},ri)=>{const rh=lines.length*21+20;if(ri%2){x.fillStyle='#fafbfe';rr(P,y,W-2*P,rh,8);x.fill()}
+    const ty=y+10;x.fillStyle=INK;x.font=itemF;lines.forEach((t,i)=>S_(t,ty+i*21,IX));
+    x.font='15px '+F;x.fillStyle='#374151';AT(String(num(it.qty)),cQ,ty,nAl);x.fillStyle=MUTE;AT(ucf(it.unit||''),cU,ty,uAl);AT(rs(it.rate),cR,ty,nAl);x.fillStyle=INK;x.font='700 15.5px '+F;AT(rs(num(it.qty)*num(it.rate)),cA,ty,nAl);
+    y+=rh});
+  x.strokeStyle='#e5e9f2';x.lineWidth=1;x.beginPath();x.moveTo(P,y+6);x.lineTo(W-P,y+6);x.stroke();
+  x.fillStyle=MUTE;x.font='13px '+LF;S_(items.length+' '+(ur?'آئٹم':(items.length===1?'Item':'Items')),y+16,ur?W-P-18:P+18);y+=46;
+  // money
   for(const[lb,v,k]of money){
-    if(k==='big'){x.fillStyle='#1d1d1f';x.fillRect(pad,y,W-pad*2,2);y+=12;x.font='700 26px '+(ur?UF:FT);S_(lb,y);x.font='700 26px '+FT;E_(v,y);y+=ur?52:44;continue}
-    line(lb,v,!!k,k==='due'?'#c62a2a':null)}
-  if(pay){y+=2;const bx=pad,bw=W-pad*2;x.save();x.fillStyle='#f5f8ff';x.strokeStyle='#9db4f5';x.lineWidth=1.5;x.setLineDash([6,4]);x.beginPath();if(x.roundRect)x.roundRect(bx,y,bw,payBox,12);else x.rect(bx,y,bw,payBox);x.fill();x.stroke();x.restore();
-    let tx=bx+16;if(qImg){const k=Math.min(qs/qImg.width,qs/qImg.height),iw=qImg.width*k,ih=qImg.height*k,iy=y+(payBox-qs)/2;x.fillStyle='#fff';x.fillRect(bx+14,iy,qs,qs);x.drawImage(qImg,bx+14+(qs-iw)/2,iy+(qs-ih)/2,iw,ih);tx=bx+14+qs+16}
-    let ty=y+16;x.textAlign='left';x.direction=ur?'rtl':'ltr';x.fillStyle='#1d4ed8';x.font='700 16px '+(ur?UF:F);if(ur){x.textAlign='right';x.fillText(payTitleT(l),bx+bw-16,ty);x.textAlign='left'}else x.fillText(payTitleT(l),tx,ty);x.direction='ltr';ty+=ur?34:24;
-    const maxW=bx+bw-16-tx;for(const[a,v]of pL){x.font='14px '+F;x.fillStyle='#66666b';x.fillText(a+':',tx,ty);const aw=x.measureText(a+': ').width;x.font='700 14px '+F;x.fillStyle='#1d1d1f';let vv=v;while(vv.length>4&&x.measureText(vv).width>maxW-aw)vv=vv.slice(0,-1);x.fillText(vv,tx+aw,ty);ty+=22}
-    if(qImg){x.font='12px '+F;x.fillStyle='#77777c';x.fillText('Scan With Any Bank Or Wallet App',tx,ty+2)}
-    y+=payBox+18}
-  x.font='14px '+LF;x.fillStyle='#77777c';x.textAlign='center';x.direction=ur?'rtl':'ltr';x.fillText(isQ?(ur?'یہ صرف قیمتوں کا اندازہ ہے، بل نہیں۔ شکریہ!':'This is a price quotation, not a bill. Thank you!'):T('Thank You For Shopping With Us!'),W/2,y+10);x.textAlign='left';x.direction='ltr';
-  return await new Promise(r=>c.toBlob(r,'image/png'));
+    if(k==='big'){y+=4;const bh=ur?62:54,gg=x.createLinearGradient(P,0,W-P,0);gg.addColorStop(0,'#1e40af');gg.addColorStop(1,'#2563eb');x.fillStyle=gg;rr(P,y,W-2*P,bh,14);x.fill();
+      x.fillStyle='#fff';x.textBaseline='middle';x.font='700 21px '+(ur?UF:FT);S_(lb,y+bh/2+(ur?4:1),ur?W-P-18:P+18);x.font='800 25px '+FT;E_(v,y+bh/2+1,ur?P+18:W-P-18);x.textBaseline='top';y+=bh+14;continue}
+    if(k==='due'){y+=4;const bh=ur?52:44;x.fillStyle='#fdecec';rr(P,y,W-2*P,bh,12);x.fill();x.fillStyle='#c62a2a';x.textBaseline='middle';x.font='700 16.5px '+LF;S_(lb,y+bh/2+(ur?3:1),ur?W-P-18:P+18);x.font='800 18px '+F;E_(v,y+bh/2+1,ur?P+18:W-P-18);x.textBaseline='top';y+=bh+10;continue}
+    x.fillStyle=k?INK:'#4b5563';x.font=(k?'700 ':'')+'15.5px '+LF;S_(lb,y,ur?W-P-18:P+18);x.fillStyle=INK;x.font=(k?'700 ':'600 ')+'15.5px '+F;E_(v,y,ur?P+18:W-P-18);y+=LH}
+  // payment box
+  if(pay){y+=10;const bx=P,bw=W-2*P;x.fillStyle='#f5f8ff';rr(bx,y,bw,payBox,14);x.fill();x.strokeStyle='#c7d5fb';x.lineWidth=1.5;x.stroke();
+    let tx=bx+16;if(qImg){const k=Math.min(qs/qImg.width,qs/qImg.height),iw=qImg.width*k,ih=qImg.height*k,iy=y+(payBox-qs)/2;x.fillStyle='#fff';rr(bx+14,iy,qs,qs,8);x.fill();x.drawImage(qImg,bx+14+(qs-iw)/2,iy+(qs-ih)/2,iw,ih);tx=bx+14+qs+16}
+    let ty=y+16;x.textAlign='left';x.fillStyle=BLUE;x.font='700 16px '+(ur?UF:F);if(ur){x.direction='rtl';x.textAlign='right';x.fillText(payTitleT(l),bx+bw-16,ty);x.textAlign='left';x.direction='ltr'}else x.fillText(payTitleT(l),tx,ty);ty+=ur?34:24;
+    const maxW=bx+bw-16-tx;for(const[a,v]of pL){x.font='14px '+F;x.fillStyle=MUTE;x.fillText(a+':',tx,ty);const aw=x.measureText(a+': ').width;x.font='700 14px '+F;x.fillStyle=INK;let vv=v;while(vv.length>4&&x.measureText(vv).width>maxW-aw)vv=vv.slice(0,-1);x.fillText(vv,tx+aw,ty);ty+=22}
+    if(qImg){x.font='12px '+F;x.fillStyle='#8b8b91';x.fillText('Scan With Any Bank Or Wallet App',tx,ty+2)}
+    y+=payBox+6}
+  // footer
+  y+=22;x.strokeStyle='#d1d5db';x.setLineDash([4,5]);x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();x.setLineDash([]);y+=18;
+  x.font='600 15px '+LF;x.fillStyle=BLUE;x.textAlign='center';x.direction=ur?'rtl':'ltr';
+  x.fillText(isQ?(ur?'یہ صرف قیمتوں کا اندازہ ہے، بل نہیں۔ شکریہ!':'This is a price quotation, not a bill. Thank you!'):T('Thank You For Shopping With Us!'),W/2,y);
+  x.font='12.5px '+LF;x.fillStyle='#9ca3af';if(!isQ&&!ur)x.fillText('Please Visit Again',W/2,y+24);x.textAlign='left';x.direction='ltr';y+=ur?50:54;
+  // torn (zigzag) bottom edge, then trim
+  const Z=10,end=y;x.clearRect(0,end,W,Hmax);x.fillStyle='#fff';x.beginPath();x.moveTo(M,end);for(let zx=M;zx<W-M;zx+=Z*2){x.lineTo(zx+Z,end+Z);x.lineTo(Math.min(zx+Z*2,W-M),end)}x.lineTo(W-M,end);x.closePath();x.fill();
+  const H=end+Z+M;const o=document.createElement('canvas');o.width=W*2;o.height=H*2;const ox=o.getContext('2d');
+  ox.fillStyle='#e8eefb';ox.fillRect(0,0,o.width,o.height);
+  ox.drawImage(c,0,0,W*2,H*2,0,0,W*2,H*2);
+  return await new Promise(r=>o.toBlob(r,'image/png'));
 }
 function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('invShare').addEventListener('click',async()=>{if(!invCur)return;const b=invCur;$('invMsg').textContent='Making receipt…';
