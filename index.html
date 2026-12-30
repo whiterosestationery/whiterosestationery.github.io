@@ -517,13 +517,13 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
       <div class="card admin-only" id="payCard"><h3>Payment Details On Bills</h3>
         <p class="note" style="margin-top:-4px">Customers can pay you by Raast, JazzCash, Easypaisa or bank. These details show at the bottom of the bill.</p>
         <form id="payForm" class="form">
-          <label>Raast ID (Mobile No.)<input id="pfRaast" inputmode="tel" placeholder="03XX XXXXXXX"></label>
+          <label>Account No.<input id="pfRaast" placeholder="Account Number"></label>
           <label>Account Title<input id="pfTitle" placeholder="Name On The Account"></label>
           <label>Bank / Wallet<input id="pfBank" placeholder="Meezan Bank, JazzCash…"></label>
           <label>IBAN<input id="pfIban" placeholder="PK00 XXXX 0000 0000 0000 0000" style="text-transform:uppercase"></label>
           <div class="full qrpick"><div class="qrbox"><img id="pfQrImg" alt="Raast QR" hidden><span id="pfQrNone">No QR</span></div>
-            <div class="qrtx"><b>Raast QR</b><span class="note">Take a screenshot of your QR in your bank app and choose it here. The app cuts out the QR by itself.</span>
-              <div class="qrbtns"><label class="btn sm">Choose Picture<input type="file" accept="image/*" id="pfQrFile" hidden></label><button type="button" class="btn sm" id="pfQrDel" hidden>Remove</button></div></div></div>
+            <div class="qrtx"><b>Raast QR <span class="qrtag" id="pfQrTag"></span></b><span class="note">The app makes the QR from your IBAN by itself and puts it on every bill you share. If your bank gave you its own QR, you can use that picture instead.</span>
+              <div class="qrbtns"><label class="btn sm">Use My Bank's QR<input type="file" accept="image/*" id="pfQrFile" hidden></label><button type="button" class="btn sm" id="pfQrDel" hidden>Use IBAN QR</button></div></div></div>
           <div class="full"><span class="lbl">Show On</span><div class="chips" id="pfOn"><button type="button" data-v="due">Only Bills With Udhaar</button><button type="button" data-v="all">Every Bill</button><button type="button" data-v="off">Don't Show</button></div></div>
           <div class="full"><button class="btn pri" type="submit">Save Payment Details</button></div>
         </form>
@@ -1155,6 +1155,7 @@ input,textarea{text-transform:none}
 .qrpick{display:flex;gap:14px;align-items:center;padding:10px;border:1px dashed var(--line);border-radius:12px;background:var(--panel)}
 .qrbox{width:96px;height:96px;flex:none;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
 .qrbox img{width:100%;height:100%;object-fit:contain}.qrbox span{font-size:12px;color:var(--mute)}
+.qrtag{display:inline-block;font:600 11px Inter,sans-serif;padding:2px 8px;border-radius:99px;background:#fff4e5;color:#b45309;margin-left:4px;vertical-align:middle}.qrtag.ok{background:#e7f8ee;color:#15803d}
 .qrtx{display:grid;gap:4px;min-width:0}.qrtx .note{font-size:12px}.qrbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 #payForm .lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -1665,12 +1666,66 @@ function renderDead(){const L=deadStock(dsDaysV),adm=isAdmin(),tot=L.reduce((a,x
     return`<div class="dsr"><span class="dsi${old?' red':''}">${x.d===null?'—':x.d+'d'}</span><span><b>${esc(x.p.name)}</b><small>${when} · ${fmt(x.q)} ${esc(baseUnit(x.p))} In Stock</small></span><span class="dsv">${rs(adm?x.val:x.sale)}<small>${adm?'At Cost':'At Sale Price'}</small></span></div>`}).join(''):'<p class="note" style="margin:6px 0">Everything in stock sold at least once in the last '+dsDaysV+' days. Good!</p>'}
 $('dsDays').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;dsDaysV=+b.dataset.d;renderDead()});
 
+/* ---------- small QR code maker (byte mode, error level M, versions 1-10) and the Raast P2P payload ---------- */
+var QR=(()=>{
+  const ECC=[0,10,16,26,18,24,16,18,22,22,26],BLK=[0,1,1,1,2,2,4,4,4,5,5];
+  const rawMods=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+  const dataCw=v=>Math.floor(rawMods(v)/8)-ECC[v]*BLK[v];
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z&255};
+  const rsDiv=d=>{const r=new Array(d-1).fill(0);r.push(1);let root=1;for(let i=0;i<d;i++){for(let j=0;j<r.length;j++){r[j]=mul(r[j],root);if(j+1<r.length)r[j]^=r[j+1]}root=mul(root,2)}return r};
+  const rsRem=(data,div)=>{const r=div.map(()=>0);for(const b of data){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f))}return r};
+  const alignPos=v=>{if(v===1)return[];const n=Math.floor(v/7)+2,step=Math.ceil((v*4+4)/(n*2-2))*2,r=[6];for(let p=v*4+17-7;r.length<n;p-=step)r.splice(1,0,p);return r};
+  function make(text){
+    const bytes=[...new TextEncoder().encode(text)];let v=1;
+    for(;v<=10;v++)if(4+(v<10?8:16)+bytes.length*8<=dataCw(v)*8)break;
+    if(v>10)throw new Error('QR text too long');
+    const bits=[],put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+    put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));
+    const cap=dataCw(v)*8;put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);
+    const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+    for(let p=0xEC;data.length<dataCw(v);p^=0xEC^0x11)data.push(p);
+    // error correction + interleave
+    const nb=BLK[v],el=ECC[v],raw=Math.floor(rawMods(v)/8),nShort=nb-raw%nb,sLen=Math.floor(raw/nb),div=rsDiv(el),blocks=[];
+    for(let i=0,k=0;i<nb;i++){const dat=data.slice(k,k+sLen-el+(i<nShort?0:1));k+=dat.length;const ecc=rsRem(dat,div);if(i<nShort)dat.push(0);blocks.push(dat.concat(ecc))}
+    const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sLen-el||j>=nShort)cw.push(b[i])});
+    // matrix
+    const N=v*4+17,M=[...Array(N)].map(()=>new Array(N).fill(false)),F=[...Array(N)].map(()=>new Array(N).fill(false));
+    const fn=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+    for(let i=0;i<N;i++){fn(6,i,i%2===0);fn(i,6,i%2===0)}
+    for(const[cx,cy]of[[3,3],[N-4,3],[3,N-4]])for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy,d=Math.max(Math.abs(dx),Math.abs(dy));if(x>=0&&x<N&&y>=0&&y<N)fn(x,y,d!==2&&d!==4)}
+    const ap=alignPos(v),na=ap.length;
+    for(let i=0;i<na;i++)for(let j=0;j<na;j++){if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)fn(ap[i]+dx,ap[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+    const fmt=mask=>{const d=(0<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)===1;
+      for(let i=0;i<=5;i++)fn(8,i,g(i));fn(8,7,g(6));fn(8,8,g(7));fn(7,8,g(8));for(let i=9;i<15;i++)fn(14-i,8,g(i));
+      for(let i=0;i<8;i++)fn(N-1-i,8,g(i));for(let i=8;i<15;i++)fn(8,N-15+i,g(i));fn(8,N-8,true)};
+    fmt(0);
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(v<<12)|r;for(let i=0;i<18;i++){const bit=((b>>>i)&1)===1,a=N-11+i%3,c=Math.floor(i/3);fn(a,c,bit);fn(c,a,bit)}}
+    let i=0;for(let right=N-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<N;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?N-1-vert:vert;if(!F[y][x]&&i<cw.length*8){M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1;i++}}}
+    const inv=(m,x,y)=>[(x+y)%2===0,y%2===0,x%3===0,(x+y)%3===0,(Math.floor(x/3)+Math.floor(y/2))%2===0,x*y%2+x*y%3===0,(x*y%2+x*y%3)%2===0,((x+y)%2+x*y%3)%2===0][m];
+    const mask=m=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!F[y][x]&&inv(m,x,y))M[y][x]=!M[y][x]};
+    const score=()=>{let p=0;
+      for(let k=0;k<2;k++)for(let a=0;a<N;a++){let run=1;for(let b=1;b<N;b++){const c=k?M[b][a]:M[a][b],pv=k?M[b-1][a]:M[a][b-1];if(c===pv){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}
+      for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+      let dark=0;M.forEach(r=>r.forEach(c=>dark+=c));p+=Math.floor(Math.abs(dark*20-N*N*10)/(N*N))*10;return p};
+    let best=0,bs=1e9;for(let m=0;m<8;m++){mask(m);fmt(m);const s=score();if(s<bs){bs=s;best=m}mask(m)}
+    mask(best);fmt(best);return M}
+  function dataUrl(text,scale){const M=make(text),N=M.length,q=4,s=scale||6,c=document.createElement('canvas');c.width=c.height=(N+q*2)*s;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
+    for(let y=0;y<N;y++)for(let i=0;i<N;i++)if(M[y][i])x.fillRect((i+q)*s,(y+q)*s,s,s);return c.toDataURL('image/png')}
+  // Raast P2P QR as set by the State Bank (tags 00 to 10, CRC as in EMVCo)
+  function crc16(s){let c=0xFFFF;for(const b of new TextEncoder().encode(s)){c^=b<<8;for(let i=0;i<8;i++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+  const tlv=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+  function raast(iban){const p=tlv('00','02')+tlv('01','11')+tlv('02','30')+tlv('04',iban)+'1004';return p+crc16(p)}
+  return{make,dataUrl,raast,crc16}})();
 /* ---------- payment details (Raast / IBAN) on bills ---------- */
-function payInfo(){const s=S.store||{},o={raast:s.payRaast||'',iban:String(s.payIban||'').toUpperCase(),title:s.payTitle||'',bank:s.payBank||'',qr:s.payQr||'',on:s.payOn||'due'};o.any=!!(o.raast||o.iban||o.qr)&&o.on!=='off';return o}
+const ibanOk=v=>/^PK\d{2}[A-Z]{4}\d{16}$/.test(String(v||'').replace(/\s+/g,'').toUpperCase());
+var ibanQrC={};   // IBAN -> QR picture, made once
+function ibanQr(v){v=String(v||'').replace(/\s+/g,'').toUpperCase();if(!ibanOk(v))return'';if(!ibanQrC[v]){try{ibanQrC[v]=QR.dataUrl(QR.raast(v),6)}catch(e){return''}}return ibanQrC[v]}
+function payInfo(){const s=S.store||{},o={raast:s.payRaast||'',iban:String(s.payIban||'').toUpperCase(),title:s.payTitle||'',bank:s.payBank||'',on:s.payOn||'due'};o.qr=s.payQr||ibanQr(o.iban);o.any=!!(o.raast||o.iban||o.qr)&&o.on!=='off';return o}
 const billHasDue=b=>billMoney(b,'en').some(x=>x[2]==='due');
 const payFor=b=>{const p=payInfo();return p.any&&(p.on==='all'||(!b.quote&&billHasDue(b)))?p:null};
 function payLines(p,l){const ur=l==='ur',o=[];
-  if(p.raast)o.push([ur?'راست آئی ڈی':'Raast ID',p.raast]);if(p.iban)o.push(['IBAN',p.iban]);
+  if(p.raast)o.push([ur?'اکاؤنٹ نمبر':'Account No',p.raast]);if(p.iban)o.push(['IBAN',p.iban]);
   if(p.title)o.push([ur?'اکاؤنٹ ٹائٹل':'Account Title',p.title]);if(p.bank)o.push([ur?'بینک':'Bank',p.bank]);return o}
 const payTitleT=l=>l==='ur'?'راست / بینک سے ادائیگی':'Pay By Raast / Bank';
 const payText=p=>p?'\nOnline Payment (Raast / Bank):\n'+payLines(p,'en').map(([a,b])=>a+': '+b).join('\n'):'';
@@ -1683,7 +1738,9 @@ function payFill(){if(!$('payForm'))return;const act=document.activeElement;cons
   if(!$('payForm').contains(act)){$('pfRaast').value=s.payRaast||'';$('pfIban').value=s.payIban||'';$('pfTitle').value=s.payTitle||'';$('pfBank').value=s.payBank||'';payQrV=s.payQr||'';
     for(const x of $('pfOn').children)x.classList.toggle('on',x.dataset.v===(s.payOn||'due'))}
   payQrShow()}
-function payQrShow(){const q=payQrV||'';$('pfQrImg').hidden=!q;if(q)$('pfQrImg').src=q;$('pfQrNone').hidden=!!q;$('pfQrDel').hidden=!q}
+function payQrShow(){const auto=ibanQr($('pfIban').value),q=payQrV||auto;$('pfQrImg').hidden=!q;if(q&&$('pfQrImg').src!==q)$('pfQrImg').src=q;$('pfQrNone').hidden=!!q;$('pfQrDel').hidden=!payQrV;
+  $('pfQrTag').textContent=payQrV?'Your Bank\'s QR Picture':auto?'Made From Your IBAN':'Type Your IBAN To Make The QR';$('pfQrTag').className='qrtag'+(q?' ok':'')}
+$('pfIban').addEventListener('input',payQrShow);
 $('pfOn').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;for(const x of $('pfOn').children)x.classList.toggle('on',x===b)});
 $('pfQrDel').addEventListener('click',()=>{payQrV='';payQrShow()});
 async function qrPicture(file){
@@ -2933,7 +2990,7 @@ const UR_WORDS={
 Object.assign(UR_WORDS,{'To collect':'لینا ہے','Settled':'برابر','No phone':'فون نہیں','+ New Bill':'+ نیا بل','+ Add Customer':'+ کسٹمر شامل کریں','On this phone · not sent yet':'اس فون پر · ابھی نہیں بھیجا','No bills found.':'کوئی بل نہیں ملا۔','No bills yet.':'ابھی کوئی بل نہیں۔','Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804','Like 804':'مثلاً 804','Tap To Search, Like Pen':'تلاش کے لیے ٹیپ کریں، مثلاً pen','Like Rubber, Mitane Wala':'مثلاً ربڑ، مٹانے والا'});
 Object.assign(UR_WORDS,{'Low Stock List · Send On WhatsApp':'کم اسٹاک کی لسٹ · واٹس ایپ پر بھیجیں','Order List':'آرڈر لسٹ','Friday Order List':'جمعہ کی آرڈر لسٹ','View List':'لسٹ دیکھیں','Copy':'کاپی','No Supplier Yet':'ابھی کوئی سپلائر نہیں','Everything is in stock. Nothing to order.':'سب اسٹاک میں ہے۔ کچھ منگوانے کی ضرورت نہیں۔',"Products at or below their reorder level. Change the quantity, untick what you don't need, then send it on WhatsApp.":'وہ پروڈکٹس جو ری آرڈر لیول تک یا اس سے کم ہیں۔ تعداد بدلیں، جو نہیں چاہیے اس کا نشان ہٹائیں، پھر واٹس ایپ پر بھیجیں۔','In Stock Now':'ابھی اسٹاک','After Save':'محفوظ کرنے کے بعد','Loss (At Cost)':'نقصان (قیمت خرید پر)','Save Adjust ✓':'ایڈجسٹ محفوظ کریں ✓','This Phone':'یہ فون','Goes into this bill now · Owner will approve':'ابھی اس بل میں آئے گی · مالک منظور کرے گا','Product approved.':'پروڈکٹ منظور ہو گئی۔','Add New Product':'نئی پروڈکٹ شامل کریں','Name, rate and stock · Goes into this bill':'نام، ریٹ اور اسٹاک · اسی بل میں آئے گی','Only the owner can add products':'صرف مالک پروڈکٹ شامل کر سکتا ہے','Add New Customer':'نیا کسٹمر شامل کریں','Name and phone for khata':'کھاتے کے لیے نام اور فون','Name and phone for khata · Owner will approve':'کھاتے کے لیے نام اور فون · مالک منظور کرے گا','New customer added to this bill.':'نیا کسٹمر اس بل میں شامل ہو گیا۔','New customer added to this bill. Owner will approve the customer; you can save the bill now.':'نیا کسٹمر اس بل میں شامل ہو گیا۔ مالک کسٹمر کو منظور کرے گا، آپ بل ابھی محفوظ کر سکتے ہیں۔','Price Estimates For Customers':'کسٹمر کے لیے قیمت کا اندازہ','Money Received From Khata':'کھاتے سے ملے پیسے','Items Brought Back':'واپس آیا مال','Names, Rates, Art No':'نام، ریٹ، آرٹ نمبر','How Much Is In The Shop':'دکان میں کتنا مال ہے','Maal Received From Suppliers':'سپلائر سے آیا مال','Who We Buy From, What We Owe':'کس سے خریدتے ہیں، کتنا دینا ہے','Tea, Bills, Rent, Salary':'چائے، بل، کرایہ، تنخواہ','Count The Galla Every Evening':'ہر شام گلہ گنیں','Sale, Profit, Top Items':'سیل، منافع، زیادہ بکنے والی چیزیں','Who Changed What':'کس نے کیا بدلا','Shop Name, Users, PIN':'دکان کا نام، یوزر، پن','Sale':'سیل','Money':'پیسے','Other':'دیگر','Supplier (Optional)':'سپلائر (اختیاری)','Tap To Choose Supplier':'سپلائر چننے کے لیے دبائیں','Paid Now (Rs)':'ابھی ادا (روپے)','Paid Full':'پورا ادا','Paid In Full':'پورا ادا','Add Stock ✓':'اسٹاک شامل کریں ✓','Optional':'اختیاری','Date':'تاریخ','Note':'نوٹ','Amount':'رقم','Search Product, Art No…':'پروڈکٹ یا آرٹ نمبر تلاش کریں','Walk-In Customer':'عام کسٹمر','Tap To Choose Customer':'کسٹمر چننے کے لیے دبائیں','Item':'آئٹم','Walk-In · Not Saved':'عام کسٹمر · محفوظ نہیں','Khata Customer':'کھاتے والا کسٹمر','+ Add':'+ شامل کریں','Received Now (Rs)':'ابھی ملے (روپے)','This Bill':'صرف یہ بل','All Udhaar Too':'سارا ادھار بھی','Nothing · Udhaar':'کچھ نہیں · ادھار','Fully Paid':'پورا ادا','Change To Return':'واپس کرنے ہیں','Clear Bill':'بل صاف کریں','Remove':'ہٹائیں','Rate (Rs)':'ریٹ (روپے)','Own Rate':'اپنا ریٹ','Items':'آئٹمز','Easypaisa':'ایزی پیسہ','Search above and tap a product to add it. Tap again to add one more.':'اوپر تلاش کریں اور پروڈکٹ پر دبائیں۔ دوبارہ دبانے سے ایک اور شامل ہو جائے گا۔'});
 Object.assign(UR_WORDS,{'A quotation only shows prices. Stock and khata do not change. Every phone of the shop can see it.':'کوٹیشن صرف قیمتیں دکھاتی ہے۔ اسٹاک اور کھاتہ نہیں بدلتا۔ دکان کے سب فون اسے دیکھ سکتے ہیں۔','Received':'وصول','Open Supplier':'سپلائر کھولیں','Details':'تفصیل','Quotations':'کوٹیشنز','Quotation':'کوٹیشن','Make Bill':'بل بنائیں','Send On WhatsApp':'واٹس ایپ پر بھیجیں','Save As Quotation':'کوٹیشن محفوظ کریں','Open':'کھلی','Billed':'بل بن گیا','Not Billed Yet':'ابھی بل نہیں بنا','Tap To Refresh':'تازہ کرنے کے لیے دبائیں','Data updated.':'ڈیٹا تازہ ہو گیا۔','Updating…':'تازہ ہو رہا ہے…','Udhaar · 30+ Days Quiet':'ادھار · 30+ دن سے خاموش','+ Add Product':'+ پروڈکٹ شامل کریں','Search Customer Or Q-Number':'کسٹمر یا کیو نمبر تلاش کریں','No quotations yet.':'ابھی کوئی کوٹیشن نہیں۔','No quotation matches.':'کوئی کوٹیشن نہیں ملی۔','Loss':'نقصان','Purchase':'قیمت خرید','Stock Value':'اسٹاک ویلیو'});
-Object.assign(UR_WORDS,{'Payment Details On Bills':'بل پر ادائیگی کی تفصیل','Raast ID (Mobile No.)':'راست آئی ڈی (موبائل نمبر)','Account Title':'اکاؤنٹ ٹائٹل','Bank / Wallet':'بینک / والٹ','Raast QR':'راست کیو آر','Choose Picture':'تصویر چنیں','Remove':'ہٹائیں','Show On':'کہاں دکھائیں','Only Bills With Udhaar':'صرف ادھار والے بل','Every Bill':'ہر بل','Don\'t Show':'نہ دکھائیں','Save Payment Details':'ادائیگی کی تفصیل محفوظ کریں','No QR':'کیو آر نہیں','Na Bikne Wala Maal (Dead Stock)':'نہ بکنے والا مال','30 Days':'30 دن','60 Days':'60 دن','90 Days':'90 دن','At Cost':'قیمتِ خرید پر','At Sale Price':'قیمتِ فروخت پر','Never Sold':'کبھی نہیں بکا'});
+Object.assign(UR_WORDS,{'Payment Details On Bills':'بل پر ادائیگی کی تفصیل','Account No.':'اکاؤنٹ نمبر','Account Title':'اکاؤنٹ ٹائٹل','Bank / Wallet':'بینک / والٹ','Raast QR':'راست کیو آر','Use My Bank\'s QR':'بینک والا کیو آر لگائیں','Use IBAN QR':'آئی بین والا کیو آر','Made From Your IBAN':'آپ کے آئی بین سے بنا','Show On':'کہاں دکھائیں','Only Bills With Udhaar':'صرف ادھار والے بل','Every Bill':'ہر بل','Don\'t Show':'نہ دکھائیں','Save Payment Details':'ادائیگی کی تفصیل محفوظ کریں','No QR':'کیو آر نہیں','Na Bikne Wala Maal (Dead Stock)':'نہ بکنے والا مال','30 Days':'30 دن','60 Days':'60 دن','90 Days':'90 دن','At Cost':'قیمتِ خرید پر','At Sale Price':'قیمتِ فروخت پر','Never Sold':'کبھی نہیں بکا'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
