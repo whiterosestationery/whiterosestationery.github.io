@@ -169,6 +169,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
 
   <!-- DASHBOARD -->
   <section class="view" id="v-dashboard">
+    <div class="ordban yrban admin-only" id="yrBan" hidden><span class="obi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="obt"><b id="yrBanT">Year Report</b><small>Sale, Profit, Top Items And Customers Of The Whole Year</small></span><button type="button" class="btn sm pri" id="yrBanGo">View</button><button type="button" class="obx" id="yrBanX" aria-label="Hide">✕</button></div>
     <div class="ordban admin-only" id="ordBan" hidden><span class="obi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span><span class="obt"><b>Friday Order List</b><small id="ordBanN"></small></span><button type="button" class="btn sm pri" id="ordBanGo">View List</button><button type="button" class="obx" id="ordBanX" aria-label="Hide for today">✕</button></div>
     <div class="dhero">
       <div class="dh-t"><span>Today's sales</span><span id="todayLbl"></span></div>
@@ -480,6 +481,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
   </style>
   <section class="view" id="v-reports">
     <div class="h2row"><h2>Profit &amp; sales report</h2></div>
+    <button type="button" class="yrbtn" id="yrOpen"><span class="yri"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="yrt"><b>Year Report</b><small>The Whole Year On One Page</small></span><span class="mch">›</span></button>
     <div class="tools">
       <select id="rpPeriod" style="flex:0 1 220px"><option value="today">Today</option><option value="week">Last 7 Days</option><option value="month" selected>This Month</option><option value="lastmonth">Last Month</option><option value="year">This Year</option><option value="custom">Choose Dates</option></select>
       <input id="rpFrom" type="date" aria-label="From" hidden><input id="rpTo" type="date" aria-label="To" hidden>
@@ -522,7 +524,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
       </div>
       <div class="card admin-only" id="payCard"><h3>Payment Details On Bills</h3>
         <p class="note" style="margin-top:-4px">Customers can pay you by Raast, JazzCash, Easypaisa or bank. These details show at the bottom of the bill.</p>
-        <form id="payForm" class="form">
+        <form id="bankForm" class="form">
           <label>Account No.<input id="pfRaast" placeholder="Account Number"></label>
           <label>Account Title<input id="pfTitle" placeholder="Name On The Account"></label>
           <label>Bank / Wallet<input id="pfBank" placeholder="Meezan Bank, JazzCash…"></label>
@@ -535,7 +537,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
         </form>
       </div>
       <div class="card"><h3>Backup</h3>
-        <p style="margin-top:0">A copy of the whole Google Sheet is saved to Google Drive every Sunday night. The last 8 copies are kept, in the Drive folder that starts with “Backups”.</p>
+        <p style="margin-top:0">A copy of the whole Google Sheet is saved to Google Drive every night (about 11 pm). The last 30 copies (about one month) are kept, in the Drive folder that starts with “Backups”.</p>
         <p>Last backup: <b id="lastBk">—</b></p>
         <button class="btn pri admin-only" id="bkNow" type="button">Back up now</button>
       </div>
@@ -704,6 +706,11 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
   <div class="dlgbar"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save</button></div>
 </form></dialog>
 
+<dialog id="dYear" class="sheet"><div>
+  <div class="shead"><h3>Year Report</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="sbody"><div class="chips" id="yrYears" style="margin-bottom:10px"></div><div id="yrBody"></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" type="button" id="yrCopy">Copy Summary</button></div></div>
+</div></dialog>
 <dialog id="dOrder" class="sheet"><div>
   <div class="shead"><h3>Order List</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
   <div class="sbody">
@@ -1163,11 +1170,11 @@ input,textarea{text-transform:none}
 .qrbox img{width:100%;height:100%;object-fit:contain}.qrbox span{font-size:12px;color:var(--mute)}
 .qrtag{display:inline-block;font:600 11px Inter,sans-serif;padding:2px 8px;border-radius:99px;background:#fff4e5;color:#b45309;margin-left:4px;vertical-align:middle}.qrtag.ok{background:#e7f8ee;color:#15803d}
 .qrtx{display:grid;gap:4px;min-width:0}.qrtx .note{font-size:12px}.qrbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-#payForm .lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+#bankForm .lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;font:600 12.5px Inter,sans-serif;cursor:pointer}
 .chips .sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
-.lgbox{border-radius:50%}.lgbox img{object-fit:cover}
+.lgbox{border-radius:50%}
 .chips button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
 .dshead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .dslist{display:grid}
@@ -1178,6 +1185,34 @@ input,textarea{text-transform:none}
 .dsr b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dsr small{display:block;font-size:12px;color:var(--mute)}
 .dsr .dsv{text-align:right;font-weight:700;font-size:14px;white-space:nowrap}.dsr .dsv small{font-weight:400}
+
+/* ===== Year report ===== */
+.yrban{background:#eef3ff;border-color:#93b0f5}.yrban .obi{background:#dbe6ff;color:#1d4ed8}
+.yrbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;margin:0 0 12px;padding:12px 14px;border-radius:16px;color:#fff;background:linear-gradient(120deg,#1e3a8a,#1d4ed8 60%,#3b82f6);font:inherit;box-shadow:0 6px 16px rgba(29,78,216,.18)}
+.yrbtn .yri{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.yrbtn .yrt{flex:1;display:flex;flex-direction:column}.yrbtn b{font-size:15px}.yrbtn small{font-size:12px;opacity:.85}.yrbtn .mch{font-size:22px;opacity:.8}
+#dYear .sbody{padding-bottom:16px}
+.yhero{border-radius:18px;padding:16px;color:#fff;background:linear-gradient(130deg,#1e3a8a,#1d4ed8 60%,#3b82f6);position:relative;overflow:hidden}
+.yhero:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.08)}
+.yhero small{opacity:.85;font-size:12.5px}.yhero .yb{display:block;font:800 30px Outfit,Inter,sans-serif;margin:2px 0 4px;letter-spacing:-.01em}
+.yhero .ycmp{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600}
+.yhero .ysub{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px}.yhero .ysub b{display:block;font-size:15px}
+.ykp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ykp div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.ykp small{display:block;font-size:12px;color:var(--mute)}.ykp b{font-size:16px}
+.ykp .g b{color:#047857}.ykp .r b{color:#c62a2a}
+.ysec{margin-top:14px}.ysec h4{margin:0 0 8px;font-size:14px}
+.ychart{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:150px;padding:18px 2px 0;border-bottom:1px solid var(--line)}
+.ychart .yc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.ychart i{display:block;width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:#c7d5fb;min-height:2px}
+.ychart .best i{background:linear-gradient(#3b82f6,#1d4ed8)}
+.ychart em{font-style:normal;font-size:9.5px;color:var(--mute);margin-bottom:3px;white-space:nowrap}
+.ychart .best em{color:#1d4ed8;font-weight:700}
+.ymon{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;text-align:center;font-size:10.5px;color:var(--mute);margin-top:4px}
+.yl{display:grid}.yl .yr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.yl .yr:last-child{border-bottom:0}.yl .yn{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 12px Inter,sans-serif;background:#eef3ff;color:#1d4ed8}
+.yl .yr:nth-child(1) .yn{background:#fde68a;color:#92400e}.yl .yr:nth-child(2) .yn{background:#e5e7eb;color:#374151}.yl .yr:nth-child(3) .yn{background:#fed7aa;color:#9a3412}
+.yl b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yl small{font-size:12px;color:var(--mute)}.yl .yv{font-weight:700;font-size:14px;text-align:right;white-space:nowrap}
+.ynow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ynow div{border-radius:14px;padding:10px 12px;background:#fff7e6}.ynow div+div{background:#eef3ff}.ynow small{display:block;font-size:12px;color:var(--mute)}.ynow b{font-size:16px}
 /* ===== Web: one clean bar ===== */
 @media(min-width:701px){
   .top{padding-top:12px!important;padding-bottom:4px!important}
@@ -1415,14 +1450,14 @@ const NAV=[
 const PCK=['dashboard','bill','bills','customers','products','stock','stock-in','reports'];   // pages shown in the top bar on a computer; the rest are under More
 $('nav').innerHTML=NAV.map(([k,l,s,m,ic])=>`<a href="#${k}" class="${m?'m':''}${PCK.includes(k)?' pc':''}">${svg(ic)}<span class="lg">${l}</span><span class="sm">${s}</span></a>`).join('')+`<a href="#more" class="more m">${svg('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>')}<span class="sm">More</span><span class="lg">More ▾</span></a>`;
 /* More sheet: pages in coloured groups */
-const MORE_D={quotes:'Price Estimates For Customers',payments:'Money Received From Khata',returns:'Items Brought Back',products:'Names, Rates, Art No',stock:'How Much Is In The Shop','stock-in':'Maal Received From Suppliers',order:'Low Stock List · Send On WhatsApp',suppliers:'Who We Buy From, What We Owe',expenses:'Tea, Bills, Rent, Salary',cash:'Count The Galla Every Evening',reports:'Sale, Profit, Top Items',history:'Who Changed What',settings:'Shop Name, Users, PIN'};
-const MORE_G=[['Sale',['quotes','payments','returns'],'g1'],['Stock',['products','stock','stock-in','order','suppliers'],'g2'],['Money',['expenses','cash','reports'],'g3'],['Other',['history','settings'],'g4']];
+const MORE_D={quotes:'Price Estimates For Customers',payments:'Money Received From Khata',returns:'Items Brought Back',products:'Names, Rates, Art No',stock:'How Much Is In The Shop','stock-in':'Maal Received From Suppliers',order:'Low Stock List · Send On WhatsApp',year:'The Whole Year On One Page',suppliers:'Who We Buy From, What We Owe',expenses:'Tea, Bills, Rent, Salary',cash:'Count The Galla Every Evening',reports:'Sale, Profit, Top Items',history:'Who Changed What',settings:'Shop Name, Users, PIN'};
+const MORE_G=[['Sale',['quotes','payments','returns'],'g1'],['Stock',['products','stock','stock-in','order','suppliers'],'g2'],['Money',['expenses','cash','reports','year'],'g3'],['Other',['history','settings'],'g4']];
 {const rest=NAV.filter(n=>!n[3]).map(n=>n[0]).filter(k=>!MORE_G.some(g=>g[1].includes(k)));if(rest.length)MORE_G[3][1].push(...rest);
- const by=Object.fromEntries(NAV.map(n=>[n[0],n]));by.order=['order','Order List','Order List',0,'<path d="M9 5h10M9 12h10M9 19h10"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>'];
+ const by=Object.fromEntries(NAV.map(n=>[n[0],n]));by.year=['year','Year Report','Year Report',0,'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'];by.order=['order','Order List','Order List',0,'<path d="M9 5h10M9 12h10M9 19h10"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>'];
  $('moreList').innerHTML=MORE_G.map(([t,ks,c])=>`<div class="mgrp"><div class="mgrid">${ks.filter(k=>by[k]).map(k=>{const[,l,,,ic]=by[k];return`<a href="#${k}" data-go="${k}" class="mt mr ${c}"><span class="mi">${svg(ic)}</span><span class="mlw"><span class="ml">${l}</span><small>${MORE_D[k]||''}</small></span><span class="mch">›</span></a>`}).join('')}</div></div>`).join('')}
 const views=NAV.map(n=>n[0]);
 let cur='dashboard';
-function route(v){if(v==='dashboard')setTimeout(ordBanner,0);if(v!=='more')document.querySelector('nav a.more')?.classList.toggle('cur',!PCK.includes(v));if(v==='more'){document.querySelectorAll('#moreList .mt').forEach(a=>a.classList.toggle('on',a.dataset.go===cur));$('dMore').showModal();return}
+function route(v){if(v==='dashboard')setTimeout(()=>{ordBanner();yrBanner()},0);if(v!=='more')document.querySelector('nav a.more')?.classList.toggle('cur',!PCK.includes(v));if(v==='more'){document.querySelectorAll('#moreList .mt').forEach(a=>a.classList.toggle('on',a.dataset.go===cur));$('dMore').showModal();return}
   cur=views.includes(v)?v:'dashboard';
   for(const x of views)$('v-'+x).classList.toggle('on',x===cur);
   const inMore=!NAV.find(n=>n[0]===cur)[3];
@@ -1432,7 +1467,7 @@ function route(v){if(v==='dashboard')setTimeout(ordBanner,0);if(v!=='more')docum
   if(cur==='history')loadHistory();
   scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();route(a.getAttribute('href').slice(1))});
-$('moreList').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$('dMore').close();if(a.dataset.go==='order'){openOrder();return}route(a.dataset.go)});
+$('moreList').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$('dMore').close();if(a.dataset.go==='order'){openOrder();return}if(a.dataset.go==='year'){openYear();return}route(a.dataset.go)});
 addEventListener('hashchange',()=>route(location.hash.slice(1)));
 
 /* ---------- render ---------- */
@@ -1441,7 +1476,7 @@ function render(){
   $('storeName').textContent=S.store.name||'White Rose';
   $('todayLbl').textContent=nice(t);
   const tb=S.bills.filter(b=>approved(b)&&b.date===t),mb=S.bills.filter(b=>approved(b)&&String(b.date).startsWith(mo));
-  const td=calc(t,t);ordBanner();
+  const td=calc(t,t);ordBanner();yrBanner();
   $('kSales').textContent=rs(td.netSales);$('kBills').textContent=tb.length+' bill'+(tb.length===1?'':'s');
   $('kProfit').textContent=rs(td.net);$('kProfit').classList.toggle('neg',td.net<0);
   const tDue=tb.reduce((a,b)=>a+billDue(b),0);$('kTodayDue').textContent=rs(tDue);$('kCash').textContent=rs(Math.max(0,tb.reduce((a,b)=>a+num(b.total),0)-tDue));
@@ -1742,8 +1777,8 @@ function payHTML(b,l){const p=payFor(b);if(!p)return'';
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 /* settings form */
 var payQrV=null;
-function payFill(){if(!$('payForm'))return;const act=document.activeElement;const p=payInfo(),s=S.store||{};
-  if(!$('payForm').contains(act)){$('pfRaast').value=s.payRaast||'';$('pfIban').value=s.payIban||'';$('pfTitle').value=s.payTitle||'';$('pfBank').value=s.payBank||'';payQrV=s.payQr||'';
+function payFill(){if(!$('bankForm'))return;const act=document.activeElement;const p=payInfo(),s=S.store||{};
+  if(!$('bankForm').contains(act)){$('pfRaast').value=s.payRaast||'';$('pfIban').value=s.payIban||'';$('pfTitle').value=s.payTitle||'';$('pfBank').value=s.payBank||'';payQrV=s.payQr||'';
     for(const x of $('pfOn').children)x.classList.toggle('on',x.dataset.v===(s.payOn||'due'))}
   payQrShow()}
 function payQrShow(){const auto=ibanQr($('pfIban').value),q=payQrV||auto;$('pfQrImg').hidden=!q;if(q&&$('pfQrImg').src!==q)$('pfQrImg').src=q;$('pfQrNone').hidden=!!q;$('pfQrDel').hidden=!payQrV;
@@ -1774,7 +1809,7 @@ $('rdLogoFile').addEventListener('change',async e=>{const f=e.target.files&&e.ta
       for(const t of['image/png','image/jpeg']){const u=c.toDataURL(t,.85);if(u.length<45000){url=u;break}}if(url)break}
     if(!url)throw 0;rdLogoV=url;rdFill();flash('Logo added. Press Save Receipt Design.')}catch(err){flash('This picture could not be used. Try another one.',true)}});
 $('rdSave').addEventListener('click',async()=>{const d={logo:rdLogoV||'',rcTheme:'blue'};if(await write('saveStore',[d],'Receipt design saved.')){Object.assign(S.store,d)}});
-$('payForm').addEventListener('submit',async e=>{e.preventDefault();const on=[...$('pfOn').children].find(x=>x.classList.contains('on'));
+$('bankForm').addEventListener('submit',async e=>{e.preventDefault();const on=[...$('pfOn').children].find(x=>x.classList.contains('on'));
   const d={payRaast:$('pfRaast').value.trim(),payIban:$('pfIban').value.replace(/\s+/g,' ').trim().toUpperCase(),payTitle:$('pfTitle').value.trim(),payBank:$('pfBank').value.trim(),payOn:on?on.dataset.v:'due',payQr:payQrV||''};
   const raw=d.payIban.replace(/ /g,'');if(raw&&!/^PK\d{2}[A-Z]{4}\d{16}$/.test(raw)&&!confirm('This IBAN does not look right. It should start with PK and have 24 letters and numbers. Save anyway?'))return;
   if(await write('saveStore',[d],'Payment details saved.')){Object.assign(S.store,d);payFill()}});
@@ -2169,6 +2204,51 @@ $('ordBanX').addEventListener('click',()=>{lsSet(ordSentKey(),'x');ordBanner()})
 function ordBanner(){const d=new Date(),n=S.loaded?orderItems().length:0,show=d.getDay()===5&&d.getHours()>=10&&n>0&&!lsGet(ordSentKey())&&isAdmin();
   $('ordBan').hidden=!show;if(show)$('ordBanN').textContent=n+' product'+(n===1?' is':'s are')+' low · Send the order on WhatsApp'}
 setInterval(ordBanner,60000);
+/* ---------- Year report: the whole year on one page ---------- */
+var yrY=null;
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const kfmt=v=>{v=Math.round(v);const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e3?(v/1e3).toFixed(a>=1e5?0:1).replace(/\.0$/,'')+'k':String(v)};
+function yrYears(){const ys=new Set([S.today.slice(0,4)]);for(const b of S.bills)if(b.date)ys.add(String(b.date).slice(0,4));return[...ys].filter(y=>/^\d{4}$/.test(y)).sort().reverse()}
+function yrDefault(){const[Y,M,D]=S.today.split('-').map(Number);return String(M===1&&D<=20?Y-1:Y)}
+function yearData(y){const c=calc(y+'-01-01',y+'-12-31');
+  const mon=MONTHS.map((_,i)=>{const m=String(i+1).padStart(2,'0'),p=y+'-'+m;return c.bills.filter(b=>String(b.date).startsWith(p)).reduce((a,b)=>a+num(b.total),0)-c.rets.filter(r=>String(r.date).startsWith(p)).reduce((a,r)=>a+num(r.amount),0)});
+  const tp={};c.bills.forEach(b=>(b.items||[]).forEach(it=>{const x=tp[it.sku]=tp[it.sku]||{name:it.name,q:0,s:0,u:it.unit||''};x.q+=num(it.qty)*fac(it);x.s+=num(it.qty)*num(it.rate)}));
+  c.rets.forEach(r=>{const x=tp[r.sku];if(x){x.q-=num(r.qty)*fac(r);x.s-=num(r.amount)}});
+  const items=Object.values(tp).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,10);
+  const cu={};c.bills.forEach(b=>{if(!b.customerId)return;const x=cu[b.customerId]=cu[b.customerId]||{name:b.customer,n:0,s:0};x.n++;x.s+=num(b.total)});
+  const custs=Object.values(cu).sort((a,b)=>b.s-a.s).slice(0,10);
+  const days={};c.bills.forEach(b=>days[b.date]=(days[b.date]||0)+num(b.total));const bestDay=Object.entries(days).sort((a,b)=>b[1]-a[1])[0];
+  const served=new Set(c.bills.filter(b=>b.customerId).map(b=>b.customerId)).size;
+  return{c,mon,items,custs,bestDay,served}}
+function openYear(y){yrY=y||yrY||yrDefault();renderYear();$('dYear').showModal()}
+function renderYear(){const y=yrY,d=yearData(y),c=d.c,adm=isAdmin(),py=String(+y-1),pc=calc(py+'-01-01',py+'-12-31');
+  $('yrYears').innerHTML=yrYears().map(v=>`<button type="button" data-y="${v}" class="${v===y?'on':''}">${v}</button>`).join('');
+  const cmp=pc.netSales>0?Math.round((c.netSales-pc.netSales)/pc.netSales*100):null,bm=d.mon.indexOf(Math.max(...d.mon)),mx=Math.max(1,...d.mon);
+  const bal=balances(),ud=Object.values(bal).filter(v=>v>0.5),sm=stockMap(),stv=S.products.reduce((a,p)=>a+Math.max(0,num(sm[p.sku]))*num(adm?p.purchase:p.sale),0);
+  const isNow=y===S.today.slice(0,4);
+  $('yrBody').innerHTML=c.bills.length?`
+  <div class="yhero"><small>${y} · Total Sale</small><span class="yb">${rs(c.netSales)}</span>${cmp!==null?`<span class="ycmp">${cmp>=0?'▲ ':'▼ '}${Math.abs(cmp)}% Vs ${py}</span>`:''}
+    <div class="ysub"><span><b>${fmt(c.bills.length)}</b>Bills</span><span><b>${rs(c.bills.length?c.netSales/c.bills.length:0)}</b>Average Bill</span><span><b>${fmt(d.served)}</b>Khata Customers</span></div></div>
+  <div class="ykp">${adm?`<div class="${c.net<0?'r':'g'}"><small>Net Profit</small><b>${rs(c.net)}</b></div>`:''}<div><small>Expenses</small><b>${rs(c.exp)}</b></div>
+    <div><small>Discounts Given</small><b>${rs(c.disc)}</b></div><div><small>Returns</small><b>${rs(c.retAmt)}</b></div>
+    <div><small>Best Month</small><b>${MONTHS[bm]} · ${rs(d.mon[bm])}</b></div>${d.bestDay?`<div><small>Best Day</small><b>${esc(plainDate(d.bestDay[0]).replace(/ \d{4}$/,''))} · ${rs(d.bestDay[1])}</b></div>`:''}</div>
+  <div class="ysec"><h4>Sale Every Month</h4><div class="ychart">${d.mon.map((v,i)=>`<div class="yc${i===bm&&v>0?' best':''}"><em>${v>0?kfmt(v):''}</em><i style="height:${Math.max(0,v)/mx*100}%"></i></div>`).join('')}</div><div class="ymon">${MONTHS.map(m=>`<span>${m[0]}</span>`).join('')}</div></div>
+  <div class="ysec"><h4>Top 10 Items</h4><div class="yl">${d.items.map((x,i)=>`<div class="yr"><span class="yn">${i+1}</span><span><b>${esc(x.name)}</b><small>${fmt(x.q)} Sold</small></span><span class="yv">${rs(x.s)}</span></div>`).join('')||'<p class="note">No items.</p>'}</div></div>
+  <div class="ysec"><h4>Top 10 Customers</h4><div class="yl">${d.custs.map((x,i)=>`<div class="yr"><span class="yn">${i+1}</span><span><b>${esc(x.name)}</b><small>${x.n} Bill${x.n===1?'':'s'}</small></span><span class="yv">${rs(x.s)}</span></div>`).join('')||'<p class="note">Only walk-in customers this year.</p>'}</div></div>
+  ${isNow||+y===+S.today.slice(0,4)-1?`<div class="ysec"><h4>Right Now</h4><div class="ynow"><div><small>Udhaar To Collect</small><b>${rs(ud.reduce((a,v)=>a+v,0))}</b><small>${ud.length} Customer${ud.length===1?'':'s'}</small></div><div><small>Stock In Shop</small><b>${rs(stv)}</b><small>${adm?'At Cost':'At Sale Price'}</small></div></div></div>`:''}`
+  :`<p class="note" style="margin:10px 0">No bills in ${y}.</p>`}
+function yearText(){const y=yrY,d=yearData(y),c=d.c,adm=isAdmin();
+  return[(S.store.name||'Shop')+' · '+y+' Report','Total Sale: '+rs(c.netSales),'Bills: '+c.bills.length,adm?'Net Profit: '+rs(c.net):'','Expenses: '+rs(c.exp),'',
+    'Top Items:',...d.items.slice(0,5).map((x,i)=>(i+1)+'. '+x.name+' – '+rs(x.s)),'','Top Customers:',...d.custs.slice(0,5).map((x,i)=>(i+1)+'. '+x.name+' – '+rs(x.s))].filter((l,i,a)=>l!==''||a[i-1]!=='').join('\n')}
+$('yrYears').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;yrY=b.dataset.y;renderYear()});
+$('yrOpen').addEventListener('click',()=>openYear());
+$('yrCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(yearText());flash('Summary copied. Paste it anywhere.')}catch(e){flash('Could not copy.',true)}});
+function yrBanKey(){return'ss-yrban-'+yrDefault()}
+function yrBanner(){const[,M,D]=S.today.split('-').map(Number),show=S.loaded&&isAdmin()&&((M===12&&D>=25)||(M===1&&D<=20))&&!lsGet(yrBanKey())&&S.bills.length>0;
+  $('yrBan').hidden=!show;if(show)$('yrBanT').textContent=yrDefault()+' Year Report Is Ready'}
+$('yrBanGo').addEventListener('click',()=>openYear(yrDefault()));
+$('yrBanX').addEventListener('click',()=>{lsSet(yrBanKey(),'1');yrBanner()});
+
 
 /* ---------- pickers ---------- */
 /* keep a suggestion list above the phone keyboard and the bottom bar, so the last items can be reached by scrolling */
@@ -3048,7 +3128,7 @@ const UR_WORDS={
 'Profit and loss':'نفع و نقصان','Sales (after discount)':'سیل (رعایت کے بعد)','Cost of items sold':'بیچی گئی اشیاء کی لاگت','Gross profit':'مجموعی منافع','Expenses ':'اخراجات','Top products':'سب سے زیادہ بکنے والی','Sold':'فروخت','Sales':'سیل','Profit':'منافع','Sales by day':'روزانہ سیل','Expenses by category':'اخراجات بلحاظ کیٹیگری','No sales in this period.':'اس مدت میں کوئی سیل نہیں۔','No expenses in this period.':'اس مدت میں کوئی خرچہ نہیں۔',
 'Profit uses each item\'s purchase price at the time of sale.':'منافع ہر چیز کی فروخت کے وقت کی قیمت خرید سے نکالا گیا ہے۔','Bill discounts are not split per product.':'بل کی رعایت ہر پروڈکٹ میں تقسیم نہیں کی گئی۔',
 'Shop details on bills':'بل پر دکان کی تفصیل','Shop name':'دکان کا نام','Address':'پتہ','Save details':'تفصیل محفوظ کریں','Backup':'بیک اپ','Last backup:':'آخری بیک اپ:','not yet':'ابھی نہیں','Back up now':'ابھی بیک اپ لیں','Backing up…':'بیک اپ ہو رہا ہے…','Admins':'ایڈمنز','Refresh data now':'ڈیٹا ابھی تازہ کریں','Refreshing…':'تازہ ہو رہا ہے…',
-'A copy of the whole Google Sheet is saved to Google Drive every Sunday night. The last 8 copies are kept, in the Drive folder that starts with “Backups”.':'ہر اتوار کی رات پوری گوگل شیٹ کی کاپی گوگل ڈرائیو میں محفوظ ہوتی ہے۔ آخری 8 کاپیاں “Backups” والے فولڈر میں رکھی جاتی ہیں۔',
+'A copy of the whole Google Sheet is saved to Google Drive every night (about 11 pm). The last 30 copies (about one month) are kept, in the Drive folder that starts with “Backups”.':'پوری گوگل شیٹ کی ایک کاپی ہر رات (تقریباً 11 بجے) گوگل ڈرائیو میں محفوظ ہوتی ہے۔ آخری 30 کاپیاں (تقریباً ایک مہینہ) “Backups” والے فولڈر میں رہتی ہیں۔',
 'Admins log in with a PIN. To add or remove an admin, the owner edits the':'ایڈمن اور یوزر پن سے لاگ ان کرتے ہیں۔ کسی کو شامل یا ختم کرنے کے لیے مالک گوگل شیٹ میں','tab in the Google Sheet (Name and PIN). Everyone else can only view.':'ٹیب (نام، پن اور رول) میں تبدیلی کرتا ہے۔ باقی سب صرف دیکھ سکتے ہیں۔',
 'Share receipt (WhatsApp)':'رسید شیئر کریں (واٹس ایپ)','Approve bill':'بل منظور کریں','Return items ':'اشیاء واپس لیں','Save image':'تصویر محفوظ کریں','Print':'پرنٹ','Copy text':'متن کاپی کریں','Delete bill':'بل حذف کریں','Customer:':'کسٹمر:','Returned Later':'بعد میں واپس','Making receipt…':'رسید بن رہی ہے…','Copied.':'کاپی ہو گیا۔','Receipt image saved to your Downloads.':'رسید کی تصویر ڈاؤن لوڈز میں محفوظ ہو گئی۔','Receipt':'رسید','Previous Pending Details':'پچھلے بقایا کی تفصیل','Previous Details':'پچھلی تفصیل','Nothing pending before this.':'اس سے پہلے کچھ باقی نہیں۔','This bill has no saved customer.':'اس بل پر محفوظ کسٹمر نہیں۔','Bills waiting for admin approval are included here, marked “Waiting”. Tap a bill number to see that bill.':'منظوری کے منتظر بل بھی یہاں شامل ہیں، “انتظار” کے ساتھ۔ بل دیکھنے کے لیے بل نمبر دبائیں۔',
 'Add customer ':'کسٹمر شامل کریں','Edit customer':'کسٹمر میں تبدیلی','Old udhaar (Rs)':'پرانا ادھار (روپے)','Old udhaar':'پرانا ادھار','Save customer':'کسٹمر محفوظ کریں','“Old udhaar” is what this customer already owed before using the app.':'“پرانا ادھار” وہ رقم ہے جو ایپ سے پہلے کسٹمر کے ذمے تھی۔',
@@ -3068,6 +3148,7 @@ Object.assign(UR_WORDS,{'Low Stock List · Send On WhatsApp':'کم اسٹاک ک
 Object.assign(UR_WORDS,{'A quotation only shows prices. Stock and khata do not change. Every phone of the shop can see it.':'کوٹیشن صرف قیمتیں دکھاتی ہے۔ اسٹاک اور کھاتہ نہیں بدلتا۔ دکان کے سب فون اسے دیکھ سکتے ہیں۔','Received':'وصول','Open Supplier':'سپلائر کھولیں','Details':'تفصیل','Quotations':'کوٹیشنز','Quotation':'کوٹیشن','Make Bill':'بل بنائیں','Send On WhatsApp':'واٹس ایپ پر بھیجیں','Save As Quotation':'کوٹیشن محفوظ کریں','Open':'کھلی','Billed':'بل بن گیا','Not Billed Yet':'ابھی بل نہیں بنا','Tap To Refresh':'تازہ کرنے کے لیے دبائیں','Data updated.':'ڈیٹا تازہ ہو گیا۔','Updating…':'تازہ ہو رہا ہے…','Udhaar · 30+ Days Quiet':'ادھار · 30+ دن سے خاموش','+ Add Product':'+ پروڈکٹ شامل کریں','Search Customer Or Q-Number':'کسٹمر یا کیو نمبر تلاش کریں','No quotations yet.':'ابھی کوئی کوٹیشن نہیں۔','No quotation matches.':'کوئی کوٹیشن نہیں ملی۔','Loss':'نقصان','Purchase':'قیمت خرید','Stock Value':'اسٹاک ویلیو'});
 Object.assign(UR_WORDS,{'Payment Details On Bills':'بل پر ادائیگی کی تفصیل','Account No.':'اکاؤنٹ نمبر','Account Title':'اکاؤنٹ ٹائٹل','Bank / Wallet':'بینک / والٹ','Raast QR':'راست کیو آر','Use My Bank\'s QR':'بینک والا کیو آر لگائیں','Use IBAN QR':'آئی بین والا کیو آر','Made From Your IBAN':'آپ کے آئی بین سے بنا','Show On':'کہاں دکھائیں','Only Bills With Udhaar':'صرف ادھار والے بل','Every Bill':'ہر بل','Don\'t Show':'نہ دکھائیں','Save Payment Details':'ادائیگی کی تفصیل محفوظ کریں','No QR':'کیو آر نہیں','Na Bikne Wala Maal (Dead Stock)':'نہ بکنے والا مال','30 Days':'30 دن','60 Days':'60 دن','90 Days':'90 دن','At Cost':'قیمتِ خرید پر','At Sale Price':'قیمتِ فروخت پر','Never Sold':'کبھی نہیں بکا'});
 Object.assign(UR_WORDS,{'Receipt Design':'رسید کا ڈیزائن','Shop Logo':'دکان کا لوگو','No Logo':'لوگو نہیں','Colour':'رنگ','Blue':'نیلا','Rose':'گلابی','Save Receipt Design':'رسید کا ڈیزائن محفوظ کریں'});
+Object.assign(UR_WORDS,{'Year Report':'سال کی رپورٹ','The Whole Year On One Page':'پورا سال ایک صفحے پر','Sale Every Month':'ہر مہینے کی سیل','Top 10 Items':'ٹاپ 10 آئٹم','Top 10 Customers':'ٹاپ 10 کسٹمر','Right Now':'ابھی','Udhaar To Collect':'وصول کرنے والا ادھار','Stock In Shop':'دکان میں اسٹاک','Copy Summary':'خلاصہ کاپی کریں','Best Month':'بہترین مہینہ','Best Day':'بہترین دن','Average Bill':'اوسط بل','Khata Customers':'کھاتے والے کسٹمر','Discounts Given':'دیے گئے ڈسکاؤنٹ','Returns':'واپسی','Net Profit':'خالص منافع','Expenses':'خرچے','View':'دیکھیں','Sale, Profit, Top Items And Customers Of The Whole Year':'پورے سال کی سیل، منافع، ٹاپ آئٹم اور کسٹمر'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
