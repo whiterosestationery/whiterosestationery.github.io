@@ -192,7 +192,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
       <div class="kpi"><span class="note">This month's sales</span><b id="kMonth">Rs 0</b><span class="note" id="kMonthBills">0 bills</span></div>
       <div class="kpi"><span class="note">Stock value (at cost)</span><b id="kValue">Rs 0</b><span class="note" id="kProducts">0 products</span></div>
     </div>
-    <div class="card staff-only" id="pendCard" style="margin-bottom:22px" hidden><h3>Waiting for approval</h3><p class="note" style="margin-top:-6px" id="pendNote">Made by users. They count in khata, stock and reports after an admin approves them.</p><div class="scroll"><table class="stack"><thead><tr><th>Bill</th><th>Made by</th><th>Customer</th><th class="n">Total</th><th></th></tr></thead><tbody id="dPend"></tbody></table></div>
+    <div class="card staff-only" id="pendCard" style="margin-bottom:22px" hidden><div class="pendh"><h3>Waiting for approval</h3><button type="button" class="btn sm pri" id="aprAll" hidden>Approve All</button></div><p class="note" style="margin-top:-6px" id="pendNote">Made by users. They count in khata, stock and reports after an admin approves them.</p><div class="scroll"><table class="stack"><thead><tr><th>Bill</th><th>Made by</th><th>Customer</th><th class="n">Total</th><th></th></tr></thead><tbody id="dPend"></tbody></table></div>
     <div class="scroll" id="pend2W"><table class="stack" style="margin-top:12px"><thead><tr><th>Type</th><th>Made by</th><th>Customer</th><th class="n">Amount</th><th></th></tr></thead><tbody id="dPend2"></tbody></table></div></div>
     <div class="grid2">
       <div class="card"><h3 class="h3row">Latest bills <a href="#bills">See all</a></h3><div class="scroll"><table class="blist"><tbody id="dBills"></tbody></table></div></div>
@@ -1216,6 +1216,7 @@ input,textarea{text-transform:none}
 .telw{position:relative;display:block}.telw input{width:100%}.telw.has input{padding-right:46px}
 .telw .cbtn{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:10px;background:#eef3ff;color:#1d4ed8;display:grid;place-items:center;cursor:pointer}
 .telw .cbtn[hidden]{display:none}
+.pendh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.pendh h3{margin:0}
 /* ===== Web: one clean bar ===== */
 @media(min-width:701px){
   .top{padding-top:12px!important;padding-bottom:4px!important}
@@ -1499,7 +1500,7 @@ function render(){
     ...returnGroups().filter(r=>!approved(r)).map(r=>({k:'return',id:r.id,t:'Return · Bill #'+r.billNo,by:r.by,cid:r.customerId,amt:r.amount,bill:r.billNo}))];
   $('pend2W').hidden=!P2.length;
   $('dPend2').innerHTML=P2.map(x=>`<tr><td>${x.bill?`<a href="#" class="lnk" data-inv="${esc(x.bill)}">${esc(x.t)}</a>`:esc(x.t)}</td><td>${esc(x.by)}</td><td>${x.cid?`<a href="#" class="lnk" data-cust="${esc(x.cid)}">${esc(custById(x.cid)?.name||'—')}</a>`:'—'}</td><td class="n" style="font-weight:600">${x.amt?rs(x.amt):''}</td><td class="n"><button class="btn sm pri admin-only" data-apr="${x.k}:${esc(x.id)}">Approve</button> ${canDel({status:'Pending',by:x.by})?`<button class="btn sm del" data-rej="${x.k}:${esc(x.id)}">Delete</button>`:''}</td></tr>`).join('');
-  $('pendCard').hidden=!pend.length&&!P2.length;$('dPend').closest('.scroll').hidden=!pend.length;
+  $('pendCard').hidden=!pend.length&&!P2.length;{const n=pend.length+P2.length;$('aprAll').hidden=n<2;$('aprAll').textContent='Approve All ('+n+')'}$('dPend').closest('.scroll').hidden=!pend.length;
   $('dPend').innerHTML=pend.map(b=>`<tr><td><a href="#" class="lnk" data-inv="${esc(b.no)}">#${esc(b.no)}</a></td><td>${esc(b.by)}</td><td>${esc(b.customer)}</td><td class="n" style="font-weight:600">${rs(b.total)}</td><td class="n"><button class="btn sm" data-inv="${esc(b.no)}">View</button> <button class="btn sm pri admin-only" data-appr="${esc(b.no)}">Approve</button></td></tr>`).join('');
   const lb=[...S.bills].sort((a,b)=>billKey(b)-billKey(a)).slice(0,6);
   const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
@@ -2522,12 +2523,25 @@ $('invPrint').addEventListener('click',()=>{if(!invCur)return;$('printArea').inn
 $('invCopy').addEventListener('click',async()=>{if(!invCur)return;const txt=invText(invCur);
   try{await navigator.clipboard.writeText(txt);$('invMsg').textContent='Copied.';return}catch(e){}
   try{const t=$('copyBuf');t.value=txt;t.select();document.execCommand('copy');$('invMsg').textContent='Copied.'}catch(e){$('invMsg').textContent='Copy was blocked by the browser.'}});
-$('invApprove').addEventListener('click',async()=>{if(!invCur)return;const no=invCur.no;if(await write('approveBill',[no],'Bill #'+no+' approved. Khata updated.'))$('dInv').close()});
+$('invApprove').addEventListener('click',()=>{if(!invCur)return;const no=invCur.no;$('dInv').close();aprRun([['bill',no]],'approveBill',[no],'Bill #'+no+' approved. Khata updated.')});
 const APR_MSG={product:'Product approved.',payment:'Payment approved. Khata updated.',return:'Return approved. Stock and khata updated.',customer:'Customer approved.'};
-document.addEventListener('click',async e=>{const a=e.target.closest('[data-apr]');if(!a)return;e.preventDefault();e.stopPropagation();const[k,id]=a.dataset.apr.split(':');a.disabled=true;a.textContent='…';await write('approveItem',[k,id],APR_MSG[k])},true);
+/* approve: the screen changes at once, the Sheet is updated in the background (if it fails, the list comes back) */
+function aprLocal(k,id){const me=S.admin,set=x=>{if(x){x.status='Approved';x.approvedBy=me}};
+  if(k==='bill'){const b=S.bills.find(x=>String(x.no)===String(id));set(b);if(b){set(S.customers.find(c=>c.id===b.customerId&&!approved(c)));(b.items||[]).forEach(it=>set(S.products.find(p=>p.sku===it.sku&&!approved(p))))}}
+  else if(k==='product')set(S.products.find(p=>p.sku===id));
+  else if(k==='customer')set(S.customers.find(c=>c.id===id));
+  else if(k==='payment'){const p=S.payments.find(x=>x.id===id);set(p);if(p)set(S.customers.find(c=>c.id===p.customerId&&!approved(c)))}
+  else if(k==='return')S.returns.filter(r=>String(r.id)===String(id)).forEach(set)}
+async function aprRun(list,fn,args,msg){list.forEach(([k,id])=>aprLocal(k,id));render();flash(msg);
+  const ok=await write(fn,args,null);if(!ok)load();return ok}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-apr]');if(!a)return;e.preventDefault();e.stopPropagation();const[k,id]=a.dataset.apr.split(':');a.disabled=true;aprRun([[k,id]],'approveItem',[k,id],APR_MSG[k])},true);
+$('aprAll').addEventListener('click',e=>{const b=e.currentTarget,list=[];
+  $('pendCard').querySelectorAll('[data-appr]').forEach(x=>list.push(['bill',isLocalId(x.dataset.appr)?x.dataset.appr:num(x.dataset.appr)]));
+  $('pendCard').querySelectorAll('[data-apr]').forEach(x=>{const[k,id]=x.dataset.apr.split(':');list.push([k,id])});
+  if(!list.length)return;confirm2(b,'Approve '+list.length,()=>aprRun(list,'approveMany',[list.map(([k,id])=>({k,id}))],list.length+' items approved. Khata, stock and reports updated.'))});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rej]');if(!a)return;e.preventDefault();e.stopPropagation();const[k,id]=a.dataset.rej.split(':');
   confirm2(a,'Delete',()=>write({product:'deleteProduct',payment:'deletePayment',return:'deleteReturn',customer:'deleteCustomer'}[k],[id],'Deleted.'))},true);
-document.addEventListener('click',async e=>{const a=e.target.closest('[data-appr]');if(!a)return;e.preventDefault();e.stopPropagation();a.disabled=true;a.textContent='…';await write('approveBill',[isLocalId(a.dataset.appr)?a.dataset.appr:num(a.dataset.appr)],'Bill #'+a.dataset.appr+' approved. Khata updated.')},true);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-appr]');if(!a)return;e.preventDefault();e.stopPropagation();a.disabled=true;const no=isLocalId(a.dataset.appr)?a.dataset.appr:num(a.dataset.appr);aprRun([['bill',no]],'approveBill',[no],'Bill #'+a.dataset.appr+' approved. Khata updated.')},true);
 $('invDel').addEventListener('click',e=>{if(!invCur)return;const no=invCur.no;confirm2(e.target,'Delete bill',async()=>{if(await write('deleteBill',[no],'Bill #'+no+' deleted. Its stock is back.'))$('dInv').close()})});
 $('invEdit').addEventListener('click',()=>{if(!invCur)return;const b=invCur;
   draft={...newDraft(b.type),payMethod:b.payMethod||'Cash',editNo:b.no,customerId:b.customerId||'',customer:b.customer==='Walk-in customer'&&!b.customerId?'':b.customer,date:b.date,discount:num(b.discount),prevOn:(b.prev!==null&&b.prev!==undefined&&b.prev!=='')||!b.customerId,prevPaid:num(b.prevPaid)+Math.max(0,num(b.paid)-num(b.total)),paid:num(b.paid)>=num(b.total)?'full':num(b.paid),
@@ -2593,7 +2607,7 @@ function renderCustView(){
   $('cvProfit').innerHTML='<h4>Profit from this customer</h4>'+(pb.length?pl+`<div class="ptotal"><span>Total profit</span><span class="${ptot<-0.5?'neg':'pos'}">${rs(ptot)}</span></div>`:'<p class="note" style="margin:0">No bills yet.</p>');
   $('cvLedger').innerHTML=rows.length?rows.reverse().join(''):'<tr><td colspan="5" class="empty">No entries yet.</td></tr>';
 }
-$('cvApprove').addEventListener('click',async()=>{if(cvId&&await write('approveItem',['customer',cvId],'Customer approved.'))$('cvApprove').hidden=true});
+$('cvApprove').addEventListener('click',()=>{if(!cvId)return;$('cvApprove').hidden=true;aprRun([['customer',cvId]],'approveItem',['customer',cvId],'Customer approved.')});
 $('cvPay').addEventListener('click',()=>{$('payForm').hidden=false;$('payForm').scrollIntoView({block:'nearest'});$('pyAmt').focus()});
 $('cvEdit').addEventListener('click',()=>{const c=custById(cvId);if(c){$('dCView').close();openCust(c,'',()=>openCustView(c.id))}});
 $('cvDel').addEventListener('click',e=>confirm2(e.target,'Delete',async()=>{if(await write('deleteCustomer',[cvId],'Customer deleted.'))$('dCView').close()}));
@@ -2801,9 +2815,10 @@ const IDB={db:null,
   open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('ss-db',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
   async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
   async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
-const QUEUE_FNS={saveBill:'bills',addPayment:'payments',saveCustomer:'customers',addExpense:'expenses',addStockIn:'stockin'};
+const QUEUE_FNS={saveProduct:'products',saveBill:'bills',addPayment:'payments',saveCustomer:'customers',addExpense:'expenses',addStockIn:'stockin'};
+const keyOf=k=>k==='bills'?'no':k==='products'?'sku':'id';
 const NOT_SENT='This is saved on the phone and not sent yet. Do this after it reaches the Google Sheet.';
-const NEED_NET='This needs internet. New bills, payments, customers, expenses and stock-in can be saved offline.';
+const NEED_NET='This needs internet. New bills, payments, customers, products, expenses and stock-in can be saved offline.';
 let OB=[];try{OB=JSON.parse(lsGet('ss-outbox')||'[]')}catch(e){OB=[]}
 const saveOB=()=>{try{localStorage.setItem('ss-outbox',JSON.stringify(OB))}catch(e){flash('Phone storage is full. Connect to internet to send saved items.',true)}};
 const DEV=lsGet('ss-dev')||(()=>{const d=Math.random().toString(36).slice(2,8);lsSet('ss-dev',d);return d})();
@@ -2812,8 +2827,8 @@ const offPrefix=()=>(String(S.admin||'X').trim()[0]||'X').toUpperCase();
 const peekOffNo=()=>offPrefix()+'-'+(num(lsGet('ss-offn'))+1);
 const takeOffNo=()=>{const n=num(lsGet('ss-offn'))+1;lsSet('ss-offn',String(n));return offPrefix()+'-'+n};
 S.online=true;S.dataAt=0;
-const isLocalId=v=>OB.some(o=>o.local&&(String(o.local.id)===String(v)||String(o.local.no)===String(v)));
-const opOf=v=>OB.find(o=>o.local&&(String(o.local.id)===String(v)||String(o.local.no)===String(v)));
+const isLocalId=v=>OB.some(o=>o.local&&(String(o.local.id)===String(v)||String(o.local.no)===String(v)||(o.fn==='saveProduct'&&String(o.local.sku)===String(v))));
+const opOf=v=>OB.find(o=>o.local&&(String(o.local.id)===String(v)||String(o.local.no)===String(v)||(o.fn==='saveProduct'&&String(o.local.sku)===String(v))));
 
 /* what the Sheet will save, worked out on the phone (same rules as Code.gs) */
 function localBill(pl,offNo){const type=pl.type==='Wholesale'?'Wholesale':'Retail';
@@ -2829,13 +2844,14 @@ function localBill(pl,offNo){const type=pl.type==='Wholesale'?'Wholesale':'Retai
     payMethod:pl.payMethod||'Cash',at:Date.now(),by:S.admin,status:isAdmin()?'Approved':'Pending',approvedBy:isAdmin()?S.admin:'',_local:true}}
 function localItem(fn,a,cid,old){const st=isAdmin()?'Approved':'Pending',at=old?old.at:Date.now();
   if(fn==='saveBill')return localBill(a[0],old?old.no:a[0].offNo);
+  if(fn==='saveProduct'){const p=a[0];return{...p,units:p.units||[],status:st,by:S.admin,at,_local:true}}
   if(fn==='addPayment'){const p=a[0];return{id:'L'+cid,date:p.date||localToday(),customerId:p.customerId,amount:num(p.amount),method:p.method||'Cash',note:p.note||'',at,by:S.admin,status:st,_local:true}}
   if(fn==='saveCustomer'){const c=a[0];return{id:old?old.id:'L'+cid,name:c.name,phone:c.phone||'',type:c.type==='Wholesale'?'Wholesale':'Retail',opening:num(c.opening),note:c.note||'',at,status:st,by:S.admin,_local:true}}
   if(fn==='addExpense'){const x=a[0];return{id:'L'+cid,date:x.date||localToday(),category:x.category||'Other',amount:num(x.amount),note:x.note||'',at,_local:true}}
   if(fn==='addStockIn'){const x=a[0],p=S.products.find(v=>v.sku===x.sku),u=p?unitOf(p,x.unit):{name:x.unit||'',factor:1},amt=Math.round(num(x.qty))*num(x.price);
     return{id:'L'+cid,date:x.date||localToday(),sku:x.sku,qty:Math.round(num(x.qty)),price:num(x.price),note:x.note||'',unit:u.name,factor:u.factor,supplierId:x.supplierId||'',paid:x.supplierId?Math.min(amt,Math.max(0,num(x.paid))):amt,by:S.admin,at,_local:true}}}
 /* saved-on-phone items are shown together with the data from Google */
-function applyLocal(){for(const o of OB){const k=QUEUE_FNS[o.fn];if(!k||!o.local)continue;const key=k==='bills'?'no':'id';
+function applyLocal(){for(const o of OB){const k=QUEUE_FNS[o.fn];if(!k||!o.local)continue;const key=keyOf(k);
   S[k]=S[k].filter(x=>String(x[key])!==String(o.local[key])).concat([o.local])}}
 /* a customer made offline gets its real id when it reaches the Sheet: later saved items are pointed to it */
 function remap(o,r){
@@ -2843,31 +2859,39 @@ function remap(o,r){
     for(const x of OB){const a=x.args[0];if(a&&a.customerId===from)a.customerId=to;if(x.local&&x.local.customerId===from)x.local.customerId=to}
     if(draft.customerId===from){draft.customerId=to;saveDraft()}if(cvId===from)cvId=to;if(pmCustId===from)pmCustId=to;
     S.customers=S.customers.filter(c=>c.id!==from)}
+  /* a product made offline: if its SKU was taken meanwhile, the Sheet gives a new one; later saved items are pointed to it */
+  if(o.fn==='saveProduct'&&o.local){const from=o.local.sku,to=r&&r.sku?String(r.sku):from;
+    if(to!==from){for(const x of OB){const a=x.args[0];if(!a)continue;if(a.sku===from)a.sku=to;(a.items||[]).forEach(it=>{if(it.sku===from)it.sku=to});
+        if(x.local){if(x.local.sku===from)x.local.sku=to;(x.local.items||[]).forEach(it=>{if(it.sku===from)it.sku=to})}}
+      draft.items.forEach(it=>{if(it.sku===from)it.sku=to});saveDraft()}
+    S.products=S.products.filter(p=>p.sku!==from||!p._local)}
   if(o.fn==='saveBill'&&r&&r.no&&invCur&&String(invCur.no)===String(o.local.no))invCur=r;
   if(o.fn==='saveBill')S.bills=S.bills.filter(b=>String(b.no)!==String(o.local.no));
-  const k=QUEUE_FNS[o.fn];if(k&&k!=='bills'&&k!=='customers')S[k]=S[k].filter(x=>x.id!==o.local.id)}
+  const k=QUEUE_FNS[o.fn];if(k&&k!=='bills'&&k!=='customers'&&k!=='products')S[k]=S[k].filter(x=>x.id!==o.local.id)}
 
 /* changing or deleting something that is still on the phone only changes the outbox */
 function localChange(fn,args){
   const v=args[0],id=[v&&typeof v==='object'?(fn==='saveBill'?v.no:v.id):v,...args.slice(1)].find(x=>x&&typeof x!=='object'&&isLocalId(x));
   if(!id)return undefined;
   const o=opOf(id);
+  if(fn==='saveProduct'){if(o.fn!=='saveProduct')return undefined;const a=[{...v,sku:o.local.sku},true,true];o.args=a;o.local=localItem(fn,a,o.cid,o.local);o.err=null;saveOB();applyLocal();render();netStatus();return o.local}
   if(fn==='saveBill'||fn==='saveCustomer'){if(o.fn!==fn)return undefined;
     const a=[{...v,no:0,id:'',offNo:o.local.offNo}];if(fn==='saveCustomer'&&o.local.id)a[0].id='';
     o.args=a;o.local=localItem(fn,a,o.cid,o.local);o.err=null;saveOB();applyLocal();render();netStatus();return o.local}
-  if(['deleteBill','deletePayment','deleteExpense','deleteStockIn','deleteCustomer'].includes(fn)){
+  if(fn==='deleteProduct'&&o.fn==='saveProduct'&&OB.some(x=>x!==o&&x.args[0]&&(x.args[0].sku===o.local.sku||(x.args[0].items||[]).some(it=>it.sku===o.local.sku)))){flash('This product is on bills or stock-in that are not sent yet.',true);return null}
+  if(['deleteBill','deletePayment','deleteExpense','deleteStockIn','deleteCustomer','deleteProduct'].includes(fn)){
     if(fn==='deleteCustomer'&&OB.some(x=>x!==o&&x.args[0]&&x.args[0].customerId===o.local.id)){flash('This customer has saved bills or payments that are not sent yet.',true);return null}
-    OB=OB.filter(x=>x!==o);saveOB();const k=QUEUE_FNS[o.fn],key=k==='bills'?'no':'id';S[k]=S[k].filter(x=>String(x[key])!==String(id));render();netStatus();return true}
+    OB=OB.filter(x=>x!==o);saveOB();const k=QUEUE_FNS[o.fn],key=keyOf(k);S[k]=S[k].filter(x=>String(x[key])!==String(id));render();netStatus();return true}
   flash(NOT_SENT,true);return null}
 
 async function write(fn,args,okMsg){
   if(!S.token){flash('Please log in as admin first.',true);return null}
   const lc=localChange(fn,args);if(lc!==undefined){if(lc&&okMsg)flash(okMsg);return lc}
-  const v=args[0],isNew=QUEUE_FNS[fn]&&!(fn==='saveBill'&&num(v&&v.no))&&!(fn==='saveCustomer'&&v&&v.id);
+  const v=args[0],isNew=QUEUE_FNS[fn]&&!(fn==='saveBill'&&num(v&&v.no))&&!(fn==='saveCustomer'&&v&&v.id)&&!(fn==='saveProduct'&&args[1]!==true);
   if(isNew){
     const cid=newCid(),a=JSON.parse(JSON.stringify(args));
     /* keep on the phone: the bill gets its offline number (S-1) only now */
-    const keep=()=>{if(fn==='saveBill')a[0].offNo=takeOffNo();const o={cid,fn,args:a,local:localItem(fn,a,cid),at:Date.now(),err:null};
+    const keep=()=>{if(fn==='saveBill')a[0].offNo=takeOffNo();if(fn==='saveProduct')a[2]=true;const o={cid,fn,args:a,local:localItem(fn,a,cid),at:Date.now(),err:null};
       OB.push(o);saveOB();applyLocal();render();if(okMsg)flash(okMsg);netStatus();return o.local};
     // offline, or older saves still waiting: keep it on the phone (in order) and send later
     if(!S.online||OB.length){const l=keep();load();return l}
@@ -2919,7 +2943,7 @@ function netStatus(){const b=$('netBar');if(!b)return;const n=OB.length,parts=[]
   b.hidden=!parts.length;b.className='netbar '+cls;b.innerHTML=parts.join('')}
 $('netBar').addEventListener('click',e=>{const a=e.target.closest('[data-ob]');if(!a||!OB.length)return;const f=OB.find(o=>o.err);if(!f)return;
   if(a.dataset.ob==='retry'){f.err=null;saveOB();load()}
-  else confirm2(a,'Remove',()=>{OB=OB.filter(o=>o!==f);saveOB();const k=QUEUE_FNS[f.fn],key=k==='bills'?'no':'id';S[k]=S[k].filter(x=>String(x[key])!==String(f.local[key]));render();netStatus()})});
+  else confirm2(a,'Remove',()=>{OB=OB.filter(o=>o!==f);saveOB();const k=QUEUE_FNS[f.fn],key=keyOf(k);S[k]=S[k].filter(x=>String(x[key])!==String(f.local[key]));render();netStatus()})});
 addEventListener('online',()=>{S.online=true;load()});
 addEventListener('offline',()=>{S.online=false;netStatus()});
 setInterval(()=>{if(document.visibilityState==='visible')load()},30000);
@@ -3168,6 +3192,7 @@ Object.assign(UR_WORDS,{'Payment Details On Bills':'بل پر ادائیگی ک�
 Object.assign(UR_WORDS,{'Receipt Design':'رسید کا ڈیزائن','Shop Logo':'دکان کا لوگو','No Logo':'لوگو نہیں','Colour':'رنگ','Blue':'نیلا','Rose':'گلابی','Save Receipt Design':'رسید کا ڈیزائن محفوظ کریں'});
 Object.assign(UR_WORDS,{'Year Report':'سال کی رپورٹ','The Whole Year On One Page':'پورا سال ایک صفحے پر','Sale Every Month':'ہر مہینے کی سیل','Top 10 Items':'ٹاپ 10 آئٹم','Top 10 Customers':'ٹاپ 10 کسٹمر','Right Now':'ابھی','Udhaar To Collect':'وصول کرنے والا ادھار','Stock In Shop':'دکان میں اسٹاک','Copy Summary':'خلاصہ کاپی کریں','Best Month':'بہترین مہینہ','Best Day':'بہترین دن','Average Bill':'اوسط بل','Khata Customers':'کھاتے والے کسٹمر','Discounts Given':'دیے گئے ڈسکاؤنٹ','Returns':'واپسی','Net Profit':'خالص منافع','Expenses':'خرچے','View':'دیکھیں','Sale, Profit, Top Items And Customers Of The Whole Year':'پورے سال کی سیل، منافع، ٹاپ آئٹم اور کسٹمر'});
 Object.assign(UR_WORDS,{'Number added from contacts.':'نمبر کانٹیکٹس سے لگ گیا۔','This contact has no phone number.':'اس کانٹیکٹ میں فون نمبر نہیں۔'});
+Object.assign(UR_WORDS,{'Approve All':'سب منظور کریں'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
