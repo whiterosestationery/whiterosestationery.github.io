@@ -768,7 +768,7 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
   <div class="sbody">
     <section class="pcard">
       <label>Name<input id="cuName" required autocomplete="off"></label>
-      <label>Phone<input id="cuPhone" inputmode="tel" placeholder="03xx xxxxxxx" autocomplete="off"></label>
+      <label>Phone<span class="telw"><input id="cuPhone" inputmode="tel" placeholder="03xx xxxxxxx" autocomplete="off" data-cname="cuName"><button type="button" class="cbtn" data-ctel="cuPhone" aria-label="Pick from contacts" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></button></span></label>
       <div><label>Type</label><div class="seg" id="cuType" style="margin-top:4px"><button type="button" data-t="Retail" aria-pressed="true">Retail</button><button type="button" data-t="Wholesale" aria-pressed="false">Wholesale</button></div></div>
     </section>
     <section class="pcard">
@@ -784,7 +784,7 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
   <div class="sbody">
     <section class="pcard">
       <label>Name<input id="spName" required autocomplete="off"></label>
-      <label>Phone<input id="spPhone" inputmode="tel" placeholder="03xx xxxxxxx" autocomplete="off"></label>
+      <label>Phone<span class="telw"><input id="spPhone" inputmode="tel" placeholder="03xx xxxxxxx" autocomplete="off" data-cname="spName"><button type="button" class="cbtn" data-ctel="spPhone" aria-label="Pick from contacts" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg></button></span></label>
     </section>
     <section class="pcard">
       <label>Old balance to pay (Rs)<input id="spOpen" type="number" step="any" value="0" inputmode="decimal"><span class="note">What the shop already owed this supplier before using the app.</span></label>
@@ -1213,6 +1213,9 @@ input,textarea{text-transform:none}
 .yl .yr:nth-child(1) .yn{background:#fde68a;color:#92400e}.yl .yr:nth-child(2) .yn{background:#e5e7eb;color:#374151}.yl .yr:nth-child(3) .yn{background:#fed7aa;color:#9a3412}
 .yl b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yl small{font-size:12px;color:var(--mute)}.yl .yv{font-weight:700;font-size:14px;text-align:right;white-space:nowrap}
 .ynow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ynow div{border-radius:14px;padding:10px 12px;background:#fff7e6}.ynow div+div{background:#eef3ff}.ynow small{display:block;font-size:12px;color:var(--mute)}.ynow b{font-size:16px}
+.telw{position:relative;display:block}.telw input{width:100%}.telw.has input{padding-right:46px}
+.telw .cbtn{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:10px;background:#eef3ff;color:#1d4ed8;display:grid;place-items:center;cursor:pointer}
+.telw .cbtn[hidden]{display:none}
 /* ===== Web: one clean bar ===== */
 @media(min-width:701px){
   .top{padding-top:12px!important;padding-bottom:4px!important}
@@ -2204,6 +2207,21 @@ $('ordBanX').addEventListener('click',()=>{lsSet(ordSentKey(),'x');ordBanner()})
 function ordBanner(){const d=new Date(),n=S.loaded?orderItems().length:0,show=d.getDay()===5&&d.getHours()>=10&&n>0&&!lsGet(ordSentKey())&&isAdmin();
   $('ordBan').hidden=!show;if(show)$('ordBanN').textContent=n+' product'+(n===1?' is':'s are')+' low · Send the order on WhatsApp'}
 setInterval(ordBanner,60000);
+/* ---------- pick a phone number from the phone's contacts (Android Chrome) ---------- */
+const CONTACTS_OK=!!(navigator.contacts&&navigator.contacts.select&&window.ContactsManager);
+function telClean(t){let d=String(t||'').replace(/[^\d+]/g,'');if(d.startsWith('+92'))d='0'+d.slice(3);else if(d.startsWith('0092'))d='0'+d.slice(4);else if(/^92\d{10}$/.test(d))d='0'+d.slice(2);d=d.replace(/\+/g,'');
+  return/^03\d{9}$/.test(d)?d.slice(0,4)+' '+d.slice(4):d}
+async function pickContact(inp){if(!CONTACTS_OK)return false;
+  try{const r=await navigator.contacts.select(['name','tel'],{multiple:false});const c=r&&r[0];if(!c){inp.focus();return true}
+    const tels=(c.tel||[]).map(telClean).filter(Boolean),tel=tels.find(t=>/^03/.test(t))||tels[0]||'';
+    if(tel)inp.value=tel;const nm=inp.dataset.cname&&$(inp.dataset.cname),cn=(c.name||[])[0]||'';
+    if(nm&&cn&&!nm.value.trim())nm.value=cn;if(!tel)flash('This contact has no phone number.',true);else flash('Number added from contacts.');
+    inp.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){inp.focus()}return true}
+if(CONTACTS_OK)document.querySelectorAll('.cbtn[data-ctel]').forEach(b=>{b.hidden=false;b.parentElement.classList.add('has');const inp=$(b.dataset.ctel);
+  b.addEventListener('click',()=>pickContact(inp));
+  // tapping the empty phone box opens the contact list straight away
+  inp.addEventListener('pointerdown',e=>{if(inp.value.trim()||e.pointerType==='mouse')return;e.preventDefault();pickContact(inp)})});
+
 /* ---------- Year report: the whole year on one page ---------- */
 var yrY=null;
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -3149,6 +3167,7 @@ Object.assign(UR_WORDS,{'A quotation only shows prices. Stock and khata do not c
 Object.assign(UR_WORDS,{'Payment Details On Bills':'بل پر ادائیگی کی تفصیل','Account No.':'اکاؤنٹ نمبر','Account Title':'اکاؤنٹ ٹائٹل','Bank / Wallet':'بینک / والٹ','Raast QR':'راست کیو آر','Use My Bank\'s QR':'بینک والا کیو آر لگائیں','Use IBAN QR':'آئی بین والا کیو آر','Made From Your IBAN':'آپ کے آئی بین سے بنا','Show On':'کہاں دکھائیں','Only Bills With Udhaar':'صرف ادھار والے بل','Every Bill':'ہر بل','Don\'t Show':'نہ دکھائیں','Save Payment Details':'ادائیگی کی تفصیل محفوظ کریں','No QR':'کیو آر نہیں','Na Bikne Wala Maal (Dead Stock)':'نہ بکنے والا مال','30 Days':'30 دن','60 Days':'60 دن','90 Days':'90 دن','At Cost':'قیمتِ خرید پر','At Sale Price':'قیمتِ فروخت پر','Never Sold':'کبھی نہیں بکا'});
 Object.assign(UR_WORDS,{'Receipt Design':'رسید کا ڈیزائن','Shop Logo':'دکان کا لوگو','No Logo':'لوگو نہیں','Colour':'رنگ','Blue':'نیلا','Rose':'گلابی','Save Receipt Design':'رسید کا ڈیزائن محفوظ کریں'});
 Object.assign(UR_WORDS,{'Year Report':'سال کی رپورٹ','The Whole Year On One Page':'پورا سال ایک صفحے پر','Sale Every Month':'ہر مہینے کی سیل','Top 10 Items':'ٹاپ 10 آئٹم','Top 10 Customers':'ٹاپ 10 کسٹمر','Right Now':'ابھی','Udhaar To Collect':'وصول کرنے والا ادھار','Stock In Shop':'دکان میں اسٹاک','Copy Summary':'خلاصہ کاپی کریں','Best Month':'بہترین مہینہ','Best Day':'بہترین دن','Average Bill':'اوسط بل','Khata Customers':'کھاتے والے کسٹمر','Discounts Given':'دیے گئے ڈسکاؤنٹ','Returns':'واپسی','Net Profit':'خالص منافع','Expenses':'خرچے','View':'دیکھیں','Sale, Profit, Top Items And Customers Of The Whole Year':'پورے سال کی سیل، منافع، ٹاپ آئٹم اور کسٹمر'});
+Object.assign(UR_WORDS,{'Number added from contacts.':'نمبر کانٹیکٹس سے لگ گیا۔','This contact has no phone number.':'اس کانٹیکٹ میں فون نمبر نہیں۔'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
