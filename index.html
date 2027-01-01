@@ -523,7 +523,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
         <div style="margin-top:12px"><button class="btn pri" type="button" id="rdSave">Save Receipt Design</button></div>
       </div>
       <div class="card admin-only" id="payCard"><h3>Payment Details On Bills</h3>
-        <p class="note" style="margin-top:-4px">Customers can pay you by Raast, JazzCash, Easypaisa or bank. These details show at the bottom of the bill.</p>
+        <p class="note" style="margin-top:-4px">Customers can pay you by Raast, JazzCash, Easypaisa or bank. These details are added at the bottom of the bill picture when you share, save or print it.</p>
         <form id="bankForm" class="form">
           <label>Account No.<input id="pfRaast" placeholder="Account Number"></label>
           <label>Account Title<input id="pfTitle" placeholder="Name On The Account"></label>
@@ -532,7 +532,7 @@ body.ro .admin-only,body.user .admin-only,body.ro .staff-only{display:none!impor
           <div class="full qrpick"><div class="qrbox"><img id="pfQrImg" alt="Raast QR" hidden><span id="pfQrNone">No QR</span></div>
             <div class="qrtx"><b>Raast QR <span class="qrtag" id="pfQrTag"></span></b><span class="note">The app makes the QR from your IBAN by itself and puts it on every bill you share. If your bank gave you its own QR, you can use that picture instead.</span>
               <div class="qrbtns"><label class="btn sm">Use My Bank's QR<input type="file" accept="image/*" id="pfQrFile" hidden></label><button type="button" class="btn sm" id="pfQrDel" hidden>Use IBAN QR</button></div></div></div>
-          <div class="full"><span class="lbl">Show On</span><div class="chips" id="pfOn"><button type="button" data-v="due">Only Bills With Udhaar</button><button type="button" data-v="all">Every Bill</button><button type="button" data-v="off">Don't Show</button></div></div>
+          <div class="full"><span class="lbl">Show On</span><div class="chips" id="pfOn"><button type="button" data-v="all">Show On Shared Bills</button><button type="button" data-v="off">Don't Show</button></div></div>
           <div class="full"><button class="btn pri" type="submit">Save Payment Details</button></div>
         </form>
       </div>
@@ -738,10 +738,10 @@ dialog.sheet .ledger .btn.sm{min-height:26px;padding:0 8px;font-size:12px;margin
 </div></dialog>
 
 <dialog id="dInv" class="sheet"><div>
-  <div class="shead"><h3>Receipt</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="shead"><h3 id="invTitle">Bill Details</h3><button class="btn sm" type="button" data-close aria-label="Close">✕</button></div>
   <div class="sbody">
     <button class="btn wa" id="invShare" type="button">Share receipt (WhatsApp)</button>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="seg langseg" id="rcLang" style="background:var(--panel);flex:none"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="ur" aria-pressed="false" lang="ur">اردو</button></div><button class="btn sm" type="button" id="invPrevView" hidden style="margin-inline-start:auto">Previous Details</button></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="seg langseg" id="rcLang" style="background:var(--panel);flex:none"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="ur" aria-pressed="false" lang="ur">اردو</button></div><button class="btn sm" type="button" id="invView" style="margin-inline-start:auto">Customer Receipt</button><button class="btn sm" type="button" id="invPrevView" hidden>Previous Details</button></div>
     <p class="cvmsg" id="invMsg"></p>
     <div class="inv" id="invBody"></div>
     <section class="pcard admin-only" id="invProfit"></section>
@@ -1219,6 +1219,32 @@ input,textarea{text-transform:none}
 .pendh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.pendh h3{margin:0}
 .showmore{display:block;width:100%;margin:12px 0 4px}
 #invBody.rcm{padding:0!important;background:none!important;border:0!important;box-shadow:none!important}.rcimg{display:block;width:100%;max-width:520px;margin:0 auto;border-radius:14px}
+.rcwait{max-width:520px;margin:0 auto;height:560px;border-radius:14px;background:linear-gradient(180deg,#1d4ed8 0 92px,#fff 92px);box-shadow:0 0 0 8px #e8eefb inset;position:relative;overflow:hidden}
+.rcwait span{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);animation:rcsh 1.1s infinite}
+@keyframes rcsh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+/* ===== Bill Details (inside the app) ===== */
+.bdv{display:grid;gap:10px}
+.bdtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.bdno{font:700 19px Outfit,Inter,sans-serif}.bddt{font-size:12.5px;color:var(--mute);margin-top:2px}
+.bdch{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bdc{font:700 12px Inter,sans-serif;border-radius:99px;padding:4px 10px;white-space:nowrap}.bdc.ok{background:#e6f6ef;color:#047857}.bdc.red{background:#fdecec;color:#c62a2a}.bdc.amb{background:#fff4e5;color:#b45309}.bdc.wt{background:#eef3ff;color:#1d4ed8}
+.bdcu{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;cursor:pointer}
+div.bdcu{cursor:default}.bdcn{flex:1;min-width:0;display:flex;flex-direction:column}.bdcn b{font-size:14.5px}.bdcn small{font-size:12px;color:var(--mute)}.bdcn em{font-style:normal;font-weight:700}.bdcn .red{color:#c62a2a}
+.bdgo{font-size:12.5px;font-weight:600;color:#1d4ed8;white-space:nowrap}
+.bdsec{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 14px}
+.bdh{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding:6px 0 4px}
+.bdi{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.bdi:first-of-type{border-top:0}
+.bdn{min-width:0;display:flex;flex-direction:column}.bdn b{font-size:14px;font-weight:600}.bdn small{font-size:12px;color:var(--mute)}.bdn em{font-style:normal;color:#b45309;font-weight:600}
+.bda{font-weight:700;font-size:14px;white-space:nowrap}
+.bdsum{padding:8px 14px}.bdm{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0;color:var(--mute)}.bdm b{color:var(--ink);font-weight:600}
+.bdm.big{color:var(--ink);font-weight:700;font-size:15.5px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin:4px 0}.bdm.big b{font-weight:800;font-size:16px;color:#1d4ed8}
+.bdm.bold{color:var(--ink);font-weight:700}.bdm.bold b{font-weight:700}.bdm.due{color:#c62a2a;font-weight:700}.bdm.due b{color:#c62a2a;font-weight:800;font-size:15px}
+.bdtl{display:grid;padding:2px 0 8px}.bdt{display:flex;gap:10px;position:relative;padding:6px 0}
+.bdt i{width:10px;height:10px;border-radius:50%;background:#1d4ed8;flex:none;margin-top:5px;box-shadow:0 0 0 3px #eef3ff}
+.bdt:not(:last-child):after{content:"";position:absolute;left:4.5px;top:20px;bottom:-6px;width:1px;background:var(--line)}
+.bdt.g i{background:#059669;box-shadow:0 0 0 3px #e6f6ef}.bdt.w i{background:#d97706;box-shadow:0 0 0 3px #fff4e5}.bdt.r i{background:#dc2626;box-shadow:0 0 0 3px #fdecec}
+.bdt span{display:flex;flex-direction:column}.bdt b{font-size:13.5px}.bdt small{font-size:12px;color:var(--mute)}
 /* ===== Web: one clean bar ===== */
 @media(min-width:701px){
   .top{padding-top:12px!important;padding-bottom:4px!important}
@@ -1781,7 +1807,7 @@ var ibanQrC={};   // IBAN -> QR picture, made once
 function ibanQr(v){v=String(v||'').replace(/\s+/g,'').toUpperCase();if(!ibanOk(v))return'';if(!ibanQrC[v]){try{ibanQrC[v]=QR.dataUrl(QR.raast(v),6)}catch(e){return''}}return ibanQrC[v]}
 function payInfo(){const s=S.store||{},o={raast:s.payRaast||'',iban:String(s.payIban||'').toUpperCase(),title:s.payTitle||'',bank:s.payBank||'',on:s.payOn||'due'};o.qr=s.payQr||ibanQr(o.iban);o.any=!!(o.raast||o.iban||o.qr)&&o.on!=='off';return o}
 const billHasDue=b=>billMoney(b,'en').some(x=>x[2]==='due');
-const payFor=b=>{const p=payInfo();return p.any&&(p.on==='all'||(!b.quote&&billHasDue(b)))?p:null};
+const payFor=b=>{const p=payInfo();return p.any?p:null};
 function payLines(p,l){const ur=l==='ur',o=[];
   if(p.raast)o.push([ur?'اکاؤنٹ نمبر':'Account No',p.raast]);if(p.iban)o.push(['IBAN',p.iban]);
   if(p.title)o.push([ur?'اکاؤنٹ ٹائٹل':'Account Title',p.title]);if(p.bank)o.push([ur?'بینک':'Bank',p.bank]);return o}
@@ -1794,7 +1820,7 @@ const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerr
 var payQrV=null;
 function payFill(){if(!$('bankForm'))return;const act=document.activeElement;const p=payInfo(),s=S.store||{};
   if(!$('bankForm').contains(act)){$('pfRaast').value=s.payRaast||'';$('pfIban').value=s.payIban||'';$('pfTitle').value=s.payTitle||'';$('pfBank').value=s.payBank||'';payQrV=s.payQr||'';
-    for(const x of $('pfOn').children)x.classList.toggle('on',x.dataset.v===(s.payOn||'due'))}
+    for(const x of $('pfOn').children)x.classList.toggle('on',x.dataset.v===(s.payOn==='off'?'off':'all'))}
   payQrShow()}
 function payQrShow(){const auto=ibanQr($('pfIban').value),q=payQrV||auto;$('pfQrImg').hidden=!q;if(q&&$('pfQrImg').src!==q)$('pfQrImg').src=q;$('pfQrNone').hidden=!!q;$('pfQrDel').hidden=!payQrV;
   $('pfQrTag').textContent=payQrV?'Your Bank\'s QR Picture':auto?'Made From Your IBAN':'Type Your IBAN To Make The QR';$('pfQrTag').className='qrtag'+(q?' ok':'')}
@@ -1825,7 +1851,7 @@ $('rdLogoFile').addEventListener('change',async e=>{const f=e.target.files&&e.ta
     if(!url)throw 0;rdLogoV=url;rdFill();flash('Logo added. Press Save Receipt Design.')}catch(err){flash('This picture could not be used. Try another one.',true)}});
 $('rdSave').addEventListener('click',async()=>{const d={logo:rdLogoV||'',rcTheme:'blue'};if(await write('saveStore',[d],'Receipt design saved.')){Object.assign(S.store,d)}});
 $('bankForm').addEventListener('submit',async e=>{e.preventDefault();const on=[...$('pfOn').children].find(x=>x.classList.contains('on'));
-  const d={payRaast:$('pfRaast').value.trim(),payIban:$('pfIban').value.replace(/\s+/g,' ').trim().toUpperCase(),payTitle:$('pfTitle').value.trim(),payBank:$('pfBank').value.trim(),payOn:on?on.dataset.v:'due',payQr:payQrV||''};
+  const d={payRaast:$('pfRaast').value.trim(),payIban:$('pfIban').value.replace(/\s+/g,' ').trim().toUpperCase(),payTitle:$('pfTitle').value.trim(),payBank:$('pfBank').value.trim(),payOn:on?on.dataset.v:'all',payQr:payQrV||''};
   const raw=d.payIban.replace(/ /g,'');if(raw&&!/^PK\d{2}[A-Z]{4}\d{16}$/.test(raw)&&!confirm('This IBAN does not look right. It should start with PK and have 24 letters and numbers. Save anyway?'))return;
   if(await write('saveStore',[d],'Payment details saved.')){Object.assign(S.store,d);payFill()}});
 
@@ -2177,11 +2203,11 @@ function openQuote(no){const q=allQuotes().find(x=>qKey(x)===String(no))||allQuo
   $('qtBill').hidden=!S.token;
   if(!$('dQuote').open)$('dQuote').showModal()}
 $('qtShare').addEventListener('click',async()=>{const q=qtCur;if(!q)return;$('qtMsg').textContent='Making image…';
-  try{const blob=await receiptBlob({...q,quote:true});const file=new File([blob],'Quotation-'+q.no+'.png',{type:'image/png'});
+  try{const blob=await receiptBlob({...q,quote:true},RL,{pay:true});const file=new File([blob],'Quotation-'+q.no+'.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Quotation '+q.no,text:(S.store.name||'')+' - Quotation '+q.no+' - Total '+rs(q.total)});$('qtMsg').textContent='';return}
     saveBlob(blob,'Quotation-'+q.no+'.png');$('qtMsg').textContent='This browser cannot share pictures directly. The image was saved; attach it in WhatsApp.'}
   catch(e){$('qtMsg').textContent=e&&e.name==='AbortError'?'':'Could not share: '+(e&&e.message||e)}});
-$('qtImg').addEventListener('click',async()=>{const q=qtCur;if(!q)return;try{saveBlob(await receiptBlob({...q,quote:true}),'Quotation-'+q.no+'.png');$('qtMsg').textContent='Image saved to your Downloads.'}catch(e){$('qtMsg').textContent='Could not save the image.'}});
+$('qtImg').addEventListener('click',async()=>{const q=qtCur;if(!q)return;try{saveBlob(await receiptBlob({...q,quote:true},RL,{pay:true}),'Quotation-'+q.no+'.png');$('qtMsg').textContent='Image saved to your Downloads.'}catch(e){$('qtMsg').textContent='Could not save the image.'}});
 $('qtBill').addEventListener('click',()=>{const q=qtCur;if(!q)return;
   if(draft.items.length&&!confirm('New Bill already has items. Replace them with this quotation?'))return;
   draft={...newDraft(q.type),customerId:q.customerId||'',customer:q.customer==='Walk-in customer'?'':q.customer,discount:num(q.discount),fromQuote:qKey(q),
@@ -2407,7 +2433,7 @@ function invHTML(b,l){
   <table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:${start}">#</th><th style="text-align:${start}">${T('Product')}</th><th style="text-align:${end}">${T('Qty')}</th><th style="text-align:${start};padding-${start}:14px">${T('Unit')}</th><th style="text-align:${end}">${T('Rate')}</th><th style="text-align:${end}">${T('Amount')}</th></tr></thead><tbody>${rows.replace(/class="n"/g,`style="text-align:${end};white-space:nowrap;padding-${start}:12px"`).replace(/class="u"/g,`style="text-align:${start};white-space:nowrap;padding-${start}:14px"`)}</tbody></table>
   <div style="margin-top:12px;margin-${start==='left'?'left':'right'}:auto;max-width:300px;font-size:15px">
   ${billMoney(b,l).map(([lb,v,k])=>k==='big'?L(lb,v,'font-weight:700;font-size:20px;margin-top:6px;border-top:2px solid #1d1d1f;padding-top:6px'):k==='bold'?L('<b>'+lb+'</b>','<b>'+v+'</b>'):k==='due'?L('<b>'+lb+'</b>','<b>'+v+'</b>','color:#c62a2a'):L(lb,v)).join('')}
-  ${retAmt?L(T('Returned Later'),'− '+rs(retAmt),'color:#66666b;font-size:13px'):''}</div>${payHTML(b,l)}${b.by?`<div style="margin-top:12px;font-size:12px;color:${approved(b)?'#66666b':'#8a5a00'}">${T('Made By')} ${esc(b.by)}${approved(b)?(b.approvedBy&&b.approvedBy!==b.by?' · '+T('Approved By')+' '+esc(b.approvedBy):''):' · '+T('Waiting For Admin Approval')}</div>`:''}</div>`;
+  ${retAmt?L(T('Returned Later'),'− '+rs(retAmt),'color:#66666b;font-size:13px'):''}</div>${b.by?`<div style="margin-top:12px;font-size:12px;color:${approved(b)?'#66666b':'#8a5a00'}">${T('Made By')} ${esc(b.by)}${approved(b)?(b.approvedBy&&b.approvedBy!==b.by?' · '+T('Approved By')+' '+esc(b.approvedBy):''):' · '+T('Waiting For Admin Approval')}</div>`:''}</div>`;
 }
 const invText=(b,l)=>{l=l||RL;const T=s=>rt(s,l),cust=b.customer==='Walk-in customer'?T('Walk-in customer'):b.customer;
   return[`${S.store.name||'White Rose'}`,`${l==='ur'?'بل نمبر '+b.no:'Bill #'+b.no}  ${plainDate(b.date)}`,`${T('Customer')}: ${cust} (${T(b.type)})`,'',...(b.items||[]).map((it,i)=>`${i+1}. ${it.name}  ${qtyU(it)} x ${fmt(it.rate)} = ${fmt(it.qty*it.rate)}`),'',...billMoney(b,l).map(([lb,v])=>`${lb}: ${v}`),'',...(payFor(b)?[payText(payFor(b)).trim(),'']:[]),T('Thank You For Your Purchase!')].join('\n')};
@@ -2421,19 +2447,52 @@ function profitTable(b){const P=billProfit(b),cls=v=>v<-0.5?'neg':'pos';
     ${P.disc?`<tr><td>Discount</td><td class="n neg">− ${rs(P.disc)}</td></tr>`:''}${P.ret?`<tr><td>Returned later</td><td class="n neg">− ${rs(P.ret)}</td></tr>`:''}
     <tr class="tot"><td>Profit on this bill</td><td class="n ${cls(P.total)}">${rs(P.total)}</td></tr></tbody></table>`}
 /* the bill on screen is the same picture that is shared on WhatsApp (new receipt design) */
-var invImgUrl='',invImgTok=0;
-async function invImage(b){const tok=++invImgTok;
-  try{const bl=await receiptBlob(b);if(tok!==invImgTok||invCur!==b)return;if(invImgUrl)URL.revokeObjectURL(invImgUrl);invImgUrl=URL.createObjectURL(bl);
-    $('invBody').innerHTML=`<img class="rcimg" src="${invImgUrl}" alt="Bill #${esc(b.no)}">`;$('invBody').classList.add('rcm')}catch(e){/* keep the plain bill */}}
-function showInv(){if(!invCur)return;$('invProfit').innerHTML='<h4>Profit (only admins see this)</h4>'+profitTable(invCur);$('invPrevView').hidden=!(invCur.customerId&&invCur.prev!==null&&invCur.prev!==undefined&&invCur.prev!=='');$('invBody').innerHTML=invHTML(invCur);$('invBody').classList.remove('rcm');invImage(invCur);for(const x of $('rcLang').children)x.setAttribute('aria-pressed',x.dataset.l===RL)}
-function openInv(no){const b=S.bills.find(x=>String(x.no)===String(no));if(!b){flash('Bill #'+no+' not found.',true);return}invCur=b;
+var invImgUrl='',invImgTok=0;const INV_IMG=new Map();
+const invKey=b=>[b.no,RL,b.total,b.paid,b.discount,b.prev,b.prevPaid,b.status,b.customer,(b.items||[]).map(i=>i.sku+i.qty+i.rate+i.unit).join(','),S.store.name,S.store.logo?S.store.logo.length:0].join('|');
+function invShowImg(b,url){invImgUrl=url;$('invBody').innerHTML=`<img class="rcimg" src="${url}" alt="Bill #${esc(b.no)}">`;$('invBody').classList.add('rcm')}
+async function invImage(b){const tok=++invImgTok,k=invKey(b);
+  if(INV_IMG.has(k)){invShowImg(b,INV_IMG.get(k));return}
+  $('invBody').innerHTML='<div class="rcwait"><span></span></div>';$('invBody').classList.add('rcm');
+  try{const bl=await receiptBlob(b,RL,{pay:true}),url=URL.createObjectURL(bl);INV_IMG.set(k,url);
+    if(INV_IMG.size>25){const[k0,u0]=INV_IMG.entries().next().value;INV_IMG.delete(k0);if(u0!==url)URL.revokeObjectURL(u0)}
+    if(tok!==invImgTok||invCur!==b)return;invShowImg(b,url)}
+  catch(e){if(tok===invImgTok){$('invBody').innerHTML=invHTML(b);$('invBody').classList.remove('rcm')}}}
+/* ---------- Bill Details: the page the owner and team see inside the app ---------- */
+var invMode='details';
+function billStatus(b){if(b.quote)return['Estimate','amb'];const bt=num(b.total),bp=num(b.paid);return bp>=bt-0.5?['Paid','ok']:bp>0?['Part Paid','amb']:['Udhaar','red']}
+function billDetailsHTML(b){
+  const [stT,stC]=billStatus(b),rets=S.returns.filter(r=>r.billNo===b.no),walk=!b.customerId;
+  const bal=walk?0:num(balances()[b.customerId]),t=hhmm(b.at);
+  const retQ={};rets.forEach(r=>retQ[r.sku]=(retQ[r.sku]||0)+num(r.qty));
+  const items=(b.items||[]).map(it=>`<div class="bdi"><span class="bdn"><b>${esc(it.name)}</b><small>${fmt(num(it.qty))} ${esc(ucf(it.unit||''))} × ${rs(it.rate)}${it.artNo?' · Art '+esc(it.artNo):''}${retQ[it.sku]?` · <em>${fmt(retQ[it.sku])} Returned</em>`:''}</small></span><span class="bda">${rs(num(it.qty)*num(it.rate))}</span></div>`).join('');
+  const money=billMoney(b,'en').map(([lb,v,k])=>`<div class="bdm ${k||''}"><span>${esc(lb)}</span><b>${esc(v)}</b></div>`).join('');
+  const retAmt=rets.filter(approved).reduce((a,r)=>a+num(r.amount),0);
+  const tl=[];
+  tl.push(['Bill Made',(b.by||'—')+(t?' · '+t:'')+' · '+plainDate(b.date)+(b.offNo?' · Made Offline ('+b.offNo+')':''),'b']);
+  if(b._local)tl.push(['Not Sent Yet','On this phone. It goes by itself when internet is back.','w']);
+  else if(!approved(b))tl.push(['Waiting For Approval','The owner has not approved this bill yet.','w']);
+  else if(b.approvedBy&&b.approvedBy!==b.by)tl.push(['Approved',b.approvedBy,'g']);
+  rets.forEach(r=>tl.push(['Returned',fmt(num(r.qty))+' × '+r.name+' · '+rs(r.amount)+' · '+plainDate(r.date)+(r.refund==='Khata'?' · Less From Udhaar':' · Cash Back'),'r']));
+  return`<div class="bdv">
+  <div class="bdtop"><div><div class="bdno">${b.quote?'Quotation':'Bill'} #${esc(b.no)}</div><div class="bddt">${plainDate(b.date)}${t?' · '+t:''}${b.payMethod&&num(b.paid)?' · '+esc(b.payMethod):''}</div></div>
+    <div class="bdch"><span class="bdc ${stC}">${stT}</span>${!approved(b)||b._local?'<span class="bdc wt">'+(b._local?'Not Sent':'Waiting')+'</span>':''}</div></div>
+  ${walk?`<div class="bdcu"><span class="av c4">W</span><span class="bdcn"><b>Walk-In Customer</b><small>${esc(b.type)}</small></span></div>`
+   :`<button type="button" class="bdcu" data-bdcv="${esc(b.customerId)}"><span class="av ${avc(b.customer)}">${esc(inits(b.customer))}</span><span class="bdcn"><b>${esc(b.customer)}</b><small>${esc(b.type)} · Khata: ${bal>0.5?'<em class="red">'+rs(bal)+' To Collect</em>':bal<-0.5?rs(-bal)+' Advance':'Clear'}</small></span><span class="bdgo">Khata ›</span></button>`}
+  <div class="bdsec"><div class="bdh"><span>Items</span><span>${(b.items||[]).length}</span></div>${items}</div>
+  <div class="bdsec bdsum">${money}${retAmt?`<div class="bdm"><span>Returned Later</span><b>− ${rs(retAmt)}</b></div>`:''}</div>
+  <div class="bdsec"><div class="bdh"><span>History</span></div><div class="bdtl">${tl.map(([h,d,c])=>`<div class="bdt ${c}"><i></i><span><b>${esc(h)}</b><small>${esc(d)}</small></span></div>`).join('')}</div></div>
+  </div>`}
+function showInv(){if(!invCur)return;$('invProfit').innerHTML='<h4>Profit (only admins see this)</h4>'+profitTable(invCur);$('invPrevView').hidden=!(invCur.customerId&&invCur.prev!==null&&invCur.prev!==undefined&&invCur.prev!=='');if(invMode==='receipt'){invImage(invCur)}else{invImgTok++;$('invBody').innerHTML=billDetailsHTML(invCur);$('invBody').classList.add('rcm')}$('invView').textContent=invMode==='receipt'?'Bill Details':'Customer Receipt';if(invMode!=='receipt')$('invPrevView').hidden=true;$('invTitle').textContent=invMode==='receipt'?'Customer Receipt':'Bill Details';for(const x of $('rcLang').children)x.setAttribute('aria-pressed',x.dataset.l===RL)}
+function openInv(no){const b=S.bills.find(x=>String(x.no)===String(no));if(!b){flash('Bill #'+no+' not found.',true);return}invCur=b;invMode='details';
   showInv();$('invMsg').textContent='';resetConfirm($('invDel'),'Delete bill');
   const ch=canChange(b);$('invEdit').hidden=!ch;$('invDel').hidden=!ch;$('invApprove').hidden=approved(b);
   if(!$('dInv').open)$('dInv').showModal()}
 $('prevView').addEventListener('click',()=>openPrev(draft.customerId,draft.editNo));
 $('invPrevView').addEventListener('click',()=>{if(invCur)openPrev(invCur.customerId,0,invCur)});
+$('invView').addEventListener('click',()=>{invMode=invMode==='receipt'?'details':'receipt';showInv()});
+$('invBody').addEventListener('click',e=>{const c=e.target.closest('[data-bdcv]');if(c){$('dInv').close();openCustView(c.dataset.bdcv)}});
 $('rcLang').addEventListener('click',e=>{const l=e.target.closest('button')?.dataset.l;if(!l)return;RL=l;lsSet('ss-rlang',l);showInv()});
-async function receiptBlob(b,l){
+async function receiptBlob(b,l,opt){
   l=l||RL;const ur=l==='ur',T=s=>rt(s,l),cust=b.customer==='Walk-in customer'?T('Walk-in customer'):b.customer;
   try{await document.fonts.ready;if(ur)await document.fonts.load("600 16px 'Noto Nastaliq Urdu'")}catch(e){}
   const isQ=!!b.quote,st=S.store,items=b.items||[],W=600,M=16,P=40,F='Inter, Arial, sans-serif',FT='Outfit, Arial, sans-serif',LF=ur?UF:F,money=isQ?quoteMoney(b,l):billMoney(b,l);
@@ -2441,7 +2500,7 @@ async function receiptBlob(b,l){
   const TH=false?{g:['#881337','#be123c','#fb7185'],acc:'#be123c',soft:'#fff1f3',card:'#fdf5f7',line:'#fbcfd8',sub:'#ffe4e9',big:['#9f1239','#e11d48'],bg:'#fbeef1'}
     :{g:['#1e3a8a','#1d4ed8','#3b82f6'],acc:'#1d4ed8',soft:'#eef3ff',card:'#f3f6fd',line:'#c7d5fb',sub:'#dbe4ff',big:['#1e40af','#2563eb'],bg:'#e8eefb'},BLUE=TH.acc;
   const logoImg=st.logo?await loadImg(st.logo):null,disc=num(b.discount);
-  const pay=payFor(b),pL=pay?payLines(pay,'en'):[],qImg=pay&&pay.qr?await loadImg(pay.qr):null,qs=qImg?108:0;
+  const pay=opt&&opt.pay?payFor(b):null,pL=pay?payLines(pay,'en'):[],qImg=pay&&pay.qr?await loadImg(pay.qr):null,qs=qImg?108:0;
   const payBox=pay?Math.max(qs+28,16+(ur?34:24)+pL.length*22+(qImg?20:0)+12):0;
   const meas=document.createElement('canvas').getContext('2d');
   const wrap=(t,font,max)=>{meas.font=font;const out=[];let line='';for(const w of String(t).split(/\s+/)){const tryL=line?line+' '+w:w;if(meas.measureText(tryL).width>max&&line){out.push(line);line=w}else line=tryL}if(line)out.push(line);return out.length?out:['']};
@@ -2475,7 +2534,9 @@ async function receiptBlob(b,l){
   x.fillStyle=MUTE;x.font='14px '+F;AT(plainDate(b.date),ur?W-P:P,y+(ur?38:29),ur?'right':'left');
   const paidN=num(b.paid),totN=num(b.total);
   const [stT,stC]=billHasDue(b)?['DUE','#dc2626']:['PAID','#059669'];
-  if(!isQ){x.save();x.font='800 22px '+FT;const sw=x.measureText(stT).width+22*0+30,sh=42,cx=ur?P+sw/2+16:W-P-sw/2-16,cy=y+24;x.translate(cx,cy);x.rotate(-0.21);x.globalAlpha=.88;
+  const VIEW=opt&&opt.view;
+  if(!isQ&&VIEW==='pill'){x.font='700 13px '+(ur?UF:F);const due=billHasDue(b),pt=due?(ur?'ادھار':'Udhaar'):(ur?'ادا شدہ':'Paid'),pw=x.measureText(pt).width+26,px=ur?P:W-P-pw;x.fillStyle=due?'#fdecec':'#e6f6ef';rr(px,y+4,pw,28,14);x.fill();x.fillStyle=due?'#c62a2a':'#047857';x.textBaseline='middle';AT(pt,px+pw/2,y+18,'center');x.textBaseline='top'}
+  if(!isQ&&!VIEW){x.save();x.font='800 22px '+FT;const sw=x.measureText(stT).width+22*0+30,sh=42,cx=ur?P+sw/2+16:W-P-sw/2-16,cy=y+24;x.translate(cx,cy);x.rotate(-0.21);x.globalAlpha=.88;
    x.strokeStyle=stC;x.lineWidth=3;rr(-sw/2,-sh/2,sw,sh,8);x.stroke();x.lineWidth=1.2;rr(-sw/2+5,-sh/2+5,sw-10,sh-10,5);x.stroke();
    x.fillStyle=stC;x.textBaseline='middle';x.textAlign='center';x.fillText(stT,0,2);x.restore()}
   y+=ur?74:60;
@@ -2513,14 +2574,14 @@ async function receiptBlob(b,l){
     const maxW=bx+bw-16-tx;for(const[a,v]of pL){x.font='14px '+F;x.fillStyle=MUTE;x.fillText(a+':',tx,ty);const aw=x.measureText(a+': ').width;x.font='700 14px '+F;x.fillStyle=INK;let vv=v;while(vv.length>4&&x.measureText(vv).width>maxW-aw)vv=vv.slice(0,-1);x.fillText(vv,tx+aw,ty);ty+=22}
     if(qImg){x.font='12px '+F;x.fillStyle='#8b8b91';x.fillText('Scan With Any Bank Or Wallet App',tx,ty+2)}
     y+=payBox+6}
-  // footer
-  y+=22;x.strokeStyle='#d1d5db';x.setLineDash([4,5]);x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();x.setLineDash([]);y+=18;
+  // footer (not on the in-app view)
+  if(VIEW){y+=20}else{y+=22;x.strokeStyle='#d1d5db';x.setLineDash([4,5]);x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();x.setLineDash([]);y+=18;
   x.font='600 15px '+LF;x.fillStyle=BLUE;x.textAlign='center';x.direction=ur?'rtl':'ltr';
   x.fillText(isQ?(ur?'یہ صرف قیمتوں کا اندازہ ہے، بل نہیں۔ شکریہ!':'This is a price quotation, not a bill. Thank you!'):T('Thank You For Your Purchase!'),W/2,y);
-  x.font='12.5px '+LF;x.fillStyle='#9ca3af';if(!isQ&&!ur)x.fillText('Please Visit Again',W/2,y+24);y+=ur?50:54;
+  x.font='12.5px '+LF;x.fillStyle='#9ca3af';if(!isQ&&!ur)x.fillText('Please Visit Again',W/2,y+24);y+=ur?50:54;}
   x.textAlign='left';x.direction='ltr';
   // torn (zigzag) bottom edge, then trim
-  const Z=10,end=y;x.clearRect(0,end,W,Hmax);x.fillStyle='#fff';x.beginPath();x.moveTo(M,end);for(let zx=M;zx<W-M;zx+=Z*2){x.lineTo(zx+Z,end+Z);x.lineTo(Math.min(zx+Z*2,W-M),end)}x.lineTo(W-M,end);x.closePath();x.fill();
+  const Z=VIEW?0:10,end=y;x.clearRect(0,end,W,Hmax);if(VIEW){x.save();x.globalCompositeOperation='destination-in';rr(M,M,W-2*M,end-M,18);x.fill();x.restore()}else{x.fillStyle='#fff';x.beginPath();x.moveTo(M,end);for(let zx=M;zx<W-M;zx+=Z*2){x.lineTo(zx+Z,end+Z);x.lineTo(Math.min(zx+Z*2,W-M),end)}x.lineTo(W-M,end);x.closePath();x.fill();}
   const H=end+Z+M;const o=document.createElement('canvas');o.width=W*2;o.height=H*2;const ox=o.getContext('2d');
   ox.fillStyle=TH.bg;ox.fillRect(0,0,o.width,o.height);
   ox.drawImage(c,0,0,W*2,H*2,0,0,W*2,H*2);
@@ -2528,14 +2589,14 @@ async function receiptBlob(b,l){
 }
 function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('invShare').addEventListener('click',async()=>{if(!invCur)return;const b=invCur;$('invMsg').textContent='Making receipt…';
-  try{const blob=await receiptBlob(b);const file=new File([blob],'Bill-'+b.no+'.png',{type:'image/png'});
+  try{const blob=await receiptBlob(b,RL,{pay:true});const file=new File([blob],'Bill-'+b.no+'.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       await navigator.share({files:[file],title:'Bill #'+b.no,text:(S.store.name||'')+' - Bill #'+b.no+' - Total '+rs(b.total)});
       $('invMsg').textContent='';return}
     saveBlob(blob,'Bill-'+b.no+'.png');$('invMsg').textContent='This browser cannot share pictures directly. The receipt image was saved; attach it in WhatsApp.';
   }catch(e){$('invMsg').textContent=e&&e.name==='AbortError'?'':'Could not share: '+(e&&e.message||e)}});
-$('invImg').addEventListener('click',async()=>{if(!invCur)return;try{saveBlob(await receiptBlob(invCur),'Bill-'+invCur.no+'.png');$('invMsg').textContent='Receipt image saved to your Downloads.'}catch(e){$('invMsg').textContent='Could not save the image.'}});
-$('invPrint').addEventListener('click',()=>{if(!invCur)return;$('printArea').innerHTML=$('invBody').classList.contains('rcm')&&invImgUrl?`<img src="${invImgUrl}" style="width:100%;max-width:110mm;display:block;margin:0 auto">`:invHTML(invCur);$('dInv').close();try{window.print()}catch(e){flash('Printing is not available in this browser.',true)}});
+$('invImg').addEventListener('click',async()=>{if(!invCur)return;try{saveBlob(await receiptBlob(invCur,RL,{pay:true}),'Bill-'+invCur.no+'.png');$('invMsg').textContent='Receipt image saved to your Downloads.'}catch(e){$('invMsg').textContent='Could not save the image.'}});
+$('invPrint').addEventListener('click',async()=>{if(!invCur)return;let h=invHTML(invCur);try{const u=URL.createObjectURL(await receiptBlob(invCur,RL,{pay:true}));h=`<img src="${u}" style="width:100%;max-width:110mm;display:block;margin:0 auto">`;await new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u})}catch(e){}$('printArea').innerHTML=h;$('dInv').close();try{window.print()}catch(e){flash('Printing is not available in this browser.',true)}});
 $('invCopy').addEventListener('click',async()=>{if(!invCur)return;const txt=invText(invCur);
   try{await navigator.clipboard.writeText(txt);$('invMsg').textContent='Copied.';return}catch(e){}
   try{const t=$('copyBuf');t.value=txt;t.select();document.execCommand('copy');$('invMsg').textContent='Copied.'}catch(e){$('invMsg').textContent='Copy was blocked by the browser.'}});
@@ -3208,11 +3269,12 @@ const UR_WORDS={
 Object.assign(UR_WORDS,{'To collect':'لینا ہے','Settled':'برابر','No phone':'فون نہیں','+ New Bill':'+ نیا بل','+ Add Customer':'+ کسٹمر شامل کریں','On this phone · not sent yet':'اس فون پر · ابھی نہیں بھیجا','No bills found.':'کوئی بل نہیں ملا۔','No bills yet.':'ابھی کوئی بل نہیں۔','Language':'زبان','Menu':'مینو','Payment':'ادائیگی','Low stock':'کم اسٹاک','To pay suppliers':'سپلائرز کو دینا ہے','to reorder':'دوبارہ منگوائیں','See all':'سب دیکھیں','Next':'آگے',"Today's sales":'آج کی سیل','Cash':'نقد','Udhaar':'ادھار','Profit':'منافع','In stock':'اسٹاک میں','Out of stock':'اسٹاک ختم','Low (reorder)':'کم (دوبارہ منگوائیں)','products':'پروڈکٹس','Low + out':'کم + ختم','Art No':'آرٹ نمبر','Search name, SKU or Art No':'نام، SKU یا آرٹ نمبر تلاش کریں','No product has this Art No.':'اس آرٹ نمبر کی کوئی پروڈکٹ نہیں۔','Less':'کم','No products yet.':'ابھی کوئی پروڈکٹ نہیں۔','e.g. 804':'مثلاً 804','Like 804':'مثلاً 804','Tap To Search, Like Pen':'تلاش کے لیے ٹیپ کریں، مثلاً pen','Like Rubber, Mitane Wala':'مثلاً ربڑ، مٹانے والا'});
 Object.assign(UR_WORDS,{'Low Stock List · Send On WhatsApp':'کم اسٹاک کی لسٹ · واٹس ایپ پر بھیجیں','Order List':'آرڈر لسٹ','Friday Order List':'جمعہ کی آرڈر لسٹ','View List':'لسٹ دیکھیں','Copy':'کاپی','No Supplier Yet':'ابھی کوئی سپلائر نہیں','Everything is in stock. Nothing to order.':'سب اسٹاک میں ہے۔ کچھ منگوانے کی ضرورت نہیں۔',"Products at or below their reorder level. Change the quantity, untick what you don't need, then send it on WhatsApp.":'وہ پروڈکٹس جو ری آرڈر لیول تک یا اس سے کم ہیں۔ تعداد بدلیں، جو نہیں چاہیے اس کا نشان ہٹائیں، پھر واٹس ایپ پر بھیجیں۔','In Stock Now':'ابھی اسٹاک','After Save':'محفوظ کرنے کے بعد','Loss (At Cost)':'نقصان (قیمت خرید پر)','Save Adjust ✓':'ایڈجسٹ محفوظ کریں ✓','This Phone':'یہ فون','Goes into this bill now · Owner will approve':'ابھی اس بل میں آئے گی · مالک منظور کرے گا','Product approved.':'پروڈکٹ منظور ہو گئی۔','Add New Product':'نئی پروڈکٹ شامل کریں','Name, rate and stock · Goes into this bill':'نام، ریٹ اور اسٹاک · اسی بل میں آئے گی','Only the owner can add products':'صرف مالک پروڈکٹ شامل کر سکتا ہے','Add New Customer':'نیا کسٹمر شامل کریں','Name and phone for khata':'کھاتے کے لیے نام اور فون','Name and phone for khata · Owner will approve':'کھاتے کے لیے نام اور فون · مالک منظور کرے گا','New customer added to this bill.':'نیا کسٹمر اس بل میں شامل ہو گیا۔','New customer added to this bill. Owner will approve the customer; you can save the bill now.':'نیا کسٹمر اس بل میں شامل ہو گیا۔ مالک کسٹمر کو منظور کرے گا، آپ بل ابھی محفوظ کر سکتے ہیں۔','Price Estimates For Customers':'کسٹمر کے لیے قیمت کا اندازہ','Money Received From Khata':'کھاتے سے ملے پیسے','Items Brought Back':'واپس آیا مال','Names, Rates, Art No':'نام، ریٹ، آرٹ نمبر','How Much Is In The Shop':'دکان میں کتنا مال ہے','Maal Received From Suppliers':'سپلائر سے آیا مال','Who We Buy From, What We Owe':'کس سے خریدتے ہیں، کتنا دینا ہے','Tea, Bills, Rent, Salary':'چائے، بل، کرایہ، تنخواہ','Count The Galla Every Evening':'ہر شام گلہ گنیں','Sale, Profit, Top Items':'سیل، منافع، زیادہ بکنے والی چیزیں','Who Changed What':'کس نے کیا بدلا','Shop Name, Users, PIN':'دکان کا نام، یوزر، پن','Sale':'سیل','Money':'پیسے','Other':'دیگر','Supplier (Optional)':'سپلائر (اختیاری)','Tap To Choose Supplier':'سپلائر چننے کے لیے دبائیں','Paid Now (Rs)':'ابھی ادا (روپے)','Paid Full':'پورا ادا','Paid In Full':'پورا ادا','Add Stock ✓':'اسٹاک شامل کریں ✓','Optional':'اختیاری','Date':'تاریخ','Note':'نوٹ','Amount':'رقم','Search Product, Art No…':'پروڈکٹ یا آرٹ نمبر تلاش کریں','Walk-In Customer':'عام کسٹمر','Tap To Choose Customer':'کسٹمر چننے کے لیے دبائیں','Item':'آئٹم','Walk-In · Not Saved':'عام کسٹمر · محفوظ نہیں','Khata Customer':'کھاتے والا کسٹمر','+ Add':'+ شامل کریں','Received Now (Rs)':'ابھی ملے (روپے)','This Bill':'صرف یہ بل','All Udhaar Too':'سارا ادھار بھی','Nothing · Udhaar':'کچھ نہیں · ادھار','Fully Paid':'پورا ادا','Change To Return':'واپس کرنے ہیں','Clear Bill':'بل صاف کریں','Remove':'ہٹائیں','Rate (Rs)':'ریٹ (روپے)','Own Rate':'اپنا ریٹ','Items':'آئٹمز','Easypaisa':'ایزی پیسہ','Search above and tap a product to add it. Tap again to add one more.':'اوپر تلاش کریں اور پروڈکٹ پر دبائیں۔ دوبارہ دبانے سے ایک اور شامل ہو جائے گا۔'});
 Object.assign(UR_WORDS,{'A quotation only shows prices. Stock and khata do not change. Every phone of the shop can see it.':'کوٹیشن صرف قیمتیں دکھاتی ہے۔ اسٹاک اور کھاتہ نہیں بدلتا۔ دکان کے سب فون اسے دیکھ سکتے ہیں۔','Received':'وصول','Open Supplier':'سپلائر کھولیں','Details':'تفصیل','Quotations':'کوٹیشنز','Quotation':'کوٹیشن','Make Bill':'بل بنائیں','Send On WhatsApp':'واٹس ایپ پر بھیجیں','Save As Quotation':'کوٹیشن محفوظ کریں','Open':'کھلی','Billed':'بل بن گیا','Not Billed Yet':'ابھی بل نہیں بنا','Tap To Refresh':'تازہ کرنے کے لیے دبائیں','Data updated.':'ڈیٹا تازہ ہو گیا۔','Updating…':'تازہ ہو رہا ہے…','Udhaar · 30+ Days Quiet':'ادھار · 30+ دن سے خاموش','+ Add Product':'+ پروڈکٹ شامل کریں','Search Customer Or Q-Number':'کسٹمر یا کیو نمبر تلاش کریں','No quotations yet.':'ابھی کوئی کوٹیشن نہیں۔','No quotation matches.':'کوئی کوٹیشن نہیں ملی۔','Loss':'نقصان','Purchase':'قیمت خرید','Stock Value':'اسٹاک ویلیو'});
-Object.assign(UR_WORDS,{'Payment Details On Bills':'بل پر ادائیگی کی تفصیل','Account No.':'اکاؤنٹ نمبر','Account Title':'اکاؤنٹ ٹائٹل','Bank / Wallet':'بینک / والٹ','Raast QR':'راست کیو آر','Use My Bank\'s QR':'بینک والا کیو آر لگائیں','Use IBAN QR':'آئی بین والا کیو آر','Made From Your IBAN':'آپ کے آئی بین سے بنا','Show On':'کہاں دکھائیں','Only Bills With Udhaar':'صرف ادھار والے بل','Every Bill':'ہر بل','Don\'t Show':'نہ دکھائیں','Save Payment Details':'ادائیگی کی تفصیل محفوظ کریں','No QR':'کیو آر نہیں','Na Bikne Wala Maal (Dead Stock)':'نہ بکنے والا مال','30 Days':'30 دن','60 Days':'60 دن','90 Days':'90 دن','At Cost':'قیمتِ خرید پر','At Sale Price':'قیمتِ فروخت پر','Never Sold':'کبھی نہیں بکا'});
+Object.assign(UR_WORDS,{'Payment Details On Bills':'بل پر ادائیگی کی تفصیل','Account No.':'اکاؤنٹ نمبر','Account Title':'اکاؤنٹ ٹائٹل','Bank / Wallet':'بینک / والٹ','Raast QR':'راست کیو آر','Use My Bank\'s QR':'بینک والا کیو آر لگائیں','Use IBAN QR':'آئی بین والا کیو آر','Made From Your IBAN':'آپ کے آئی بین سے بنا','Show On':'کہاں دکھائیں','Show On Shared Bills':'شیئر ہونے والے بل پر دکھائیں','Don\'t Show':'نہ دکھائیں','Save Payment Details':'ادائیگی کی تفصیل محفوظ کریں','No QR':'کیو آر نہیں','Na Bikne Wala Maal (Dead Stock)':'نہ بکنے والا مال','30 Days':'30 دن','60 Days':'60 دن','90 Days':'90 دن','At Cost':'قیمتِ خرید پر','At Sale Price':'قیمتِ فروخت پر','Never Sold':'کبھی نہیں بکا'});
 Object.assign(UR_WORDS,{'Receipt Design':'رسید کا ڈیزائن','Shop Logo':'دکان کا لوگو','No Logo':'لوگو نہیں','Colour':'رنگ','Blue':'نیلا','Rose':'گلابی','Save Receipt Design':'رسید کا ڈیزائن محفوظ کریں'});
 Object.assign(UR_WORDS,{'Year Report':'سال کی رپورٹ','The Whole Year On One Page':'پورا سال ایک صفحے پر','Sale Every Month':'ہر مہینے کی سیل','Top 10 Items':'ٹاپ 10 آئٹم','Top 10 Customers':'ٹاپ 10 کسٹمر','Right Now':'ابھی','Udhaar To Collect':'وصول کرنے والا ادھار','Stock In Shop':'دکان میں اسٹاک','Copy Summary':'خلاصہ کاپی کریں','Best Month':'بہترین مہینہ','Best Day':'بہترین دن','Average Bill':'اوسط بل','Khata Customers':'کھاتے والے کسٹمر','Discounts Given':'دیے گئے ڈسکاؤنٹ','Returns':'واپسی','Net Profit':'خالص منافع','Expenses':'خرچے','View':'دیکھیں','Sale, Profit, Top Items And Customers Of The Whole Year':'پورے سال کی سیل، منافع، ٹاپ آئٹم اور کسٹمر'});
 Object.assign(UR_WORDS,{'Number added from contacts.':'نمبر کانٹیکٹس سے لگ گیا۔','This contact has no phone number.':'اس کانٹیکٹ میں فون نمبر نہیں۔'});
 Object.assign(UR_WORDS,{'Approve All':'سب منظور کریں'});
+Object.assign(UR_WORDS,{'Bill Details':'بل کی تفصیل','Customer Receipt':'کسٹمر کی رسید','Items':'آئٹم','History':'تاریخچہ','Bill Made':'بل بنایا','Approved':'منظور','Waiting For Approval':'منظوری کا انتظار','Not Sent Yet':'ابھی نہیں گیا','Returned':'واپسی','Returned Later':'بعد میں واپسی','Paid':'ادا شدہ','Part Paid':'کچھ ادا','Udhaar':'ادھار','Waiting':'انتظار','Walk-In Customer':'واک ان کسٹمر','Khata ›':'کھاتہ ›'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
@@ -3261,8 +3323,8 @@ UR_PAT.push(
 
 function toUrdu(s){const t=s.trim();if(!t||!/[A-Za-z]/.test(t))return null;const d=tw(t);if(d!=null)return d;for(const[re,f]of UR_PAT){const m=t.match(re);if(m)return f(m)}return null}
 let LANG=lsGet('ss-lang')==='ur'?'ur':'en';
-const ORIG=new WeakMap(),SKIP='SCRIPT,STYLE,TEXTAREA,svg,#invBody,#printArea,.sug small:not(.x),#storeName,#cvName';
-function trNode(n){if(n.parentElement&&n.parentElement.closest('script,style,textarea,#printArea,#storeName,#cvName,#invBody,#rcLang,.no-tr'))return;
+const ORIG=new WeakMap(),SKIP='SCRIPT,STYLE,TEXTAREA,svg,#printArea,.sug small:not(.x),#storeName,#cvName';
+function trNode(n){if(n.parentElement&&n.parentElement.closest('script,style,textarea,#printArea,#storeName,#cvName,.bdcn b,.bdn b,#rcLang,.no-tr'))return;
   const cur=n.data;let orig=ORIG.get(n);if(orig==null||(cur!==orig&&cur.trim()!==String(toUrdu(orig)??'').trim()))orig=cur;
   const pe=n.parentElement;if(pe&&pe.tagName==='OPTION'&&!pe.hasAttribute('value'))pe.setAttribute('value',orig.trim());   // a dropdown keeps its English value; only the words on screen change
   if(LANG==='ur'){const u=toUrdu(orig);if(u!=null){ORIG.set(n,orig);const lead=orig.match(/^\s*/)[0],tail=orig.match(/\s*$/)[0];const v=lead+u+tail;if(n.data!==v)n.data=v}}
