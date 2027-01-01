@@ -1284,7 +1284,7 @@ div.bdcu{cursor:default}.bdcn{flex:1;min-width:0;display:flex;flex-direction:col
 .bxib svg,.bxmenu svg{width:20px;height:20px;fill:none;stroke:#1d4ed8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bxmenu{display:grid;margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.bxmenu[hidden]{display:none}
 .bxmenu button{border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:12px 14px;font:500 13.5px Inter,sans-serif;color:var(--ink);cursor:pointer}.bxmenu button:first-child{border-top:0}.bxmenu .del{color:#c62a2a}
-.bxhist{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);padding:10px 4px 4px}.bxhist span{display:inline-flex;align-items:center;gap:5px}.bxhist i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.bxhist{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);padding:10px 4px 4px}.bxhist span{display:inline-flex;align-items:center;gap:5px}.bxhist em,.bxbl em{font-style:normal}.bxhist i{width:8px;height:8px;border-radius:50%;display:inline-block}
 /* ===== Web: one clean bar ===== */
 @media(min-width:701px){
   .top{padding-top:12px!important;padding-bottom:4px!important}
@@ -2514,11 +2514,11 @@ function billDetailsHTML(b){
     sum+=`<div class="bxr${k==='bold'?' bd':''}"><span>${esc(lb)}</span><b>${esc(v)}</b></div>`}
   if(retAmt)sum+=`<div class="bxr"><span>Returned Later</span><b>− ${rs(retAmt)}</b></div>`;
   const ch=canChange(b),adm=isAdmin();
-  const hist=[`<span><i style="background:#1d4ed8"></i>${esc(b.by||'—')} ne banaya${t?' · '+t:''}${b.offNo?' · Offline':''}</span>`];
-  if(b._local)hist.push('<span><i style="background:#d97706"></i>Abhi bheja nahi gaya</span>');
-  else if(!approved(b))hist.push('<span><i style="background:#d97706"></i>Approval baqi</span>');
-  else if(b.approvedBy&&b.approvedBy!==b.by)hist.push(`<span><i style="background:#059669"></i>${esc(b.approvedBy)} ne approve kiya</span>`);
-  if(rets.length)hist.push(`<span><i style="background:#dc2626"></i>${rets.length} wapsi</span>`);
+  const hist=[`<span><i style="background:#1d4ed8"></i><em>Made By</em> ${esc(b.by||'—')}${t?' · '+t:''}${b.offNo?' · <em>Offline</em>':''}</span>`];
+  if(b._local)hist.push('<span><i style="background:#d97706"></i><em>Not Sent Yet</em></span>');
+  else if(!approved(b))hist.push('<span><i style="background:#d97706"></i><em>Waiting For Approval</em></span>');
+  else if(b.approvedBy&&b.approvedBy!==b.by)hist.push(`<span><i style="background:#059669"></i><em>Approved By</em> ${esc(b.approvedBy)}</span>`);
+  if(rets.length)hist.push(`<span><i style="background:#dc2626"></i>${rets.length} <em>${rets.length===1?'Return':'Returns'}</em></span>`);
   const more=[['rcpt','Customer Receipt'],['img','Save Image'],['copy','Copy Text'],['lang',RL==='ur'?'Receipt In English':'Receipt In Urdu'],
     ...(b.customerId&&b.prev!==null&&b.prev!==undefined&&b.prev!==''?[['prev','Previous Details']]:[]),...(ch?[['del','Delete Bill']]:[])];
   return`<div class="bx ${stC==='amb'&&!b.quote?'red':stC}" data-no="${esc(b.no)}">
@@ -2527,7 +2527,7 @@ function billDetailsHTML(b){
       :`<span class="av ${avc(b.customer)}">${esc(inits(b.customer))}</span><span class="bxcn"><b>${esc(b.customer)}</b><small>${plainDate(b.date).replace(/ \d{4}$/,'')}${t?' · '+t:''} · #${esc(b.no)}</small></span><button type="button" class="bxgo" data-bdcv="${esc(b.customerId)}">Khata ›</button>`}</div>
     <div class="bxlab">${b.quote?'Quotation':'Current Bill'}</div><div class="bxamt">${rs(tot)}</div>
     <div class="bxch"><span class="bxc s-${stC}">● ${stT}</span>${bp>0?`<span class="bxc s-ok">${esc(b.payMethod||'Cash')} ${rs(bp)}</span>`:''}${pend?`<span class="bxc s-wt">${b._local?'Not Sent':'Waiting'}</span>`:''}</div>
-    ${b.quote||tot<=0?'':`<div class="bxbar"><i style="width:${pct}%"></i></div><div class="bxbl"><span>${left>0.5?rs(bp)+' Paid':'Fully Paid'}</span><span>${left>0.5?rs(left)+' Baqi':''}</span></div>`}
+    ${b.quote||tot<=0?'':`<div class="bxbar"><i style="width:${pct}%"></i></div><div class="bxbl"><span>${left>0.5?rs(bp)+' <em>Paid</em>':'<em>Fully Paid</em>'}</span><span>${left>0.5?rs(left)+' <em>Left</em>':''}</span></div>`}
   </div>
   <div class="bxbody">${items}${sum||dueBox?`<div class="bxsum">${sum}${dueBox}</div>`:''}</div>
   </div>
@@ -3336,7 +3336,7 @@ Object.assign(UR_WORDS,{'Year Report':'سال کی رپورٹ','The Whole Year O
 Object.assign(UR_WORDS,{'Number added from contacts.':'نمبر کانٹیکٹس سے لگ گیا۔','This contact has no phone number.':'اس کانٹیکٹ میں فون نمبر نہیں۔'});
 Object.assign(UR_WORDS,{'Approve All':'سب منظور کریں'});
 Object.assign(UR_WORDS,{'Bill Details':'بل کی تفصیل','Customer Receipt':'کسٹمر کی رسید','Items':'آئٹم','History':'تاریخچہ','Bill Made':'بل بنایا','Approved':'منظور','Waiting For Approval':'منظوری کا انتظار','Not Sent Yet':'ابھی نہیں گیا','Returned':'واپسی','Returned Later':'بعد میں واپسی','Paid':'ادا شدہ','Part Paid':'کچھ ادا','Udhaar':'ادھار','Waiting':'انتظار','Walk-In Customer':'واک ان کسٹمر','Khata ›':'کھاتہ ›'});
-Object.assign(UR_WORDS,{'Current Bill':'موجودہ بل','Share Receipt On WhatsApp':'واٹس ایپ پر رسید بھیجیں','Return':'واپسی','Edit':'ترمیم','Print':'پرنٹ','More':'مزید','Save Image':'تصویر محفوظ کریں','Copy Text':'ٹیکسٹ کاپی کریں','Receipt In Urdu':'رسید اردو میں','Receipt In English':'رسید انگریزی میں','Previous Details':'پچھلی تفصیل','Delete Bill':'بل ڈیلیٹ کریں','Approve Bill':'بل منظور کریں','Fully Paid':'پورا ادا','Not Sent':'نہیں گیا'});
+Object.assign(UR_WORDS,{'Current Bill':'موجودہ بل','Share Receipt On WhatsApp':'واٹس ایپ پر رسید بھیجیں','Return':'واپسی','Edit':'ترمیم','Print':'پرنٹ','More':'مزید','Save Image':'تصویر محفوظ کریں','Copy Text':'ٹیکسٹ کاپی کریں','Receipt In Urdu':'رسید اردو میں','Receipt In English':'رسید انگریزی میں','Previous Details':'پچھلی تفصیل','Delete Bill':'بل ڈیلیٹ کریں','Approve Bill':'بل منظور کریں','Fully Paid':'پورا ادا','Not Sent':'نہیں گیا','Made By':'بنانے والا','Approved By':'منظور کرنے والا','Left':'باقی','Returns':'واپسیاں','Offline':'آف لائن','Not Sent Yet':'ابھی نہیں گیا'});
 const UR={};for(const k in UR_WORDS)UR[k.trim().toLowerCase()]=UR_WORDS[k];
 const tw=s=>UR[String(s).trim().toLowerCase()]??null;
 const UR_PAT=[
